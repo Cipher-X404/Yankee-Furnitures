@@ -1,0 +1,497 @@
+/**
+ * Yankee Furniture — Cinematic Scroll-Driven Hero Styles
+ * Visual palette strictly mapped to theme.css tokens:
+ *   #0D0D0F (--color-black) | #E8A07A (--color-copper) | #F2B66D (--color-amber)
+ *   #B9B9C4 (--color-silver) | #F7F3EE (--color-off-white)
+ */
+
+/* Controlled light-touch topbar gradient so navigation stays crisp without darkening the sky */
+body[data-page='home'] .yf-topbar {
+  background: linear-gradient(
+    to bottom,
+    rgba(13, 13, 15, 0.42) 0%,
+    rgba(13, 13, 15, 0.14) 60%,
+    rgba(13, 13, 15, 0) 100%
+  );
+  text-shadow: 0 1px 12px rgba(13, 13, 15, 0.55);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+/* Spotlight Cursor over cinematic hero (desktop fine pointer only) */
+.yf-cursor-spotlight {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .yf-cursor-spotlight {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 440px;
+    height: 440px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      rgba(232, 160, 122, 0.14) 0%,
+      rgba(242, 182, 109, 0.06) 34%,
+      rgba(13, 13, 15, 0) 70%
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+    z-index: calc(var(--z-base) + 5);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.35s var(--ease-standard);
+  }
+
+  .yf-cursor-spotlight.is-visible {
+    opacity: 1;
+  }
+}
+
+/* Hero Section Shell */
+.yf-hero {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-black);
+  color: var(--color-off-white);
+  overflow-x: clip;
+}
+
+.yf-hero__pin {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: hidden;
+  background-color: var(--color-black);
+}
+
+/* Architectural Stage (Clip-Path + Image Mask Expansion + Grayscale-to-Color target) */
+.yf-hero__stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-black);
+  will-change: clip-path, filter;
+}
+
+.yf-hero__poster,
+.yf-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.yf-hero__poster {
+  z-index: 1;
+}
+
+.yf-hero__video {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-standard);
+}
+
+.yf-hero__video.is-ready {
+  opacity: 1;
+}
+
+/* Light, localized lower-left legibility feather; keeps mansion, sky, doorway & interior bright */
+.yf-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 56% 52% at 14% 88%,
+      rgba(13, 13, 15, 0.58) 0%,
+      rgba(13, 13, 15, 0.32) 48%,
+      rgba(13, 13, 15, 0.08) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(13, 13, 15, 0.42) 0%,
+      rgba(13, 13, 15, 0.14) 18%,
+      rgba(13, 13, 15, 0) 42%
+    );
+}
+
+.yf-hero__hairline {
+  position: absolute;
+  inset: clamp(12px, 2vw, 24px);
+  z-index: 4;
+  border: 1px solid color-mix(in srgb, var(--color-copper) 26%, transparent);
+  pointer-events: none;
+}
+
+/* Scenes Layer */
+.yf-hero__scenes {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  padding-top: calc(var(--header-height) + clamp(1rem, 2.5vh, 2rem));
+  padding-bottom: clamp(4.25rem, 9vh, 6.5rem);
+  padding-inline: var(--spacing-gutter);
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.yf-hero-scene {
+  position: absolute;
+  inset-inline: var(--spacing-gutter);
+  bottom: clamp(4.75rem, 11vh, 7.25rem);
+  max-width: min(38rem, calc(100% - 2 * var(--spacing-gutter)));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 1.4vh, 1.15rem);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.yf-hero-scene.is-active {
+  pointer-events: auto;
+}
+
+/* Scene Layout Variations (keeps architectural focal axis unobstructed) */
+.yf-hero-scene[data-layout='left'] {
+  bottom: clamp(5.5rem, 15vh, 10rem);
+}
+
+.yf-hero-scene[data-layout='left-lower'] {
+  bottom: clamp(5rem, 11vh, 7.5rem);
+  max-width: min(34rem, calc(100% - 2 * var(--spacing-gutter)));
+}
+
+.yf-hero-scene[data-layout='minimal-corner'] {
+  bottom: clamp(4.5rem, 8vh, 6.25rem);
+  max-width: min(27rem, calc(100% - 2 * var(--spacing-gutter)));
+  gap: 0.55rem;
+}
+
+.yf-hero-scene[data-layout='editorial-left'] {
+  bottom: clamp(5.25rem, 13vh, 8.75rem);
+  max-width: min(39rem, calc(100% - 2 * var(--spacing-gutter)));
+}
+
+.yf-hero-scene[data-layout='finale-left'] {
+  bottom: clamp(5rem, 11vh, 8rem);
+  max-width: min(40rem, calc(100% - 2 * var(--spacing-gutter)));
+}
+
+/* Scene Typography */
+.yf-hero-scene__eyebrow {
+  margin: 0;
+  font-family: var(--font-extended);
+  font-size: clamp(0.65rem, 0.85vw, 0.75rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--color-copper);
+  text-shadow: 0 1px 14px rgba(13, 13, 15, 0.72);
+}
+
+.yf-hero-scene__headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.45rem, 5.4vw, 5.15rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--color-off-white);
+  text-shadow: 0 2px 24px rgba(13, 13, 15, 0.55);
+}
+
+/* Scene 03 stays intentionally quieter so the opening doorway leads */
+.yf-hero-scene[data-layout='minimal-corner'] .yf-hero-scene__headline {
+  font-size: clamp(1.85rem, 3.6vw, 3.25rem);
+  line-height: 1.04;
+}
+
+.yf-hero-scene[data-layout='editorial-left'] .yf-hero-scene__headline {
+  font-size: clamp(2.65rem, 5.9vw, 5.5rem);
+}
+
+.yf-hero-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.yf-hero-line {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.yf-hero-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.05em;
+}
+
+.yf-hero-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.yf-hero-scene__copy {
+  margin: 0;
+  max-width: 40ch;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: clamp(0.92rem, 1.1vw, 1.0625rem);
+  font-weight: 400;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--color-off-white) 92%, var(--color-silver));
+  text-shadow: 0 1px 16px rgba(13, 13, 15, 0.65);
+}
+
+.yf-hero-scene[data-layout='minimal-corner'] .yf-hero-scene__copy {
+  max-width: 34ch;
+  font-size: clamp(0.85rem, 0.98vw, 0.95rem);
+  color: var(--color-silver);
+}
+
+.yf-hero-copy-inner {
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* Scene 05 Luxury CTAs */
+.yf-hero-scene__actions {
+  margin-top: clamp(0.5rem, 1.2vh, 1rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem 1.25rem;
+}
+
+.yf-hero-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.55rem;
+  font-family: var(--font-extended);
+  font-size: clamp(0.68rem, 0.82vw, 0.76rem);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: var(--radius-none);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+  will-change: transform;
+}
+
+.yf-hero-cta--primary {
+  background-color: var(--color-off-white);
+  color: var(--color-black);
+  border: 1px solid var(--color-off-white);
+}
+
+.yf-hero-cta--primary:hover,
+.yf-hero-cta--primary:focus-visible {
+  background-color: var(--color-copper);
+  border-color: var(--color-copper);
+  color: var(--color-black);
+}
+
+.yf-hero-cta--secondary {
+  background-color: rgba(13, 13, 15, 0.45);
+  backdrop-filter: blur(8px);
+  color: var(--color-off-white);
+  border: 1px solid color-mix(in srgb, var(--color-silver) 45%, transparent);
+}
+
+.yf-hero-cta--secondary:hover,
+.yf-hero-cta--secondary:focus-visible {
+  border-color: var(--color-amber);
+  color: var(--color-amber);
+  background-color: rgba(13, 13, 15, 0.72);
+}
+
+.yf-hero-cta__icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.yf-hero-cta:hover .yf-hero-cta__icon {
+  transform: translate(2px, -2px);
+}
+
+.yf-hero-cta--secondary:hover .yf-hero-cta__icon {
+  transform: translateX(4px);
+}
+
+/* Bottom Architectural HUD */
+.yf-hero__hud {
+  position: absolute;
+  inset-inline: 0;
+  bottom: clamp(1.15rem, 2.8vh, 2rem);
+  z-index: 12;
+  padding-inline: var(--spacing-gutter);
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  pointer-events: none;
+}
+
+.yf-hero__chapter-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.yf-hero__chapter-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-extended);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.yf-hero__chapter-index {
+  color: var(--color-copper);
+}
+
+.yf-hero__chapter-total {
+  color: color-mix(in srgb, var(--color-silver) 65%, transparent);
+}
+
+.yf-hero__chapter-label {
+  display: none;
+  color: var(--color-silver);
+  margin-left: 0.45rem;
+}
+
+@media (min-width: 768px) {
+  .yf-hero__chapter-label {
+    display: inline;
+  }
+}
+
+.yf-hero__progress-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(22px, 34px));
+  gap: 4px;
+}
+
+.yf-hero__progress-segment {
+  position: relative;
+  height: 2px;
+  background-color: color-mix(in srgb, var(--color-silver) 22%, transparent);
+  overflow: hidden;
+}
+
+.yf-hero__progress-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-copper), var(--color-amber));
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* Mobile & Tablet Tuning */
+@media (max-width: 767px) {
+  .yf-hero__scrim {
+    background:
+      linear-gradient(
+        to top,
+        rgba(13, 13, 15, 0.64) 0%,
+        rgba(13, 13, 15, 0.36) 36%,
+        rgba(13, 13, 15, 0.08) 64%,
+        rgba(13, 13, 15, 0.26) 100%
+      );
+  }
+
+  .yf-hero-scene {
+    bottom: clamp(4.25rem, 10vh, 5.75rem);
+    max-width: 100%;
+  }
+
+  .yf-hero-scene__headline {
+    font-size: clamp(2.1rem, 9.2vw, 3rem);
+  }
+
+  .yf-hero-scene[data-layout='minimal-corner'] .yf-hero-scene__headline {
+    font-size: clamp(1.75rem, 7.6vw, 2.35rem);
+  }
+
+  .yf-hero-scene[data-layout='editorial-left'] .yf-hero-scene__headline {
+    font-size: clamp(2.25rem, 9.8vw, 3.15rem);
+  }
+
+  .yf-hero-scene__actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .yf-hero-cta {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .yf-hero__progress-track {
+    grid-template-columns: repeat(5, 18px);
+  }
+}
+
+/* Reduced Motion Experience: Immediate, unpinned static editorial showcase */
+@media (prefers-reduced-motion: reduce) {
+  .yf-hero__pin {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .yf-hero__scenes {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding-top: calc(var(--header-height) + 3rem);
+    padding-bottom: 4rem;
+  }
+
+  .yf-hero-scene {
+    position: relative;
+    inset: auto;
+    bottom: auto;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto;
+    max-width: 42rem;
+  }
+
+  .yf-hero__chapter-hud {
+    display: none;
+  }
+}
