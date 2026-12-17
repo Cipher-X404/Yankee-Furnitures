@@ -340,6 +340,10 @@ export function closeFullscreenNavigation() {
     overlayEl.setAttribute('aria-hidden', 'true');
     overlayEl.hidden = true;
     topBarEl.hidden = false;
+    // Re-evaluate scroll state now that the topbar is visible again
+    const heroEl = document.querySelector('[data-component="mansion-hero"]');
+    const threshold = heroEl ? heroEl.offsetHeight * 0.92 : window.innerHeight * 0.85;
+    topBarEl.classList.toggle('is-scrolled', window.scrollY > threshold);
     unlockScroll();
     setSmoothScrollPaused(false);
     isAnimating = false;
@@ -360,10 +364,13 @@ export function toggleFullscreenNavigation() {
 }
 
 /**
- * Initializes the navigation overlay (open by default on load) and collapsed slim top bar.
+ * Initializes the navigation overlay and collapsed slim top bar.
+ * @param {{ startOpen?: boolean }} [options={}]
  */
-export function initFullscreenNavigation() {
+export function initFullscreenNavigation(options = {}) {
   if (isMounted) return;
+
+  const { startOpen = true } = options;
 
   topBarEl = createCollapsedTopBar();
   overlayEl = createOverlayElement();
@@ -380,14 +387,26 @@ export function initFullscreenNavigation() {
     onEscape: closeFullscreenNavigation,
   });
 
-  // Start OPEN on load to match the reference screenshot
-  isOpen = true;
-  document.body.dataset.navState = 'open';
-  lockScroll();
-  setSmoothScrollPaused(true);
-  navAnimations.open(() => {
-    focusTrap?.activate({ focusInitial: false });
-  });
+  if (startOpen) {
+    isOpen = true;
+    topBarEl.hidden = true;
+    overlayEl.hidden = false;
+    overlayEl.setAttribute('aria-hidden', 'false');
+    document.body.dataset.navState = 'open';
+    syncToggleAria(true);
+    lockScroll();
+    setSmoothScrollPaused(true);
+    navAnimations.open(() => {
+      focusTrap?.activate({ focusInitial: false });
+    });
+  } else {
+    isOpen = false;
+    topBarEl.hidden = false;
+    overlayEl.hidden = true;
+    overlayEl.setAttribute('aria-hidden', 'true');
+    document.body.dataset.navState = 'closed';
+    syncToggleAria(false);
+  }
 
   const closeBtn = overlayEl.querySelector('[data-nav-close]');
   const openBtn = topBarEl.querySelector('[data-nav-open]');
@@ -427,6 +446,19 @@ export function initFullscreenNavigation() {
       );
     }
   });
+
+  // Scroll watcher: add glassmorphism once the user scrolls past the hero section
+  const updateTopbarScroll = () => {
+    if (!topBarEl || topBarEl.hidden) return;
+    const heroEl = document.querySelector('[data-component="mansion-hero"]');
+    const threshold = heroEl ? heroEl.offsetHeight * 0.92 : window.innerHeight * 0.85;
+    topBarEl.classList.toggle('is-scrolled', window.scrollY > threshold);
+  };
+
+  const onScroll = () => updateTopbarScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateTopbarScroll();
+  cleanupListeners.push(() => window.removeEventListener('scroll', onScroll));
 
   isMounted = true;
 }
