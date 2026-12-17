@@ -23,7 +23,9 @@ export function initPageLayout(options = {}) {
     document.body.dataset.group = pageMeta.groupId;
   }
 
-  initFullscreenNavigation();
+  initFullscreenNavigation({
+    startOpen: pageMeta?.id !== 'home',
+  });
 
   return pageMeta;
 }
