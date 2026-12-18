@@ -1,0 +1,260 @@
+/**
+ * Yankee Furniture — Contact Page Styles (13 — "The Front Desk")
+ * A note card on the desk: ruled paper, a stamp, silver validation — never red.
+ */
+
+/* S1 stamp motif */
+.yf-stamp {
+  margin-top: 2.25rem;
+  display: inline-block;
+  border: var(--border-width-medium) solid var(--color-copper);
+  padding: 0.15rem;
+  transform: rotate(-2deg);
+  opacity: 0.85;
+}
+
+.yf-stamp__inner {
+  display: inline-block;
+  border: var(--border-width-hairline) solid var(--color-copper);
+  padding: 0.55rem 1.15rem;
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-copper);
+}
+
+/* S2 the note card */
+.yf-note__card {
+  max-width: 46rem;
+  margin-inline: auto;
+  background-color: color-mix(in srgb, var(--color-off-white) 5%, transparent);
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+  transform-style: preserve-3d;
+  perspective: 1200px;
+}
+
+.yf-note__inner {
+  padding: clamp(1.75rem, 4vw, 3rem);
+}
+
+.yf-note__intents {
+  border: 0;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.yf-note__intent {
+  cursor: pointer;
+}
+
+.yf-note__radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.yf-note__intent-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 1.15rem;
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-widest);
+  color: var(--color-silver);
+  transition: all var(--duration-base) var(--ease-standard);
+}
+
+.yf-note__radio:checked + .yf-note__intent-label {
+  border-color: var(--color-copper);
+  color: var(--color-copper);
+  background-color: rgba(232, 160, 122, 0.08);
+}
+
+.yf-note__radio:focus-visible + .yf-note__intent-label {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 2px;
+}
+
+.yf-note__field {
+  margin-bottom: 1.75rem;
+}
+
+.yf-note__label {
+  display: block;
+  margin-bottom: 0.55rem;
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-copper);
+}
+
+/* Ruled paper: input is the writing line */
+.yf-note__input {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+  padding: 0.65rem 0.15rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-off-white);
+  caret-color: var(--color-copper);
+  border-radius: 0;
+  transition: border-color var(--duration-base) var(--ease-standard);
+}
+
+.yf-note__input::placeholder {
+  color: var(--color-silver);
+  opacity: 0.6;
+}
+
+.yf-note__input:focus {
+  outline: none;
+  border-bottom-color: var(--color-copper);
+}
+
+.yf-note__input.is-invalid {
+  border-bottom-color: var(--color-silver);
+  border-bottom-width: var(--border-width-medium);
+}
+
+.yf-note__hint {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-silver);
+  opacity: 0;
+  transform: translateY(-0.25rem);
+  transition: opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.yf-note__field:focus-within .yf-note__hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yf-note__error {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-silver);
+  border-left: var(--border-width-medium) solid var(--color-silver);
+  padding-left: 0.75rem;
+}
+
+.yf-note__actions {
+  margin-top: 2.25rem;
+}
+
+.yf-note__actions .yf-enquire__primary {
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-extended);
+}
+
+/* Received state */
+.yf-note__received {
+  padding-block: 1.5rem;
+}
+
+.yf-note__received-stamp {
+  display: inline-block;
+  border: var(--border-width-medium) solid var(--color-copper);
+  padding: 0.45rem 1rem;
+  transform: rotate(-2deg);
+  margin-bottom: 1.75rem;
+}
+
+.yf-note__received-title {
+  margin: 0 0 1.15rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-4xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.yf-note__received-line {
+  margin: 0;
+  max-width: 48ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+/* S3 details grid */
+.yf-details__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 1.5rem 0 0;
+  border-top: var(--border-width-hairline) solid var(--border-color-accent);
+  border-left: var(--border-width-hairline) solid var(--border-color-accent);
+}
+
+.yf-details__grid .yf-visitor__row {
+  display: block;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-right: var(--border-width-hairline) solid var(--border-color-accent);
+  border-bottom: var(--border-width-hairline) solid var(--border-color-accent);
+}
+
+.yf-details__grid .yf-visitor__label {
+  margin-bottom: 0.65rem;
+}
+
+.yf-details__link {
+  color: var(--color-off-white);
+  text-decoration: none;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yf-details__link:hover,
+.yf-details__link:focus-visible {
+  color: var(--color-copper);
+}
+
+/* S4 map plate */
+.yf-map {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+
+.yf-map__inner {
+  width: 100%;
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+  filter: grayscale(1);
+  transition: filter 0.8s var(--ease-standard);
+}
+
+.yf-map:hover .yf-map__inner {
+  filter: grayscale(0);
+}
+
+.yf-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 39.99rem) {
+  .yf-details__grid {
+    grid-template-columns: 1fr;
+  }
+}
