@@ -29,4 +29,22 @@ export const SITE_CONFIG = {
     arrowUpRight: 'ri-arrow-right-up-line',
     chevronDown: 'ri-arrow-down-s-line',
   },
+  /**
+   * Contact block — PLACEHOLDER DETAILS (open decision 3): clearly-fake phone
+   * pattern and a sample email until real ones are confirmed. Never presented
+   * as verified.
+   */
+  contact: {
+    email: 'hello@yankeefurnitures.ng',
+    phoneDisplay: '+234 800 000 0000',
+    phoneHref: 'tel:+2348000000000',
+    whatsappDisplay: '+234 800 000 0001',
+    whatsappHref: 'https://wa.me/2348000000001',
+    addressLines: ['24 Egbu Road', 'Owerri, Imo State', 'Nigeria'],
+    addressCopy: '24 Egbu Road, Owerri, Imo State, Nigeria',
+    hours: 'Mon–Sat, 9AM–6PM',
+  },
+  legal: {
+    copyright: '© 2026 Yankee Furnitures & Design Ltd. All rights reserved.',
+  },
 };
