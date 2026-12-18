@@ -4,6 +4,7 @@
  */
 
 import { initFullscreenNavigation } from '@components/navigation/fullscreen-navigation.js';
+import { initFooter } from '@components/layout/footer.js';
 import { getPageMetadata } from '@components/navigation/navigation-data.js';
 import { SITE_CONFIG } from '@data/site-config.js';
 
@@ -26,6 +27,9 @@ export function initPageLayout(options = {}) {
   initFullscreenNavigation({
     startOpen: pageMeta?.id !== 'home',
   });
+
+  // The Front Door — shared footer on all pages (01-home-index.md S6)
+  initFooter();
 
   return pageMeta;
 }

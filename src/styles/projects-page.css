@@ -1,0 +1,203 @@
+/**
+ * Yankee Furniture — Completed Projects Page Styles (12 — "The Residents")
+ * A residency register: voices first, photography second, parallax only where
+ * it reads as light moving across a wall.
+ */
+
+/* S2 register entries */
+.yf-register__list {
+  display: grid;
+  gap: clamp(3.5rem, 7vw, 6rem);
+  margin-top: 1.5rem;
+}
+
+.yf-register__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3.25rem);
+  align-items: center;
+}
+
+.yf-register__entry--register {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+}
+
+.yf-register__entry--register .yf-register__media {
+  order: 2;
+}
+
+.yf-register__media {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-register__entry--featured .yf-register__media {
+  aspect-ratio: 16 / 10;
+}
+
+.yf-register__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: filter 1s var(--ease-standard);
+}
+
+.yf-register__entry:hover .yf-register__img {
+  filter: grayscale(0);
+}
+
+.yf-register__summary {
+  margin: 0 0 1.35rem;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+.yf-register__thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.35rem;
+}
+
+.yf-register__thumb {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  width: 100%;
+  filter: grayscale(1) brightness(0.85);
+  transition: filter 0.5s var(--ease-standard);
+}
+
+.yf-register__thumb:hover {
+  filter: grayscale(0) brightness(1);
+}
+
+.yf-register__text .yf-ensemble__link {
+  margin-right: 1.75rem;
+}
+
+/* S3 the essay */
+.yf-essay {
+  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-essay__brief {
+  margin: 1.25rem 0 1.75rem;
+  max-width: 62ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+.yf-essay__notes {
+  list-style: none;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 52rem;
+}
+
+.yf-essay__note {
+  display: flex;
+  gap: 0.85rem;
+  align-items: baseline;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-silver);
+}
+
+.yf-essay__note-num {
+  color: var(--color-copper);
+  font-weight: 500;
+}
+
+.yf-essay__frames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--border-width-hairline);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  background-color: var(--border-color-subtle);
+}
+
+.yf-essay__frame {
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  position: relative;
+}
+
+.yf-essay__frame--0 {
+  aspect-ratio: 4 / 5;
+}
+
+.yf-essay__img {
+  width: 100%;
+  height: 112%;
+  margin-top: -6%;
+  object-fit: cover;
+}
+
+.yf-essay__pieces {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 clamp(2rem, 4vw, 3rem);
+  max-width: 56rem;
+}
+
+.yf-essay__piece {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding-bottom: 1rem;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-essay__piece-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-off-white);
+}
+
+.yf-essay__piece-material {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-silver);
+}
+
+.yf-essay__voice {
+  max-width: 48rem;
+}
+
+@media (max-width: 63.99rem) {
+  .yf-register__entry,
+  .yf-register__entry--register {
+    grid-template-columns: 1fr;
+  }
+
+  .yf-register__entry--register .yf-register__media {
+    order: 0;
+  }
+
+  .yf-essay__frames {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .yf-essay__piece {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+}

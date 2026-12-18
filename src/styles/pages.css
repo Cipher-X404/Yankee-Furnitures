@@ -1,0 +1,649 @@
+/**
+ * Yankee Furniture — Shared Page Architecture Styles
+ * Room shells, editorial primitives (eyebrow labels, word masks, hairlines),
+ * and the shared "Front Door" footer. Used by all content pages below the hero.
+ */
+
+/* Room shells — every content section is a room in the house */
+.yf-room {
+  position: relative;
+  width: 100%;
+  padding-block: var(--spacing-section-lg);
+  background-color: var(--color-black);
+  color: var(--color-off-white);
+  overflow-x: clip;
+}
+
+.yf-room--light {
+  background-color: var(--color-off-white);
+  color: var(--color-black);
+}
+
+/* Editorial coordinate / label line (Syne) */
+.yf-eyebrow {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-extended);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-silver);
+}
+
+.yf-room--light .yf-eyebrow {
+  color: color-mix(in srgb, var(--color-black) 55%, transparent);
+}
+
+/* Copper hairline rule */
+.yf-hairline {
+  width: 100%;
+  height: var(--border-width-hairline);
+  border: 0;
+  margin: 0;
+  background-color: var(--border-color-accent);
+}
+
+/* Word-mask primitives for masked line/word reveals (ANIMATIONS.md §4) */
+.yf-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.yf-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ============================================================
+   The Front Door — shared footer (all 13 pages)
+   ============================================================ */
+.yf-footer {
+  position: relative;
+  background-color: var(--color-black);
+  color: var(--color-off-white);
+  border-top: var(--border-width-hairline) solid var(--border-color-accent);
+}
+
+.yf-footer__inner {
+  display: grid;
+  grid-template-columns: 1.2fr 2fr 1fr;
+  gap: var(--spacing-section-sm);
+  padding-block: var(--spacing-section-md);
+}
+
+.yf-footer__brand-name {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 300;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.yf-footer__coords {
+  margin: 0;
+}
+
+.yf-footer__directory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+}
+
+.yf-footer__group-list,
+.yf-footer__sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.yf-footer__group-label {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-silver);
+  text-decoration: none;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yf-footer__group-label:hover,
+.yf-footer__group-label:focus-visible {
+  color: var(--color-copper);
+}
+
+.yf-footer__sub-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.yf-footer__sub-link {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-off-white);
+  text-decoration: none;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yf-footer__sub-link:hover,
+.yf-footer__sub-link:focus-visible {
+  color: var(--color-copper);
+}
+
+.yf-footer__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.yf-footer__social-list {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.yf-footer__social-link,
+.yf-footer__back-top {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-off-white);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0.35rem 0;
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yf-footer__social-link:hover,
+.yf-footer__social-link:focus-visible,
+.yf-footer__back-top:hover,
+.yf-footer__back-top:focus-visible {
+  color: var(--color-copper);
+}
+
+.yf-footer__base {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem 1.75rem;
+  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-footer__base p {
+  margin: 0;
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-silver);
+}
+
+@media (max-width: 63.99rem) {
+  .yf-footer__inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .yf-footer__aside {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .yf-footer__inner {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-section-sm);
+    padding-block: var(--spacing-section-sm);
+  }
+
+  .yf-footer__directory {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .yf-footer__aside {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .yf-footer__base {
+    flex-direction: column;
+  }
+}
+
+/* ============================================================
+   Shared page primitives — threshold, transition veil, CTA band,
+   next-room rows, story beats, editorial rows, filter chips
+   ============================================================ */
+
+/* Current-page marker in nav/footer (the "YOU ARE HERE" refinement) */
+[aria-current='page'] {
+  color: var(--color-copper) !important;
+}
+
+/* Page threshold (intro) */
+.yf-threshold-section {
+  padding-block: calc(var(--spacing-section-lg) * 1.1) var(--spacing-section-md);
+  min-height: 62vh;
+  display: flex;
+  align-items: center;
+}
+
+.yf-threshold__inner {
+  max-width: 62rem;
+}
+
+.yf-threshold__headline {
+  margin: 0 0 1.75rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-5xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.yf-threshold__body {
+  margin: 0;
+  max-width: 66ch;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+.yf-room--light .yf-threshold__body {
+  color: color-mix(in srgb, var(--color-black) 75%, transparent);
+}
+
+/* Threshold transition veil */
+.yf-threshold-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-transition);
+  background-color: transparent;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.yf-threshold-veil__line {
+  position: absolute;
+  top: 50%;
+  left: 5%;
+  width: 90%;
+  height: 2px;
+  margin-top: -1px;
+  background-color: var(--color-copper);
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* Enquire band (off-white CTA room) */
+.yf-enquire__inner {
+  max-width: 52rem;
+}
+
+.yf-enquire__title {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-4xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-black);
+}
+
+.yf-enquire__line {
+  margin: 0 0 2.25rem;
+  max-width: 60ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-black) 75%, transparent);
+}
+
+.yf-enquire__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.yf-enquire__primary {
+  display: inline-block;
+  font-family: var(--font-extended);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-black);
+  text-decoration: none;
+  border-bottom: var(--border-width-medium) solid var(--color-copper);
+  padding-bottom: 0.4rem;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yf-enquire__primary:hover,
+.yf-enquire__primary:focus-visible {
+  color: var(--color-copper);
+}
+
+.yf-enquire__secondary {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: color-mix(in srgb, var(--color-black) 70%, transparent);
+  text-decoration: none;
+  border-bottom: var(--border-width-hairline) solid
+    color-mix(in srgb, var(--color-black) 35%, transparent);
+  padding-bottom: 0.25rem;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yf-enquire__secondary:hover,
+.yf-enquire__secondary:focus-visible {
+  color: var(--color-black);
+}
+
+/* Next-room rows */
+.yf-next__list {
+  display: grid;
+  gap: 0;
+}
+
+.yf-next__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 1.6rem;
+  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
+  text-decoration: none;
+  color: var(--color-off-white);
+  min-height: 56px;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yf-next__row:last-child {
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-next__index {
+  font-family: var(--font-extended);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.yf-next__arrow {
+  font-family: var(--font-extended);
+  color: var(--color-copper);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.yf-next__row:hover,
+.yf-next__row:focus-visible {
+  color: var(--color-copper);
+}
+
+.yf-next__row:hover .yf-next__arrow,
+.yf-next__row:focus-visible .yf-next__arrow {
+  transform: translateX(0.5rem);
+}
+
+/* Story beats + drawing thread */
+.yf-beats__layout {
+  display: grid;
+  grid-template-columns: 2px minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: stretch;
+}
+
+.yf-beats__thread {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--border-color-accent);
+  transform-origin: top center;
+}
+
+.yf-beats__list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.yf-beats__item {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: baseline;
+}
+
+.yf-beats__num {
+  font-family: var(--font-extended);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  color: var(--color-copper);
+}
+
+.yf-beats__title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.yf-beats__line {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+/* Editorial rows (alternating image/text) */
+.yf-rows__list {
+  display: grid;
+  gap: clamp(3rem, 6vw, 5rem);
+}
+
+.yf-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.yf-row--flip .yf-row__media {
+  order: 2;
+}
+
+.yf-row__media {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-row__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-standard), filter 0.7s var(--ease-standard);
+}
+
+.yf-row__title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.yf-row__meta {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-extended);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-copper);
+}
+
+.yf-row__copy {
+  margin: 0 0 0.75rem;
+  max-width: 54ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+.yf-room--light .yf-row__copy {
+  color: color-mix(in srgb, var(--color-black) 75%, transparent);
+}
+
+.yf-row__note {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-silver) 85%, transparent);
+}
+
+/* Hover gestures (fine-pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  .yf-row[data-hover='scale']:hover .yf-row__img {
+    transform: scale(1.06);
+  }
+
+  .yf-row[data-hover='glow']:hover .yf-row__img {
+    transform: scale(1.04);
+    filter: brightness(1.08) saturate(1.06);
+  }
+}
+
+/* Filter chips (materials on 02, rooms on 10) */
+.yf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.yf-chip {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-silver);
+  background: none;
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+  border-radius: var(--radius-full);
+  padding: 0.65rem 1.15rem;
+  min-height: 44px;
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+.yf-chip:hover,
+.yf-chip:focus-visible {
+  color: var(--color-off-white);
+  border-color: var(--border-color-strong);
+}
+
+.yf-chip[aria-pressed='true'] {
+  color: var(--color-black);
+  background-color: var(--color-copper);
+  border-color: var(--color-copper);
+}
+
+@media (max-width: 39.99rem) {
+  .yf-row {
+    grid-template-columns: 1fr;
+  }
+
+  .yf-row--flip .yf-row__media {
+    order: 0;
+  }
+
+  .yf-threshold-section {
+    min-height: 0;
+  }
+}
+
+/* 404 — the room that isn't in the plan */
+.yf-lost {
+  min-height: 62vh;
+  display: flex;
+  align-items: center;
+}
+
+.yf-lost__title {
+  margin-top: 1.25rem;
+}
+
+.yf-lost__copy {
+  margin: 1.5rem 0 2.25rem;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+.yf-lost__rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2.25rem;
+  margin-top: 2.75rem;
+}
+
+.yf-lost__room {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  color: var(--color-silver);
+  text-decoration: none;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+  padding-bottom: 0.35rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+.yf-lost__room:hover,
+.yf-lost__room:focus-visible {
+  color: var(--color-copper);
+  border-color: var(--color-copper);
+}
