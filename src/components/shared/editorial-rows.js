@@ -70,8 +70,30 @@ export function mountEditorialRows(parent, config) {
     () => {
       const mediaEls = rowEls.map((el) => el.querySelector('.yf-row__media'));
       const textEls = rowEls.map((el) => el.querySelector('.yf-row__text'));
+      const emerge = config.reveal === 'emerge';
 
       rowEls.forEach((rowEl, index) => {
+        if (emerge) {
+          gsap.set(mediaEls[index], { autoAlpha: 0, filter: 'brightness(0.2)' });
+          gsap.set(textEls[index], { autoAlpha: 0, y: 18 });
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: rowEl, start: 'top 76%', once: true },
+            })
+            .to(mediaEls[index], {
+              autoAlpha: 1,
+              filter: 'brightness(1)',
+              duration: 1.2,
+              ease: 'power2.out',
+            })
+            .to(
+              textEls[index],
+              { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' },
+              '-=0.8'
+            );
+          return;
+        }
+
         gsap.set(mediaEls[index], { clipPath: 'inset(0 0 100% 0)' });
         gsap.set(textEls[index], { autoAlpha: 0, y: 24 });
 
