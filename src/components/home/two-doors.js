@@ -94,6 +94,17 @@ export function initTwoDoors(parent) {
 
   const cleanupFns = [];
 
+  // Remember which door the visitor chose (feeds the Other Door flip on Collections S5)
+  doorEls.forEach((el, index) => {
+    el.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem('yf-door-choice', DOORS[index].id);
+      } catch {
+        /* storage unavailable — flip simply won't trigger */
+      }
+    });
+  });
+
   withMotionGuard(
     () => {
       gsap.set(doorEls, { clipPath: 'inset(0 0 100% 0)' });
