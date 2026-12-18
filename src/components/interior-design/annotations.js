@@ -96,7 +96,6 @@ export function initAnnotations(parent) {
         offs.push(on(label, 'mouseleave', () => toggle(false)));
       }
 
-      svg.parentElement; // keep reference shape
       plate._labels = plate._labels || [];
       plate._labels.push(label);
       plate._lines = plate._lines || [];

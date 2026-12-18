@@ -195,15 +195,6 @@
   pointer-events: none;
 }
 
-.yf-dimmer__rail {
-  position: absolute;
-  top: clamp(1.5rem, 4vw, 3rem);
-  right: clamp(1.25rem, 3vw, 2.5rem);
-  z-index: var(--z-base);
-  display: grid;
-  justify-items: end;
-}
-
 .yf-dimmer__stamp {
   position: absolute;
   top: clamp(1.5rem, 4vw, 3rem);

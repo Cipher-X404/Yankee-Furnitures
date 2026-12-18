@@ -6,7 +6,7 @@
  * red), and a flip-to-RECEIVED on success.
  */
 
-import { createElement, on, qs, qsa } from '@utils/dom.js';
+import { createElement, on, qs } from '@utils/dom.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { prefersReducedMotion } from '@utils/device.js';

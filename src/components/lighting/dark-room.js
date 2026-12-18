@@ -7,11 +7,10 @@
  * Reduced motion: everything fully lit from the start.
  */
 
-import { createElement, on, qsa } from '@utils/dom.js';
+import { createElement, on } from '@utils/dom.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { hasFinePointer, prefersReducedMotion } from '@utils/device.js';
-import { splitWordsToMasks } from '@utils/text.js';
 import { mountThreshold } from '@components/shared/threshold.js';
 import { enableLampReveal } from './lamp.js';
 import { piecesByRoom } from '@data/pieces.js';

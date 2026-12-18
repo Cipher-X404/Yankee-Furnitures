@@ -48,6 +48,10 @@ export function createElement(tag, attrs = {}, children = []) {
 
   Object.entries(attrs).forEach(([key, value]) => {
     if (value === false || value === null || value === undefined) return;
+    if (key === 'innerHTML') {
+      el.innerHTML = String(value);
+      return;
+    }
     if (value === true) {
       el.setAttribute(key, '');
     } else {

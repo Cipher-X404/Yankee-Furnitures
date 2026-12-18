@@ -6,11 +6,11 @@
  * and prev/next. Filters dim non-matching frames without reflow.
  */
 
-import { createElement, on, qs, qsa } from '@utils/dom.js';
+import { createElement, on } from '@utils/dom.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { createFocusTrap, announce } from '@utils/accessibility.js';
-import { hasFinePointer, prefersReducedMotion } from '@utils/device.js';
+import { prefersReducedMotion } from '@utils/device.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 import { buildEnquiryHref } from '@utils/enquiry-context.js';
 import { GALLERY_FRAMES, GALLERY_FILTERS } from '@data/gallery.js';

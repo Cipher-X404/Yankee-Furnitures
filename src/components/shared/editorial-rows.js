@@ -16,6 +16,7 @@ import { gsap } from '@animations/gsap-config.js';
  *   eyebrow: string,
  *   rows: Array<{ label: string, title: string, meta?: string, copy: string, image: string, alt: string, note?: string, link?: Node }>,
  *   hover?: 'scale' | 'glow' | 'none',
+ *   reveal?: 'clip' | 'emerge',
  *   label?: string,
  *   light?: boolean,
  * }} config
