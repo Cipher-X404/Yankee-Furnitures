@@ -111,7 +111,10 @@ export function initEssay(parent) {
           ),
           createElement(
             'a',
-            { href: resolveRoute('/contact/'), class: 'yf-enquire__secondary' },
+            {
+              href: resolveRoute('/contact/?intent=room&from=completed-projects'),
+              class: 'yf-enquire__secondary',
+            },
             ['Or just say hello']
           ),
         ]),

@@ -311,3 +311,10 @@
     gap: 0.35rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .yf-hotspot__dot {
+    animation: none;
+    box-shadow: 0 0 0 6px rgba(232, 160, 122, 0.16);
+  }
+}

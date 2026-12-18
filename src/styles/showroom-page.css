@@ -178,3 +178,10 @@
     gap: 0.35rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .yf-visitor__foil {
+    animation: none;
+    opacity: 0.22;
+  }
+}

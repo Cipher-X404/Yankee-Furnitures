@@ -293,3 +293,12 @@
     grid-column: 1 / -1;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .yf-darkroom__drift,
+  .yf-darkroom__hint {
+    animation: none;
+    opacity: 0.65;
+    transform: none;
+  }
+}

@@ -85,7 +85,10 @@ export function initHouse(parent) {
           ),
           createElement(
             'a',
-            { href: resolveRoute('/contact/'), class: 'yf-enquire__secondary' },
+            {
+              href: resolveRoute('/contact/?intent=else&from=about'),
+              class: 'yf-enquire__secondary',
+            },
             ['Or write to us']
           ),
         ]),

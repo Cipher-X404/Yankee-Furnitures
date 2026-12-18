@@ -347,3 +347,21 @@
     min-height: 72vh;
   }
 }
+
+/* Two Doors — the desk note (enquiry backfill) */
+.yf-doors__note {
+  margin: 1.75rem 0 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-silver);
+}
+
+.yf-doors__note-link {
+  color: var(--color-copper);
+  text-decoration: none;
+  border-bottom: var(--border-width-hairline) solid var(--color-copper);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}

@@ -10,6 +10,7 @@ import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
 import { resolveRoute } from '@utils/path-resolver.js';
+import { buildEnquiryHref } from '@utils/enquiry-context.js';
 
 const DOORS = [
   {
@@ -87,7 +88,22 @@ export function initTwoDoors(parent) {
       id: 'two-doors',
       'aria-label': 'Choose a door: Piece or Place',
     },
-    [createElement('div', { class: 'yf-doors__grid' }, doorEls)]
+    [
+      createElement('div', { class: 'yf-doors__grid' }, doorEls),
+      createElement('p', { class: 'yf-doors__note' }, [
+        'Not sure which door? ',
+        createElement(
+          'a',
+          {
+            href: resolveRoute(
+              buildEnquiryHref({ intent: 'else', from: 'home-two-doors' })
+            ),
+            class: 'yf-doors__note-link',
+          },
+          ['Leave a note at the desk →']
+        ),
+      ]),
+    ]
   );
 
   parent.appendChild(section);

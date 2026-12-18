@@ -43,7 +43,10 @@ initPage({
             'The archive is bigger than the sheet. Visit the showroom to see the pieces at ' +
             'full brightness — or ask about a frame.',
           primary: { label: 'Visit the showroom', href: '/gallery/showroom/' },
-          secondary: { label: 'Or enquire about a frame', href: '/contact/' },
+          secondary: {
+            label: 'Or enquire about a frame',
+            href: '/contact/?intent=piece&from=gallery',
+          },
           label: 'Visit',
         })
       );
