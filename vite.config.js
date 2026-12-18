@@ -98,6 +98,8 @@ export default defineConfig({
     fs: {
       allow: [__dirname],
     },
+    // Preview proxy hosts (e2b.app) must be accepted in this sandbox environment
+    allowedHosts: true,
   },
   build: {
     outDir: resolve(__dirname, 'dist'),

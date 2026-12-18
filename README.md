@@ -125,6 +125,16 @@ Vite is configured in `vite.config.js` with `appType: 'mpa'` and `root` set to `
 
 ---
 
+## Design Direction
+
+The site's creative direction — award-winning research, the 13-page design map, and per-page
+design-flow plans — lives in [`docs/design/`](docs/design/README.md). Start with
+[`00-award-research.md`](docs/design/00-award-research.md) (what we stole from Cartier,
+Lando Norris, Siena Film Foundation, Terminal Industries and others), then
+[`01-home-index.md`](docs/design/01-home-index.md) for the Home page plan.
+
+---
+
 ## Animation Architecture
 
 - **GSAP & ScrollTrigger (`src/animations/gsap-config.js`):** Registers `ScrollTrigger` idempotently and tracks scoped `gsap.context()` instances so page cleanup reverts animations cleanly without duplicates.

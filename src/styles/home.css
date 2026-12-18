@@ -1,0 +1,349 @@
+/**
+ * Yankee Furniture — Home Page Section Styles (01 — "The Arrival")
+ * The black → light → black rhythm is the walk:
+ * dark street (hero) → lit hall (manifesto) → dark rooms (doors) →
+ * lit hall (provenance) → dark rooms (showroom) → front door (footer).
+ */
+
+/* ============================================================
+   S2 — Belief (Manifesto) — the first light room
+   ============================================================ */
+.yf-manifesto {
+  display: flex;
+  align-items: center;
+  min-height: 80vh;
+}
+
+.yf-manifesto__inner {
+  max-width: 58rem;
+  margin-inline: auto 0;
+  padding-block: var(--spacing-section-sm);
+}
+
+.yf-manifesto__statement {
+  margin: 0 0 2rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-black);
+}
+
+.yf-manifesto__body {
+  margin: 0;
+  max-width: 66ch;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-black) 78%, transparent);
+}
+
+/* ============================================================
+   S3 — Choice (The Two Doors) — the IA spine
+   ============================================================ */
+.yf-doors {
+  padding-block: 0;
+}
+
+.yf-doors__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 92vh;
+}
+
+.yf-door {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 92vh;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--color-off-white);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.yf-door--place {
+  border-left: var(--border-width-hairline) solid var(--border-color-accent);
+}
+
+.yf-door__media {
+  position: absolute;
+  inset: 0;
+}
+
+.yf-door__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-standard);
+}
+
+.yf-door__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(13, 13, 15, 0.82) 0%,
+    rgba(13, 13, 15, 0.32) 45%,
+    rgba(13, 13, 15, 0.12) 100%
+  );
+}
+
+.yf-door__body {
+  position: relative;
+  z-index: var(--z-base);
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  max-width: 34rem;
+}
+
+.yf-door__label {
+  margin-bottom: 1rem;
+}
+
+.yf-door__title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.yf-door__copy {
+  margin: 0 0 1.75rem;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+  max-width: 42ch;
+}
+
+.yf-door__link {
+  display: inline-block;
+  font-family: var(--font-extended);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-copper);
+  border-bottom: var(--border-width-hairline) solid var(--border-color-accent);
+  padding-bottom: 0.35rem;
+  transition: color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+/* Fine-pointer only: the lamp chooses a door */
+@media (hover: hover) and (pointer: fine) {
+  .yf-doors:hover .yf-door {
+    opacity: 0.6;
+  }
+
+  .yf-doors .yf-door:hover {
+    opacity: 1;
+  }
+
+  .yf-door:hover .yf-door__img {
+    transform: scale(1.04);
+  }
+
+  .yf-door:hover .yf-door__link {
+    color: var(--color-amber);
+    border-color: var(--color-amber);
+  }
+}
+
+/* ============================================================
+   S4 — Proof (Provenance strip) — the second light room
+   ============================================================ */
+.yf-provenance__list {
+  display: grid;
+  gap: 0;
+  margin-top: 1rem;
+}
+
+.yf-provenance__band {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
+  border-top: var(--border-width-hairline) solid
+    color-mix(in srgb, var(--color-black) 16%, transparent);
+}
+
+.yf-provenance__band:last-child {
+  border-bottom: var(--border-width-hairline) solid
+    color-mix(in srgb, var(--color-black) 16%, transparent);
+}
+
+.yf-provenance__media {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+
+.yf-provenance__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: filter 1s var(--ease-standard);
+}
+
+.yf-provenance__media.is-alive .yf-provenance__img {
+  filter: grayscale(0);
+}
+
+.yf-provenance__name {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-black);
+}
+
+.yf-provenance__line {
+  margin-bottom: 0.9rem;
+  color: color-mix(in srgb, var(--color-black) 55%, transparent);
+}
+
+.yf-provenance__story {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-black) 78%, transparent);
+}
+
+/* ============================================================
+   S5 — Invitation (The Showroom) — mask expansion, lamp cursor
+   ============================================================ */
+.yf-invite {
+  position: relative;
+  min-height: 88vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--color-black);
+}
+
+.yf-invite__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.yf-invite__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.yf-invite__scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse at center,
+      rgba(13, 13, 15, 0.18) 0%,
+      rgba(13, 13, 15, 0.55) 100%
+    );
+}
+
+.yf-invite__content {
+  position: relative;
+  z-index: var(--z-base);
+  text-align: center;
+  padding: var(--spacing-gutter);
+  max-width: 46rem;
+}
+
+.yf-invite__content .yf-eyebrow {
+  color: var(--color-copper);
+}
+
+.yf-invite__title {
+  margin: 0 0 2.25rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-off-white);
+  text-shadow: 0 1px 24px rgba(13, 13, 15, 0.55);
+}
+
+.yf-invite__link {
+  display: inline-block;
+  font-family: var(--font-extended);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-off-white);
+  text-decoration: none;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-accent);
+  padding-bottom: 0.35rem;
+  transition: color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+.yf-invite__link:hover,
+.yf-invite__link:focus-visible {
+  color: var(--color-copper);
+  border-color: var(--color-copper);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 63.99rem) {
+  .yf-doors__grid {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .yf-door {
+    min-height: 72vh;
+  }
+
+  .yf-door--place {
+    border-left: 0;
+    border-top: var(--border-width-hairline) solid var(--border-color-accent);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .yf-manifesto {
+    min-height: 0;
+  }
+
+  .yf-manifesto__statement {
+    font-size: clamp(2.25rem, 8vw, 2.75rem);
+  }
+
+  .yf-door {
+    min-height: 68vh;
+  }
+
+  .yf-door__body {
+    padding: 1.75rem 1.25rem 2.25rem;
+  }
+
+  .yf-provenance__band {
+    grid-template-columns: 1fr;
+  }
+
+  .yf-provenance__media {
+    max-width: 100%;
+  }
+
+  .yf-invite {
+    min-height: 72vh;
+  }
+}
