@@ -258,3 +258,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Received-state hand-off links (email / WhatsApp fallbacks) */
+.yf-note__handoffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+}

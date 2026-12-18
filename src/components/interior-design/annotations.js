@@ -7,6 +7,7 @@
  */
 
 import { createElement, on, qsa } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { hasFinePointer } from '@utils/device.js';
@@ -105,6 +106,8 @@ export function initAnnotations(parent) {
     const media = createElement('div', { class: 'yf-anno__media' }, [
       createElement('img', {
         src: plate.image,
+        srcset: unsplashSrcset(plate.image),
+        sizes: '100vw',
         alt: plate.alt,
         class: 'yf-anno__img',
         loading: 'lazy',

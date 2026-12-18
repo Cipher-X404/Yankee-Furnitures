@@ -7,6 +7,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
@@ -38,6 +39,8 @@ export function initProtagonist(parent, heroPiece) {
   const vignetteFrame = createElement('div', { class: 'yf-vignette__frame' }, [
     createElement('img', {
       src: VIGNETTE,
+      srcset: unsplashSrcset(VIGNETTE),
+      sizes: '100vw',
       alt: VIGNETTE_ALT,
       class: 'yf-vignette__img',
       decoding: 'async',
@@ -57,6 +60,8 @@ export function initProtagonist(parent, heroPiece) {
   // Desktop stage: one image, zoom + focal shift, labels crossfade
   const stageImg = createElement('img', {
     src: heroPiece.image,
+    srcset: unsplashSrcset(heroPiece.image),
+    sizes: '100vw',
     alt: heroPiece.imageAlt,
     class: 'yf-protagonist__img',
     loading: 'lazy',
@@ -92,6 +97,8 @@ export function initProtagonist(parent, heroPiece) {
         createElement('div', { class: 'yf-protagonist__frame-media' }, [
           createElement('img', {
             src: heroPiece.image,
+            srcset: unsplashSrcset(heroPiece.image),
+            sizes: '100vw',
             alt: `${heroPiece.name} — ${detail.label.toLowerCase()}`,
             class: 'yf-protagonist__frame-img',
             style: `object-position: ${detail.focus}; transform: scale(${detail.scale});`,

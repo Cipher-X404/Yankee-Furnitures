@@ -9,6 +9,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { resolveRoute } from '@utils/path-resolver.js';
@@ -149,6 +150,8 @@ function createTile(room) {
     [
       createElement('img', {
         src: room.image,
+        srcset: unsplashSrcset(room.image),
+        sizes: '100vw',
         alt: room.imageAlt,
         class: 'yf-tile__img',
         loading: 'lazy',
@@ -180,6 +183,8 @@ function createPlaceBand(room) {
     [
       createElement('img', {
         src: room.image,
+        srcset: unsplashSrcset(room.image),
+        sizes: '100vw',
         alt: room.imageAlt,
         class: 'yf-place-band__img',
         loading: 'lazy',

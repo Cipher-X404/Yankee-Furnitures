@@ -153,6 +153,8 @@ function seoBlock(page) {
     <meta name="twitter:description" content="${page.description}" />
     <meta name="twitter:image" content="${OG_IMAGE}" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <script type="application/ld+json">${jsonLd(page)}</script>
     ${BLOCK_MARKER_END}`;
 }

@@ -7,6 +7,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
@@ -25,6 +26,8 @@ export function initShowroomInvite(parent) {
   const frame = createElement('div', { class: 'yf-invite__frame' }, [
     createElement('img', {
       src: IMAGE,
+      srcset: unsplashSrcset(IMAGE),
+      sizes: '100vw',
       alt: IMAGE_ALT,
       class: 'yf-invite__img',
       loading: 'lazy',

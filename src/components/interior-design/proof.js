@@ -5,6 +5,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { splitWordsToMasks } from '@utils/text.js';
@@ -48,6 +49,8 @@ export function initProof(parent) {
       createElement('div', { class: 'yf-proof__media' }, [
         createElement('img', {
           src: excerpt.image,
+          srcset: unsplashSrcset(excerpt.image),
+          sizes: '(min-width: 64rem) 40vw, 100vw',
           alt: excerpt.alt,
           class: 'yf-proof__img',
           loading: 'lazy',

@@ -5,6 +5,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { splitWordsToMasks } from '@utils/text.js';
@@ -28,6 +29,8 @@ export function initRegister(parent) {
       project.thumbs.map((src, i) =>
         createElement('img', {
           src,
+          srcset: unsplashSrcset(src),
+          sizes: '(min-width: 64rem) 18vw, 30vw',
           alt: project.thumbAlts[i],
           class: 'yf-register__thumb',
           loading: 'lazy',
@@ -43,6 +46,8 @@ export function initRegister(parent) {
         createElement('div', { class: 'yf-register__media' }, [
           createElement('img', {
             src: project.image,
+            srcset: unsplashSrcset(project.image),
+            sizes: '100vw',
             alt: project.alt,
             class: 'yf-register__img',
             loading: 'lazy',

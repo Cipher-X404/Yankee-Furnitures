@@ -6,6 +6,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { resolveRoute } from '@utils/path-resolver.js';
@@ -26,6 +27,8 @@ export function initEnsemble(parent) {
       createElement('div', { class: 'yf-ensemble__media' }, [
         createElement('img', {
           src: piece.image,
+          srcset: unsplashSrcset(piece.image),
+          sizes: '100vw',
           alt: piece.imageAlt,
           class: 'yf-ensemble__img',
           loading: 'lazy',

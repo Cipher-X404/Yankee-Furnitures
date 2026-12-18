@@ -4,6 +4,7 @@
  */
 
 import yfLogoUrl from '@assets/images/branding/YF-logo.svg';
+import { unsplashSrcset } from '@utils/image.js';
 import { SITE_CONFIG } from '@data/site-config.js';
 import { createElement, lockScroll, on, qs, unlockScroll } from '@utils/dom.js';
 import { announce, createFocusTrap } from '@utils/accessibility.js';
@@ -34,6 +35,8 @@ let overlayEl = null;
 function createLogoLink() {
   const img = createElement('img', {
     src: yfLogoUrl,
+    srcset: unsplashSrcset(yfLogoUrl),
+    sizes: '100vw',
     alt: SITE_CONFIG.brandName,
     class: 'yf-nav-bar__logo',
   });
@@ -236,6 +239,8 @@ function createOverlayElement() {
 
   const previewImg = createElement('img', {
     src: initialPreview.previewImage,
+    srcset: unsplashSrcset(initialPreview.previewImage),
+    sizes: '100vw',
     alt: initialPreview.previewAlt,
     class: 'yf-nav-visual__img',
     'data-active-src': initialPreview.previewImage,

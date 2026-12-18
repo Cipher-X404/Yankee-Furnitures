@@ -6,6 +6,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 
@@ -30,6 +31,8 @@ export function mountEditorialRows(parent, config) {
       createElement('div', { class: 'yf-row__media' }, [
         createElement('img', {
           src: row.image,
+          srcset: unsplashSrcset(row.image),
+          sizes: '100vw',
           alt: row.alt,
           class: 'yf-row__img',
           loading: 'lazy',

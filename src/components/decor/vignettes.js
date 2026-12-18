@@ -6,6 +6,7 @@
  */
 
 import { createElement, on } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { hasFinePointer } from '@utils/device.js';
@@ -123,6 +124,8 @@ export function initVignettes(parent) {
     const media = createElement('div', { class: 'yf-hotspot__media' }, [
       createElement('img', {
         src: vignette.image,
+        srcset: unsplashSrcset(vignette.image),
+        sizes: '100vw',
         alt: vignette.alt,
         class: 'yf-hotspot__img',
         loading: 'lazy',

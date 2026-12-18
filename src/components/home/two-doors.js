@@ -6,6 +6,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
@@ -47,6 +48,8 @@ export function initTwoDoors(parent) {
     const media = createElement('div', { class: 'yf-door__media' }, [
       createElement('img', {
         src: door.image,
+        srcset: unsplashSrcset(door.image),
+        sizes: '100vw',
         alt: door.imageAlt,
         class: 'yf-door__img',
         loading: 'lazy',

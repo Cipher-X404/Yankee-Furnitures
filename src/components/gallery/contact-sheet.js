@@ -7,6 +7,7 @@
  */
 
 import { createElement, on } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { createFocusTrap, announce } from '@utils/accessibility.js';
@@ -86,6 +87,8 @@ export function initContactSheet(parent) {
     if (!frame) return;
     activeIndex = index;
     printImg.src = frame.image.replace('w=900', 'w=1600');
+    printImg.srcset = unsplashSrcset(frame.image, [960, 1600]);
+    printImg.sizes = '(min-width: 64rem) 60vw, 92vw';
     printImg.alt = frame.alt;
     printCaption.textContent = frame.caption;
     printProvenance.textContent = `FRAME ${frame.id.toUpperCase()} · STRIP ${frame.strip} · ${frame.date}`;
@@ -143,6 +146,8 @@ export function initContactSheet(parent) {
         [
           createElement('img', {
             src: frame.image,
+            srcset: unsplashSrcset(frame.image),
+            sizes: '(min-width: 64rem) 25vw, 50vw',
             alt: frame.alt,
             class: 'yf-frame__img',
             loading: 'lazy',

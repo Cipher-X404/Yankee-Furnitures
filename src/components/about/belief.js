@@ -7,6 +7,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { splitWordsToMasks } from '@utils/text.js';
@@ -113,6 +114,8 @@ export function initBelief(parent) {
         createElement('div', { class: 'yf-cast__media' }, [
           createElement('img', {
             src: maker.image,
+            srcset: unsplashSrcset(maker.image),
+            sizes: '(min-width: 64rem) 50vw, 100vw',
             alt: maker.alt,
             class: 'yf-cast__img',
             loading: 'lazy',

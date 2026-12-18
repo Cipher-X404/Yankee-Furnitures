@@ -6,6 +6,7 @@
  */
 
 import { initPage } from '@scripts/main.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { createScopedAnimation, refreshScrollTriggers } from '@animations/animation-utils.js';
 import { initSmoothScroll } from '@animations/scroll-animations.js';
 import { revealFromThreshold, bindThresholdLinks } from '@animations/threshold-transition.js';
@@ -28,6 +29,8 @@ initPage({
         createElement('img', {
           src:
             'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1800&q=80',
+          srcset: unsplashSrcset('https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1800&q=80'),
+          sizes: '100vw',
           alt: 'Hands at work at a bench in the Yankee workshop in Owerri',
           class: 'yf-about__photo-img',
           decoding: 'async',

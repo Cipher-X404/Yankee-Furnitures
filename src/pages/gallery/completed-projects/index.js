@@ -6,6 +6,7 @@
  */
 
 import { initPage } from '@scripts/main.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { createScopedAnimation, refreshScrollTriggers } from '@animations/animation-utils.js';
 import { initSmoothScroll } from '@animations/scroll-animations.js';
 import { revealFromThreshold, bindThresholdLinks } from '@animations/threshold-transition.js';
@@ -28,6 +29,8 @@ initPage({
         createElement('img', {
           src:
             'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=2000&q=80',
+          srcset: unsplashSrcset('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=2000&q=80'),
+          sizes: '100vw',
           alt: 'A completed Yankee living room, wide and empty before the family arrives',
           class: 'yf-about__photo-img',
           decoding: 'async',

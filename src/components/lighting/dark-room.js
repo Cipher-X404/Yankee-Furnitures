@@ -8,6 +8,7 @@
  */
 
 import { createElement, on } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { hasFinePointer, prefersReducedMotion } from '@utils/device.js';
@@ -48,6 +49,8 @@ export function initDarkRoom(parent) {
     [
       createElement('img', {
         src: VIGNETTE,
+        srcset: unsplashSrcset(VIGNETTE),
+        sizes: '100vw',
         alt: VIGNETTE_ALT,
         class: 'yf-vignette__img',
         decoding: 'async',
@@ -85,6 +88,8 @@ export function initDarkRoom(parent) {
       [
         createElement('img', {
           src: fixture.image,
+          srcset: unsplashSrcset(fixture.image),
+          sizes: '(min-width: 64rem) 50vw, 100vw',
           alt: fixture.imageAlt,
           class: 'yf-fixture__img',
           loading: 'lazy',

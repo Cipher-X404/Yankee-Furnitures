@@ -6,6 +6,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { PROVENANCE_PIECES } from '@data/collections.js';
@@ -17,6 +18,8 @@ function createBand(piece) {
     createElement('div', { class: 'yf-provenance__media' }, [
       createElement('img', {
         src: piece.image,
+        srcset: unsplashSrcset(piece.image),
+        sizes: '100vw',
         alt: piece.imageAlt,
         class: 'yf-provenance__img',
         loading: 'lazy',

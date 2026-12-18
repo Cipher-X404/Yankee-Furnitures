@@ -6,6 +6,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { splitWordsToMasks } from '@utils/text.js';
@@ -41,6 +42,8 @@ export function initEssay(parent) {
     createElement('div', { class: `yf-essay__frame yf-essay__frame--${index}` }, [
       createElement('img', {
         src,
+        srcset: unsplashSrcset(src),
+        sizes: '100vw',
         alt: project.thumbAlts[index] || project.alt,
         class: 'yf-essay__img',
         loading: 'lazy',

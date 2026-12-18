@@ -6,6 +6,7 @@
  */
 
 import { createElement, on } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { hasFinePointer } from '@utils/device.js';
@@ -67,6 +68,8 @@ export function initCabinet(parent) {
       [
         createElement('img', {
           src: piece.image,
+          srcset: unsplashSrcset(piece.image),
+          sizes: '(min-width: 64rem) 33vw, 50vw',
           alt: piece.imageAlt,
           class: 'yf-niche__img',
           loading: 'lazy',

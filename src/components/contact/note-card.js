@@ -143,12 +143,30 @@ export function initNoteCard(parent) {
     ]
   );
 
+  const receivedEmailLink = createElement(
+    'a',
+    { class: 'yf-ensemble__link', href: '#' },
+    ['Send it via email again →']
+  );
+  const receivedWhatsappLink = createElement(
+    'a',
+    { class: 'yf-ensemble__link', href: '#', target: '_blank', rel: 'noopener' },
+    ['Or send it via WhatsApp →']
+  );
+
   const received = createElement('div', { class: 'yf-note__received', hidden: true }, [
-    createElement('p', { class: 'yf-note__received-stamp yf-eyebrow' }, ['RECEIVED · AT THE DESK']),
-    createElement('h2', { class: 'yf-note__received-title' }, ['Thank you.']),
+    createElement('p', { class: 'yf-note__received-stamp yf-eyebrow' }, ['READY · FOR THE DESK']),
+    createElement('h2', { class: 'yf-note__received-title' }, ['Your note is written.']),
     createElement('p', { class: 'yf-note__received-line' }, [
-      'Your note is on the desk. A real person will read it — usually the designer who would ' +
-      'draw your room.',
+      'Your mail app should now be open with the note ready — press send and it reaches ' +
+      'the desk. A real person reads it, usually the designer who would draw your room.',
+    ]),
+    createElement('p', { class: 'yf-note__received-line' }, [
+      'If nothing opened, use one of these:',
+    ]),
+    createElement('div', { class: 'yf-note__handoffs' }, [
+      receivedEmailLink,
+      receivedWhatsappLink,
     ]),
   ]);
 
@@ -216,7 +234,33 @@ export function initNoteCard(parent) {
         return;
       }
 
-      // The success moment: the card flips to RECEIVED
+      // The note travels: compose it and hand it to the visitor's mail app
+      const intentLabel =
+        INTENTS.find((intent) => intent.id === (context.intent || 'else'))?.label || 'SOMETHING ELSE';
+      const noteText = [
+        `Name: ${nameField.input.value}`,
+        `Email: ${emailField.input.value}`,
+        phoneField.input.value ? `Phone: ${phoneField.input.value}` : null,
+        `About: ${intentLabel}${context.about ? ` — ${context.about}` : ''}`,
+        '',
+        messageField.input.value,
+      ]
+        .filter(Boolean)
+        .join('\n');
+      const subject = `A note at the desk — ${nameField.input.value}`;
+
+      const mailtoHref = `mailto:${SITE_CONFIG.contact.email}?subject=${encodeURIComponent(
+        subject
+      )}&body=${encodeURIComponent(noteText)}`;
+      receivedEmailLink.href = mailtoHref;
+      receivedWhatsappLink.href = `${SITE_CONFIG.contact.whatsappHref}?text=${encodeURIComponent(
+        `${subject}\n\n${noteText}`
+      )}`;
+
+      // Opens the mail client with the composed note (no-op if none is configured)
+      window.location.href = mailtoHref;
+
+      // The success moment: the card flips to READY
       form.hidden = true;
       received.hidden = false;
       if (!prefersReducedMotion()) {

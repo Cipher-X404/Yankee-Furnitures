@@ -8,6 +8,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 
@@ -34,6 +35,8 @@ export function initDimmer(parent) {
       [
         createElement('img', {
           src: ROOM_IMAGE,
+          srcset: unsplashSrcset(ROOM_IMAGE),
+          sizes: '100vw',
           alt: index === 0 ? ROOM_ALT : '',
           class: 'yf-dimmer__img',
           style: `filter: ${exposure.filter}`,

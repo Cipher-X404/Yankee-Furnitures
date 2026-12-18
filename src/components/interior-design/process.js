@@ -6,6 +6,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { mountThreshold } from '@components/shared/threshold.js';
@@ -120,6 +121,8 @@ export function initProcess(parent) {
     const media = createElement('div', { class: 'yf-sheet__media' }, [
       createElement('img', {
         src: sheet.image,
+        srcset: unsplashSrcset(sheet.image),
+        sizes: '(min-width: 64rem) 50vw, 100vw',
         alt: sheet.alt,
         class: 'yf-sheet__img',
         loading: 'lazy',

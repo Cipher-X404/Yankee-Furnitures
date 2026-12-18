@@ -6,6 +6,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { resolveRoute } from '@utils/path-resolver.js';
@@ -24,6 +25,8 @@ export function initSettings(parent) {
     const media = createElement('div', { class: 'yf-settings__media' }, [
       createElement('img', {
         src: setting.image,
+        srcset: unsplashSrcset(setting.image),
+        sizes: '100vw',
         alt: setting.imageAlt,
         class: 'yf-settings__img',
         loading: 'lazy',

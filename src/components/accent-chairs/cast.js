@@ -6,6 +6,7 @@
  */
 
 import { createElement, on } from '@utils/dom.js';
+import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { getLenis } from '@animations/scroll-animations.js';
@@ -65,6 +66,8 @@ export function initCast(parent) {
         createElement('div', { class: 'yf-cast__media' }, [
           createElement('img', {
             src: chair.image,
+            srcset: unsplashSrcset(chair.image),
+            sizes: '(min-width: 64rem) 50vw, 100vw',
             alt: chair.imageAlt,
             class: 'yf-cast__img',
             loading: 'lazy',
