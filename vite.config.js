@@ -37,6 +37,7 @@ const PAGE_ENTRIES = {
   'gallery-showroom': resolve(PAGES_ROOT, 'gallery/showroom/index.html'),
   'gallery-completed-projects': resolve(PAGES_ROOT, 'gallery/completed-projects/index.html'),
   contact: resolve(PAGES_ROOT, 'contact/index.html'),
+  'not-found': resolve(PAGES_ROOT, '404/index.html'),
 };
 
 /**

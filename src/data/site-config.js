@@ -8,7 +8,14 @@ export const SITE_CONFIG = {
   locationLabel: 'OWERRI, NG',
   titleTemplate: '%s | Yankee Furnitures & Design',
   defaultTitle: 'Yankee Furnitures & Design',
-  defaultDescription: '',
+  defaultDescription:
+    'Furniture with presence. Rooms with warmth — luxury furniture and bespoke interior design, made by hand in Owerri, Nigeria.',
+  /**
+   * Public site URL — PLACEHOLDER (matches the placeholder contact email
+   * domain) until the real domain is confirmed. Also used in
+   * scripts/apply-seo-heads.mjs, public/robots.txt and public/sitemap.xml.
+   */
+  siteUrl: 'https://yankeefurnitures.ng',
   locale: 'en_US',
   lang: 'en',
   trailingSlash: true,
