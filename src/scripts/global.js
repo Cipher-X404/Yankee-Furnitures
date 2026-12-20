@@ -19,11 +19,11 @@ let isGlobalInitialized = false;
 /**
  * Bootstraps global application services idempotently.
  */
-export function initGlobalRuntime() {
+export function initGlobalRuntime({ pageId } = {}) {
   if (isGlobalInitialized) return;
 
   initGSAP();
-  initPreloader();
+  initPreloader(pageId);
   initPageTransitions();
   initSmoothScroll();
   initScrollAnimations();
