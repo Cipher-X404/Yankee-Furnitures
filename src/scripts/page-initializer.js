@@ -13,7 +13,7 @@ import { destroyFullscreenNavigation } from '@components/navigation/fullscreen-n
  */
 export function initPage(config) {
   const start = () => {
-    initGlobalRuntime();
+    initGlobalRuntime({ pageId: config.pageId });
     const pageMeta = initPageLayout({ pageId: config.pageId });
 
     let pageCleanup = null;

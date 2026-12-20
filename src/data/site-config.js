@@ -22,7 +22,8 @@ export const SITE_CONFIG = {
   features: {
     smoothScroll: true,
     customCursor: true,
-    preloader: false,
+    // Only use the full-brand loading sequence on the asset-heavy homepage.
+    preloader: ['home'],
     pageTransitions: false,
   },
   socialLinks: [
