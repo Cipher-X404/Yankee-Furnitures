@@ -102,7 +102,6 @@ function createSceneElement(scene, index) {
 export function mountMansionHero(container) {
   if (!container) return null;
 
-  const videoUrl = resolvePublicAsset(HERO_MEDIA.videoPath);
   const posterUrl = resolvePublicAsset(HERO_MEDIA.posterPath);
 
   const posterImg = createElement('img', {
@@ -113,11 +112,7 @@ export function mountMansionHero(container) {
     decoding: 'async',
   });
 
-  const sourceEl = createElement('source', {
-    src: videoUrl,
-    type: 'video/mp4',
-  });
-
+  // Video source is attached once by createVideoScrubber() to avoid a duplicate download & mid-scroll reload
   const videoEl = createElement(
     'video',
     {
@@ -130,20 +125,18 @@ export function mountMansionHero(container) {
       'aria-hidden': 'true',
       tabindex: '-1',
     },
-    [sourceEl]
+    []
   );
   // Ensure muted property is explicitly set for strict browser policies
   videoEl.muted = true;
   videoEl.playsInline = true;
 
   const scrimEl = createElement('div', { class: 'yf-hero__scrim', 'aria-hidden': 'true' });
-  const hairlineEl = createElement('div', { class: 'yf-hero__hairline', 'aria-hidden': 'true' });
 
   const mediaStage = createElement('div', { class: 'yf-hero__stage' }, [
     posterImg,
     videoEl,
     scrimEl,
-    hairlineEl,
   ]);
 
   const sceneEls = HERO_SCENES.map((scene, idx) => createSceneElement(scene, idx));

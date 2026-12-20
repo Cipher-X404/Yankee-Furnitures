@@ -14,7 +14,7 @@ import { withMotionGuard } from './animation-utils.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
 import { resolvePublicAsset } from '@utils/path-resolver.js';
 
-const MIN_SEEK_DELTA = 0.004; // Crisp sub-quarter-frame threshold for responsive scrubbing
+const MIN_SEEK_DELTA = 0.02; // ~0.5 frame at 24fps; crisp without redundant seeks
 const END_FRAME_EPSILON = 0.04; // Avoids exact EOF seek black-out in some browsers
 
 /**
@@ -75,7 +75,7 @@ function createVideoScrubber(videoEl) {
     markVideoReady();
   }
 
-  // Preload the 6.4MB MP4 into RAM as a Blob URL so single-GOP seeking never stalls on HTTP range requests
+  // Single-fetch preload of the all-intra MP4 into RAM as a Blob URL so seeking is instant O(1) with zero double download
   const sourceUrl = resolvePublicAsset(HERO_MEDIA.videoPath);
   fetch(sourceUrl, { signal: abortController.signal })
     .then((response) => {
@@ -85,30 +85,21 @@ function createVideoScrubber(videoEl) {
     .then((blob) => {
       if (isDestroyed) return;
       blobUrl = URL.createObjectURL(blob);
-      const resumeTime = smoothedTime;
       videoEl.src = blobUrl;
       videoEl.load();
-
-      const restorePosition = () => {
-        markVideoReady();
-        const maxTime = Math.max(0, duration - END_FRAME_EPSILON);
-        videoEl.currentTime = Math.min(maxTime, Math.max(0, resumeTime));
-      };
-
-      videoEl.addEventListener('loadeddata', restorePosition, { once: true });
     })
     .catch((err) => {
-      // Graceful fallback: direct <source> URL remains active if fetch is aborted or unavailable
-      if (err?.name !== 'AbortError') {
-        markVideoReady();
-      }
+      if (isDestroyed || err?.name === 'AbortError') return;
+      // Fallback: stream directly if fetch fails
+      videoEl.src = sourceUrl;
+      videoEl.load();
     });
 
   // Single unified GSAP ticker callback (no competing rAF loop)
   const tick = () => {
     if (isDestroyed) return;
     const diff = targetTime - smoothedTime;
-    if (Math.abs(diff) < 0.003) {
+    if (Math.abs(diff) < 0.008) {
       if (smoothedTime !== targetTime) {
         smoothedTime = targetTime;
         flushSeek();
@@ -116,7 +107,7 @@ function createVideoScrubber(videoEl) {
       return;
     }
 
-    smoothedTime += diff * 0.82;
+    smoothedTime += diff * 0.45;
     flushSeek();
   };
 
@@ -335,53 +326,60 @@ function addSceneToTimeline(tl, sceneEl, sceneConfig) {
 }
 
 /**
- * Updates HUD chapter indicator, active class, accessibility attributes, and segment fills.
+ * Creates a cached HUD updater so scroll ticks never query the DOM or rewrite unchanged chapters.
  * @param {HTMLElement} heroEl
  * @param {HTMLElement[]} sceneEls
- * @param {number} progress
+ * @returns {(progress: number) => void}
  */
-function syncHeroHud(heroEl, sceneEls, progress) {
+function createHeroHudUpdater(heroEl, sceneEls) {
   const chapterIndexEl = heroEl.querySelector('.yf-hero__chapter-index');
   const chapterLabelEl = heroEl.querySelector('.yf-hero__chapter-label');
-  const segmentFills = heroEl.querySelectorAll('.yf-hero__progress-fill');
+  const segmentFills = Array.from(heroEl.querySelectorAll('.yf-hero__progress-fill'));
+  const interactivesByScene = sceneEls.map((el) => Array.from(el.querySelectorAll('a, button')));
+  let lastActiveIdx = -1;
 
-  let activeIdx = 0;
-  for (let i = 0; i < HERO_SCENES.length; i += 1) {
-    const { enterStart, exitEnd } = HERO_SCENES[i].timeline;
-    const upper = exitEnd ?? 1.01;
-    if (progress >= enterStart - 0.01 && progress <= upper) {
-      activeIdx = i;
-      break;
+  return (progress) => {
+    let activeIdx = 0;
+    for (let i = 0; i < HERO_SCENES.length; i += 1) {
+      const { enterStart, exitEnd } = HERO_SCENES[i].timeline;
+      const upper = exitEnd ?? 1.01;
+      if (progress >= enterStart - 0.01 && progress <= upper) {
+        activeIdx = i;
+        break;
+      }
+      if (progress > upper && i < HERO_SCENES.length - 1) {
+        activeIdx = i + 1;
+      }
     }
-    if (progress > upper && i < HERO_SCENES.length - 1) {
-      activeIdx = i + 1;
+
+    if (activeIdx !== lastActiveIdx) {
+      lastActiveIdx = activeIdx;
+      const activeScene = HERO_SCENES[activeIdx];
+      if (chapterIndexEl && activeScene) {
+        chapterIndexEl.textContent = activeScene.chapter;
+      }
+      if (chapterLabelEl && activeScene) {
+        chapterLabelEl.textContent = activeScene.label;
+      }
+
+      sceneEls.forEach((el, idx) => {
+        const isActive = idx === activeIdx;
+        el.classList.toggle('is-active', isActive);
+        el.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+        interactivesByScene[idx].forEach((interactive) => {
+          interactive.tabIndex = isActive ? 0 : -1;
+        });
+      });
     }
-  }
 
-  const activeScene = HERO_SCENES[activeIdx];
-  if (chapterIndexEl && activeScene) {
-    chapterIndexEl.textContent = activeScene.chapter;
-  }
-  if (chapterLabelEl && activeScene) {
-    chapterLabelEl.textContent = activeScene.label;
-  }
-
-  sceneEls.forEach((el, idx) => {
-    const isActive = idx === activeIdx;
-    el.classList.toggle('is-active', isActive);
-    el.setAttribute('aria-hidden', isActive ? 'false' : 'true');
-    el.querySelectorAll('a, button').forEach((interactive) => {
-      interactive.tabIndex = isActive ? 0 : -1;
-    });
-  });
-
-  segmentFills.forEach((fillEl, idx) => {
-    const scene = HERO_SCENES[idx];
-    const start = scene.timeline.enterStart;
-    const end = idx < HERO_SCENES.length - 1 ? HERO_SCENES[idx + 1].timeline.enterStart : 1.0;
-    const segProgress = Math.min(1, Math.max(0, (progress - start) / Math.max(0.01, end - start)));
-    fillEl.style.transform = `scaleX(${segProgress})`;
-  });
+    for (let idx = 0; idx < segmentFills.length; idx += 1) {
+      const scene = HERO_SCENES[idx];
+      const start = scene.timeline.enterStart;
+      const end = idx < HERO_SCENES.length - 1 ? HERO_SCENES[idx + 1].timeline.enterStart : 1.0;
+      const segProgress = Math.min(1, Math.max(0, (progress - start) / Math.max(0.01, end - start)));
+      segmentFills[idx].style.transform = `scaleX(${segProgress})`;
+    }
+  };
 }
 
 /**
@@ -395,10 +393,9 @@ export function initHeroAnimations(heroEl) {
   initGSAP();
 
   const pinEl = heroEl.querySelector('.yf-hero__pin');
-  const stageEl = heroEl.querySelector('.yf-hero__stage');
-  const hairlineEl = heroEl.querySelector('.yf-hero__hairline');
   const videoEl = heroEl.querySelector('.yf-hero__video');
   const sceneEls = Array.from(heroEl.querySelectorAll('.yf-hero-scene'));
+  const updateHud = createHeroHudUpdater(heroEl, sceneEls);
 
   let scrubber = null;
   let cleanupMagnetic = () => {};
@@ -410,20 +407,23 @@ export function initHeroAnimations(heroEl) {
       cleanupMagnetic = initMagneticTargets(heroEl);
 
       ctx = registerAnimationContext(() => {
-        // Opening Grayscale-to-Color Reveal on pin + Scene 01 entrance (separate target props from masterTl)
+        // Opening Grayscale-to-Color Reveal on load — clears filter completely once settled so scrolling pays zero GPU filter cost
         const scene01 = sceneEls[0];
-        const introTween = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        const introTween = gsap.timeline({
+          defaults: { ease: 'power3.out' },
+          onComplete: () => gsap.set(pinEl, { clearProps: 'filter' }),
+        });
 
         introTween
           .fromTo(
             pinEl,
             { filter: 'saturate(0.45) contrast(1.04)' },
-            { filter: 'saturate(1) contrast(1)', duration: 0.95, ease: 'power3.out' },
+            { filter: 'saturate(1) contrast(1)', duration: 0.9, ease: 'power3.out' },
             0
           )
           .from(
             scene01?.querySelector('.yf-hero-scene__eyebrow'),
-            { opacity: 0, letterSpacing: '0.32em', duration: 0.7 },
+            { opacity: 0, y: 12, duration: 0.7 },
             0.12
           )
           .from(
@@ -447,7 +447,7 @@ export function initHeroAnimations(heroEl) {
               pin: pinEl,
               start: 'top top',
               end: `+=${scrollDistance}`,
-              scrub: 0.55,
+              scrub: true,
               pinSpacing: true,
               anticipatePin: 1,
               invalidateOnRefresh: true,
@@ -456,7 +456,7 @@ export function initHeroAnimations(heroEl) {
                   introTween.progress(1);
                 }
                 scrubber?.setProgress(self.progress);
-                syncHeroHud(heroEl, sceneEls, self.progress);
+                updateHud(self.progress);
               },
             },
           });
@@ -464,27 +464,11 @@ export function initHeroAnimations(heroEl) {
           // Ensure normalized 0 -> 1 timeline duration so scene time windows map 1:1 to ScrollTrigger progress
           masterTl.to({}, { duration: 1 }, 0);
 
-          // Image Mask Expansion + Grayscale-to-Color Reveal (ANIMATIONS.md §3.9 & §3.10)
-          masterTl.fromTo(
-            stageEl,
-            { clipPath: 'inset(2.2% 2.2% 2.2% 2.2%)', filter: 'saturate(0.72) contrast(1.02)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', filter: 'saturate(1.06) contrast(1)', duration: 0.22, ease: 'power2.out' },
-            0
-          );
-          if (hairlineEl) {
-            masterTl.fromTo(
-              hairlineEl,
-              { opacity: 1 },
-              { opacity: 0, duration: 0.16, ease: 'power2.out' },
-              0.02
-            );
-          }
-
           sceneEls.forEach((sceneEl, index) => {
             addSceneToTimeline(masterTl, sceneEl, HERO_SCENES[index]);
           });
 
-          syncHeroHud(heroEl, sceneEls, 0);
+          updateHud(0);
         };
 
         mm.add('(min-width: 768px)', () => {

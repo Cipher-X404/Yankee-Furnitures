@@ -1,118 +1,1134 @@
 /**
- * Yankee Furniture — About Page Styles (09 — "The Workshop")
- * The origin room: belief walls in daylight, maker voices, a stamped ledger.
+ * Yankee Furniture — About Page Styles (09 — "The Measured House")
+ *
+ * The About page is drawn as an architectural sheet. Three ideas hold the
+ * language together:
+ *   1. The sheet — hairline drawing frames, registration ticks, title blocks.
+ *   2. The measure — mono callouts, copper rules that draw as the page is read.
+ *   3. Paper ↔ table — off-white "sheets" and black "drafting tables" alternate.
+ *
+ * House rules honoured: zero gradients, zero drop shadows, 0px corners.
  */
 
-/* S1 workshop photo (threshold extra) */
-.yf-about__photo {
-  margin-top: 2.25rem;
-  overflow: hidden;
-  aspect-ratio: 21 / 9;
-  max-width: 56rem;
-  border: var(--border-width-hairline) solid var(--border-color-subtle);
-}
-
-.yf-about__photo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1);
-  transition: filter 1s var(--ease-standard);
-}
-
-.yf-about__photo.is-alive .yf-about__photo-img {
-  filter: grayscale(0);
-}
-
-/* S2 belief walls (off-white daylight room) */
-.yf-belief {
-  padding-block: calc(var(--spacing-section-lg) * 1.15);
-}
-
-.yf-belief__block {
-  max-width: 58rem;
-  margin-block: clamp(2.75rem, 6vw, 4.5rem);
-}
-
-.yf-belief__block:first-of-type {
-  margin-top: 1.5rem;
-}
-
-.yf-belief__wall {
-  margin: 0 0 1.35rem;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+/* ============================================================
+   PAGE CHROME · the slim top bar over the drawing sheet
+   The sheet opens on off-white paper, so each nav link wears a small
+   frosted "plate" — the glassy form — and reads in ink. Once the page
+   scrolls into the glassmorphism state the plate clears and the link
+   returns to the default white.
+   ============================================================ */
+body[data-page='about'] .yf-topbar:not(.is-scrolled) .yf-nav-bar__btn,
+body[data-page='about'] .yf-topbar:not(.is-scrolled) .yf-nav-bar__brand-name,
+body[data-page='about'] .yf-topbar:not(.is-scrolled) .yf-nav-bar__logo-link {
   color: var(--color-black);
 }
 
-.yf-belief__copy {
-  margin: 0;
-  max-width: 62ch;
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  color: color-mix(in srgb, var(--color-black) 75%, transparent);
+body[data-page='about'] .yf-topbar:not(.is-scrolled) .yf-nav-bar__btn,
+body[data-page='about'] .yf-topbar:not(.is-scrolled) .yf-nav-bar__logo-link {
+  background-color: color-mix(in srgb, var(--color-off-white) 38%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 14%, transparent);
 }
 
-/* S3 hands — reuses .yf-cast panels from rooms.css */
-.yf-hands .yf-cast__list {
-  margin-top: 1.5rem;
+body[data-page='about'] .yf-topbar:not(.is-scrolled) .yf-nav-bar__btn {
+  padding: 0.55rem 0.95rem;
 }
 
-.yf-hands .yf-cast__panel {
-  min-height: 62vh;
+body[data-page='about'] .yf-topbar:not(.is-scrolled) .yf-nav-bar__logo-link {
+  padding: 0.45rem 0.95rem;
 }
 
-/* S4 ledger */
-.yf-ledger__grid {
+/* Smooth the plate clearing as the glass state takes over */
+body[data-page='about'] .yf-topbar .yf-nav-bar__btn,
+body[data-page='about'] .yf-topbar .yf-nav-bar__brand-name,
+body[data-page='about'] .yf-topbar .yf-nav-bar__logo-link,
+body[data-page='about'] .yf-topbar .yf-nav-bar__logo {
+  transition:
+    color 480ms var(--ease-standard),
+    background-color 480ms var(--ease-standard),
+    border-color 480ms var(--ease-standard),
+    -webkit-backdrop-filter 480ms var(--ease-standard),
+    backdrop-filter 480ms var(--ease-standard),
+    filter 480ms var(--ease-standard);
+}
+
+/* The YF mark is already ink; the white inversion is only for the glass state */
+body[data-page='about'] .yf-topbar:not(.is-scrolled) .yf-nav-bar__logo {
+  filter: none;
+}
+
+/* ============================================================
+   S0 · THE BLUEPRINT — the drawing sheet
+   ============================================================ */
+.yfa-cover {
+  --yfa-ink: var(--color-black);
+  --yfa-line: color-mix(in srgb, var(--color-black) 34%, transparent);
+  --yfa-line-soft: color-mix(in srgb, var(--color-black) 16%, transparent);
+  --yfa-accent: color-mix(in srgb, var(--color-copper) 58%, var(--color-black));
+  padding-block: var(--spacing-section-lg) var(--spacing-section-md);
+}
+
+.yfa-cover__sheet {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 1.5rem 0 0;
-  border-top: var(--border-width-hairline) solid var(--border-color-accent);
-  border-left: var(--border-width-hairline) solid var(--border-color-accent);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 3.25rem);
+  padding-block: clamp(2rem, 5vw, 3.5rem);
 }
 
-.yf-ledger__cell {
-  padding: clamp(1.25rem, 2.5vw, 2rem);
-  border-right: var(--border-width-hairline) solid var(--border-color-accent);
-  border-bottom: var(--border-width-hairline) solid var(--border-color-accent);
+.yfa-cover__head {
+  display: flex;
+  flex-direction: column;
 }
 
-.yf-ledger__label {
-  margin: 0 0 0.55rem;
+.yfa-cover__designation {
+  margin-bottom: 1.5rem;
+  color: var(--yfa-accent);
+  white-space: nowrap;
+}
+
+/* The drawing title — set uppercase, ruled like a sheet annotation */
+.yfa-cover__headline {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-extended);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 6.2vw, 5.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--yfa-ink);
+}
+
+.yfa-cover__headline::after {
+  content: '';
+  display: block;
+  width: clamp(2.5rem, 6vw, 4rem);
+  height: var(--border-width-hairline);
+  margin-top: clamp(1.1rem, 3vw, 1.75rem);
+  background-color: var(--yfa-accent);
+}
+
+.yfa-cover__body {
+  margin: 0;
+  max-width: 48ch;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--yfa-ink) 68%, transparent);
+}
+
+/* ---- The draft: a floor drawing that draws itself ---- */
+.yfa-draft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.yfa-draft__key,
+.yfa-draft__caption {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--yfa-ink) 52%, transparent);
+}
+
+.yfa-draft__sheet {
+  position: relative;
+  aspect-ratio: 640 / 480;
+  border: var(--border-width-hairline) solid var(--yfa-line);
+}
+
+.yfa-draft__photo {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+}
+
+.yfa-draft__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.yfa-draft__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--yfa-ink);
+}
+
+.yfa-draft__grid-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.5;
+  opacity: 0.16;
+}
+
+.yfa-draft__wall {
+  fill: none;
+  stroke: var(--yfa-ink);
+  stroke-width: 1.4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.yfa-draft__wall--inner {
+  stroke-width: 1;
+}
+
+.yfa-draft__door {
+  fill: none;
+  stroke: var(--yfa-line);
+  stroke-width: 0.9;
+}
+
+.yfa-draft__dim {
+  fill: none;
+  stroke: var(--yfa-line-soft);
+  stroke-width: 0.7;
+}
+
+.yfa-draft__label {
+  fill: color-mix(in srgb, var(--yfa-ink) 62%, transparent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-anchor: middle;
+}
+
+.yfa-draft__label--dim {
+  fill: color-mix(in srgb, var(--yfa-ink) 42%, transparent);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* Registration ticks — the corners of the drawing frame */
+.yfa-tick {
+  position: absolute;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 0 solid var(--yfa-accent);
+  pointer-events: none;
+}
+
+.yfa-tick--tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.yfa-tick--tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.yfa-tick--bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.yfa-tick--br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Contents rail — the drawing index, read as a ruled table */
+.yfa-index {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.yfa-index__title {
+  margin: 0;
   font-family: var(--font-extended);
   font-size: var(--text-xs);
   font-weight: 500;
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
-  color: var(--color-silver);
+  color: color-mix(in srgb, var(--yfa-ink) 52%, transparent);
 }
 
-.yf-ledger__value {
+.yfa-index__links {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: var(--border-width-hairline) solid var(--yfa-line-soft);
+  border-left: var(--border-width-hairline) solid var(--yfa-line-soft);
+}
+
+.yfa-index__link {
+  display: flex;
+  flex: 1 1 8.5rem;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
   margin: 0;
+  background: none;
+  border: 0;
+  border-right: var(--border-width-hairline) solid var(--yfa-line-soft);
+  border-bottom: var(--border-width-hairline) solid var(--yfa-line-soft);
+  color: color-mix(in srgb, var(--yfa-ink) 62%, transparent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+.yfa-index__link:hover,
+.yfa-index__link:focus-visible,
+.yfa-index__link.is-active {
+  color: var(--yfa-ink);
+  background-color: color-mix(in srgb, var(--color-copper) 14%, transparent);
+}
+
+.yfa-index__link:focus-visible {
+  outline-offset: -3px;
+}
+
+.yfa-index__code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: color-mix(in srgb, var(--yfa-ink) 40%, transparent);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yfa-index__link.is-active .yfa-index__code {
+  color: var(--yfa-accent);
+}
+
+.yfa-index__label {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+/* Title block */
+.yfa-titleblock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: var(--border-width-hairline) solid var(--yfa-accent);
+  border-left: var(--border-width-hairline) solid var(--yfa-accent);
+}
+
+.yfa-titleblock__cell {
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+  border-right: var(--border-width-hairline) solid var(--yfa-accent);
+  border-bottom: var(--border-width-hairline) solid var(--yfa-accent);
+}
+
+.yfa-titleblock__key {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--yfa-ink) 52%, transparent);
+}
+
+.yfa-titleblock__val {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--yfa-ink);
+}
+
+@media (min-width: 64rem) {
+  .yfa-cover__sheet {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    grid-template-areas:
+      'head draft'
+      'index draft'
+      'block block';
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    row-gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  .yfa-cover__head { grid-area: head; align-self: start; }
+  .yfa-draft { grid-area: draft; align-self: start; }
+  .yfa-index { grid-area: index; align-self: end; }
+  .yfa-titleblock { grid-area: block; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ============================================================
+   S1 · MAKING — the held plate sequence
+   ============================================================ */
+.yfa-making {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-black);
+  color: var(--color-off-white);
+}
+
+.yfa-making__inner {
+  height: 330vh;
+}
+
+.yfa-making__stage {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-content: center;
+  padding-block: calc(var(--header-height) + 1rem) clamp(2rem, 5vw, 3rem);
+  padding-inline: var(--spacing-gutter);
+}
+
+.yfa-making__rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-self: center;
+}
+
+.yfa-making__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.yfa-making__step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.yfa-making__step-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-copper);
+}
+
+.yfa-making__step-verb {
+  font-family: var(--font-extended);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-off-white);
+  will-change: opacity;
+}
+
+.yfa-making__progress {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: clamp(3rem, 12vh, 7rem);
+  background-color: var(--border-color-subtle);
+}
+
+.yfa-making__progress-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-color: var(--color-copper);
+  will-change: transform;
+}
+
+.yfa-making__plates {
+  position: relative;
+  height: clamp(16rem, 58vh, 40rem);
+}
+
+.yfa-making__plate {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.yfa-making__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yfa-making__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.yfa-making__caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  max-width: min(34rem, 82%);
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  background-color: var(--color-black);
+  border-top: var(--border-width-hairline) solid var(--border-color-accent);
+}
+
+.yfa-making__title {
+  margin: 0 0 0.6rem;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: var(--text-3xl);
-  line-height: var(--leading-snug);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
   color: var(--color-off-white);
 }
 
-.yf-ledger__foot {
-  margin: 1rem 0 0;
-  font-family: var(--font-extended);
+.yfa-making__copy {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-off-white) 78%, transparent);
+}
+
+@media (min-width: 64rem) {
+  .yfa-making__stage {
+    grid-template-columns: minmax(13rem, 19rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 4rem);
+  }
+}
+
+/* Static fallback — reduced motion or no-JS layout */
+.yfa-making.is-static .yfa-making__inner {
+  height: auto;
+}
+
+.yfa-making.is-static .yfa-making__stage {
+  position: static;
+  height: auto;
+  align-content: start;
+  padding-block: var(--spacing-section-lg);
+}
+
+.yfa-making.is-static .yfa-making__plates {
+  position: static;
+  height: auto;
+  display: grid;
+  gap: clamp(2rem, 5vw, 3rem);
+}
+
+.yfa-making.is-static .yfa-making__plate {
+  position: static;
+}
+
+.yfa-making.is-static .yfa-making__frame {
+  position: relative;
+  inset: auto;
+  aspect-ratio: 16 / 10;
+}
+
+.yfa-making.is-static .yfa-making__caption {
+  position: static;
+  max-width: none;
+  margin-top: 1.25rem;
+  padding: 1.25rem 0 0;
+  background-color: transparent;
+  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yfa-making.is-static .yfa-making__progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yfa-making__inner { height: auto; }
+  .yfa-making__stage { position: static; height: auto; align-content: start; padding-block: var(--spacing-section-lg); }
+  .yfa-making__plates { position: static; height: auto; display: grid; gap: 2.5rem; }
+  .yfa-making__plate { position: static; }
+  .yfa-making__frame { position: relative; inset: auto; aspect-ratio: 16 / 10; }
+  .yfa-making__caption { position: static; max-width: none; margin-top: 1.25rem; padding: 1.25rem 0 0; background-color: transparent; border-top: var(--border-width-hairline) solid var(--border-color-subtle); }
+  .yfa-making__progress { display: none; }
+}
+
+/* ============================================================
+   S2 · BELIEF — the measured specification
+   ============================================================ */
+.yfa-belief {
+  padding-block: calc(var(--spacing-section-lg) * 1.05);
+}
+
+.yfa-belief__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.yfa-clause {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+  border-top: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 18%, transparent);
+}
+
+.yfa-clause:last-child {
+  border-bottom: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 18%, transparent);
+}
+
+.yfa-clause__measure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.yfa-clause__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-black);
+}
+
+.yfa-clause__rule {
+  position: relative;
+  flex: 1;
+  width: 1px;
+  min-height: 3rem;
+  background-color: color-mix(in srgb, var(--color-black) 18%, transparent);
+}
+
+.yfa-clause__rule-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-copper);
+}
+
+.yfa-clause__statement {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.85rem, 4.2vw, 3.25rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-black);
+}
+
+.yfa-clause__copy {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-black) 72%, transparent);
+}
+
+@media (min-width: 64rem) {
+  .yfa-clause {
+    grid-template-columns: minmax(4rem, 7rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+}
+
+/* ============================================================
+   S3 · THE HANDS — the station register
+   The makers drawn as a schedule: each station is a row
+   (code · role · scope · glyph). On a fine pointer the row lights,
+   the register dims its neighbours, and the station's plate floats
+   with the cursor. Below the desk breakpoint — or when the plate
+   cannot run — the same row opens into an inline accordion, so the
+   plates are never lost.
+   ============================================================ */
+.yfa-makers__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.yfa-makers__intro-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.yfa-makers__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-off-white);
+}
+
+.yfa-makers__rule {
+  display: none;
+  height: var(--border-width-hairline);
+  background-color: var(--border-color-accent);
+}
+
+.yfa-makers__note {
+  margin: 0;
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--color-silver);
 }
 
-/* S5 the house recap */
-.yf-house__copy {
-  margin: 0 0 1.75rem;
+/* Register legend */
+.yfa-makers__head {
+  display: none;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-silver) 55%, transparent);
+}
+
+.yfa-makers__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yfa-maker {
+  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.yfa-maker:last-child {
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+/* The row — a full-width button, so pointer and keyboard share it */
+.yfa-maker__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'code role glyph'
+    'scope scope scope';
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  width: 100%;
+  padding-block: clamp(1.25rem, 3vw, 1.75rem);
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.yfa-maker__code {
+  grid-area: code;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-copper);
+}
+
+.yfa-maker__role {
+  grid-area: role;
+  font-family: var(--font-extended);
+  font-size: clamp(1.35rem, 3.4vw, 2rem);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-silver);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yfa-maker__scope {
+  grid-area: scope;
+  max-width: 46ch;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-silver) 72%, transparent);
+}
+
+.yfa-maker__glyph {
+  grid-area: glyph;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 1.125rem;
+  color: var(--color-silver);
+}
+
+.yfa-maker__glyph i {
+  line-height: 1;
+}
+
+/* Accordion glyph: plus, swapped for minus once the maker card is open */
+.yfa-maker__glyph-minus {
+  display: none;
+}
+
+.yfa-maker.is-open .yfa-maker__glyph-plus {
+  display: none;
+}
+
+.yfa-maker.is-open .yfa-maker__glyph-minus {
+  display: block;
+}
+
+/* Inline maker card — the person, their role and their work */
+.yfa-maker__panel {
+  height: 0;
+  overflow: hidden;
+}
+
+.yfa-maker__panel-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 1.75rem);
+  padding-block: 0.5rem clamp(1.5rem, 4vw, 2rem);
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.yfa-maker.is-open .yfa-maker__panel-inner {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.14s;
+}
+
+.yfa-maker__figure {
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yfa-maker__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The person: who they are and the role they hold */
+.yfa-maker__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.yfa-maker__detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.yfa-maker__detail-code {
+  color: var(--color-copper);
+}
+
+.yfa-maker__detail-tenure {
+  color: color-mix(in srgb, var(--color-silver) 62%, transparent);
+}
+
+.yfa-maker__detail-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-off-white);
+}
+
+.yfa-maker__detail-role {
+  margin: 0;
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-silver) 78%, transparent);
+}
+
+.yfa-maker__detail-bio {
+  margin: 0;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-silver) 82%, transparent);
+}
+
+.yfa-maker__voice {
+  margin: 0.25rem 0 0;
+  max-width: 38ch;
+  padding-left: 1rem;
+  border-left: var(--border-width-hairline) solid var(--border-color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.15rem, 3vw, 1.6rem);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-off-white);
+}
+
+/* The floating plate — a hairline drawing card that follows the cursor */
+.yfa-maker__plate {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  width: 21rem;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.yfa-maker__plate.is-visible {
+  opacity: 1;
+}
+
+.yfa-maker__plate-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--border-color-accent);
+  background-color: var(--color-black);
+}
+
+.yfa-maker__plate-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.yfa-maker__plate-meta {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: color-mix(in srgb, var(--color-black) 78%, transparent);
+  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yfa-maker__plate-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-copper);
+}
+
+.yfa-maker__plate-role {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-off-white);
+}
+
+/* The plate only ever resolves under a fine pointer */
+@media (hover: none), (pointer: coarse) {
+  .yfa-maker__plate {
+    display: none;
+  }
+}
+
+/* ============================================================
+   S3 · DESKTOP — the register as a drawn schedule
+   ============================================================ */
+@media (min-width: 48rem) {
+  .yfa-makers__intro-row {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .yfa-makers__rule {
+    display: block;
+    flex: 1;
+    align-self: center;
+  }
+
+  .yfa-makers__note {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .yfa-makers__head,
+  .yfa-maker__row {
+    grid-template-columns: 6.5rem minmax(0, 1.5fr) minmax(0, 1.1fr) 3rem;
+    grid-template-areas: 'code role scope glyph';
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .yfa-makers__head {
+    display: grid;
+  }
+
+  .yfa-maker__row {
+    padding-block: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .yfa-maker__role {
+    font-size: clamp(1.5rem, 3.1vw, 2.5rem);
+  }
+
+  /* The maker card opens as a two-column plate: portrait beside the person */
+  .yfa-maker__panel-inner {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: stretch;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding-block: 0.75rem clamp(2rem, 4vw, 3rem);
+  }
+
+  .yfa-maker__figure {
+    aspect-ratio: 4 / 3;
+  }
+
+  .yfa-maker__detail {
+    justify-content: center;
+  }
+}
+
+/* Hover behaviour belongs to a fine pointer only */
+@media (hover: hover) and (pointer: fine) {
+  .yfa-maker:hover .yfa-maker__role,
+  .yfa-maker:focus-within .yfa-maker__role {
+    color: var(--color-off-white);
+  }
+
+  .yfa-makers__list:has(.yfa-maker:hover) .yfa-maker:not(:hover):not(.is-open),
+  .yfa-makers__list:has(.yfa-maker:focus-within) .yfa-maker:not(:focus-within):not(.is-open) {
+    opacity: 0.32;
+  }
+}
+
+/* ============================================================
+   S4 · SPECIMEN — schedule of materials + the record
+   ============================================================ */
+.yfa-specimen__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 2.75rem);
+  margin-top: 1.5rem;
+}
+
+.yfa-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.yfa-spec__media {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 16%, transparent);
+}
+
+.yfa-spec__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.yfa-spec__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.yfa-spec__index {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-copper);
+}
+
+.yfa-spec__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-black);
+}
+
+.yfa-spec__origin {
+  margin: 0;
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 55%, transparent);
+}
+
+.yfa-spec__note {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-black) 72%, transparent);
+}
+
+.yfa-specimen__rule {
+  margin: clamp(3rem, 7vw, 5.5rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.yfa-record__label {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 55%, transparent);
+}
+
+.yfa-record__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 22%, transparent);
+  border-left: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 22%, transparent);
+}
+
+.yfa-record__cell {
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border-right: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 22%, transparent);
+  border-bottom: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 22%, transparent);
+}
+
+.yfa-record__key {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 55%, transparent);
+}
+
+.yfa-record__val {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-black);
+}
+
+@media (min-width: 48rem) {
+  .yfa-specimen__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .yfa-record__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ============================================================
+   S5 · THE PLAN — the house, room by room
+   ============================================================ */
+.yfa-plan__copy {
+  margin: 0 0 2.25rem;
   max-width: 62ch;
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -120,58 +1136,180 @@
   color: var(--color-silver);
 }
 
-.yf-house__rooms {
+.yfa-plan__list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem 2.25rem;
-  margin-bottom: 2.25rem;
+  flex-direction: column;
+  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
 }
 
-.yf-house__room {
+.yfa-plan__row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1.3fr) 1.5rem;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.5rem);
+  min-height: 44px;
+  padding-block: clamp(1.1rem, 2.4vw, 1.6rem);
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+  text-decoration: none;
+  color: var(--color-off-white);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yfa-plan__coord {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-copper);
+}
+
+.yfa-plan__name {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yfa-plan__concept {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+.yfa-plan__arrow {
+  justify-self: end;
+  font-family: var(--font-mono);
+  color: var(--color-silver);
+  transition: color var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.yfa-plan__row:hover,
+.yfa-plan__row:focus-visible,
+.yfa-plan__row:hover .yfa-plan__name,
+.yfa-plan__row:focus-visible .yfa-plan__name {
+  color: var(--color-copper);
+}
+
+.yfa-plan__row:hover .yfa-plan__arrow,
+.yfa-plan__row:focus-visible .yfa-plan__arrow {
+  color: var(--color-copper);
+  transform: translate(2px, -2px);
+}
+
+.yfa-plan__row--route .yfa-plan__name {
+  font-family: var(--font-extended);
+  font-weight: 500;
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.yfa-plan__row--route .yfa-plan__coord {
+  color: var(--color-silver);
+}
+
+@media (max-width: 47.99rem) {
+  .yfa-plan__row {
+    grid-template-columns: 3rem minmax(0, 1fr) 1.25rem;
+  }
+
+  .yfa-plan__concept {
+    display: none;
+  }
+}
+
+/* ============================================================
+   S6 · COLOPHON — the issue strip and the invitation
+   ============================================================ */
+.yfa-colophon__inner {
+  max-width: 60rem;
+}
+
+.yfa-colophon__title {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-black);
+}
+
+.yfa-colophon__line {
+  margin: 0 0 2.25rem;
+  max-width: 60ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: color-mix(in srgb, var(--color-black) 75%, transparent);
+}
+
+.yfa-colophon__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.yfa-colophon__primary {
+  display: inline-block;
   font-family: var(--font-extended);
   font-size: var(--text-sm);
   font-weight: 500;
-  letter-spacing: var(--tracking-widest);
-  color: var(--color-off-white);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-black);
   text-decoration: none;
-  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
-  padding-bottom: 0.35rem;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  transition: color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard);
+  border-bottom: var(--border-width-medium) solid var(--color-copper);
+  padding-bottom: 0.4rem;
+  transition: color var(--duration-base) var(--ease-standard);
 }
 
-.yf-house__room:hover,
-.yf-house__room:focus-visible {
+.yfa-colophon__primary:hover,
+.yfa-colophon__primary:focus-visible {
   color: var(--color-copper);
-  border-color: var(--color-copper);
 }
 
-.yf-house__routes {
+.yfa-colophon__secondary {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: color-mix(in srgb, var(--color-black) 70%, transparent);
+  text-decoration: none;
+  border-bottom: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 35%, transparent);
+  padding-bottom: 0.25rem;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yfa-colophon__secondary:hover,
+.yfa-colophon__secondary:focus-visible {
+  color: var(--color-black);
+}
+
+.yfa-colophon__strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem 2.5rem;
+  gap: 0.75rem 1.75rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding-top: 1.25rem;
+  border-top: var(--border-width-hairline) solid color-mix(in srgb, var(--color-black) 22%, transparent);
 }
 
-.yf-house__route {
-  font-family: var(--font-extended);
+.yfa-colophon__strip-item {
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
-  letter-spacing: var(--tracking-widest);
-  color: var(--color-copper);
-  text-decoration: none;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 58%, transparent);
 }
 
-@media (max-width: 39.99rem) {
-  .yf-about__photo {
-    aspect-ratio: 4 / 3;
-  }
-
-  .yf-ledger__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (prefers-reduced-motion: reduce) {
+  .yfa-draft__img,
+  .yfa-draft__photo,
+  .yfa-spec__media,
+  .yfa-maker__figure {
+    filter: none !important;
+    clip-path: none !important;
   }
 }

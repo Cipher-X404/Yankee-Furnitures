@@ -1,15 +1,17 @@
 /**
- * Yankee Furniture — Contact page entry (13 — "The Front Desk")
- * Journey: Threshold + stamp → The Note Card (ruled form, flip-to-RECEIVED) →
- * The Details → The Map Plate → Front Door footer. The front door of the house.
+ * Yankee Furniture — Contact page entry (13 — "The Switchboard")
+ * Journey: The Threshold (dial) → The Exchange (four lines) →
+ * The Console (one card, revealed in stages) → The Record Sheet (title block
+ * + site plan). Four lines into the house, and a note the desk can read.
  */
 
 import { initPage } from '@scripts/main.js';
 import { createScopedAnimation, refreshScrollTriggers } from '@animations/animation-utils.js';
 import { initSmoothScroll } from '@animations/scroll-animations.js';
 import { revealFromThreshold, bindThresholdLinks } from '@animations/threshold-transition.js';
-import { initNoteCard } from '@components/contact/note-card.js';
-import { initDetails } from '@components/contact/details.js';
+import { initSwitchboard } from '@components/contact/switchboard.js';
+import { initConsole } from '@components/contact/console.js';
+import { initRecordSheet } from '@components/contact/record-sheet.js';
 import { qs } from '@utils/dom.js';
 
 initPage({
@@ -19,11 +21,14 @@ initPage({
     const cleanups = [];
 
     const pageContext = createScopedAnimation(mainEl, () => {
-      // S1–S2 — threshold (stamp) + the note card
-      cleanups.push(initNoteCard(mainEl));
+      // S0–S1 — the threshold (dial) + the exchange (four lines, live state)
+      cleanups.push(initSwitchboard(mainEl));
 
-      // S3–S4 — the details + the map plate
-      cleanups.push(initDetails(mainEl));
+      // S2 — the console (one card, revealed in stages)
+      cleanups.push(initConsole(mainEl));
+
+      // S3 — the record sheet (title block + site plan)
+      cleanups.push(initRecordSheet(mainEl));
 
       cleanups.push(bindThresholdLinks(mainEl));
     });

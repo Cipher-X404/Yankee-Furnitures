@@ -1,8 +1,10 @@
 /**
  * Yankee Furniture — Custom Cursor Controller (Desktop Fine Pointer Only)
- * Supports:
+ * Implements modes documented in ANIMATIONS.md §1:
  * - Double/Ring overlay cursor over the fullscreen navigation overlay
  * - Spotlight Cursor over cinematic hero sections ([data-cursor-mode="spotlight"])
+ * - Text Cursor over showcase/edition cards ([data-cursor-text="VIEW"])
+ * - Image Preview Cursor over room directory rows ([data-cursor-preview="<url>"])
  * - Magnetic Cursor on buttons and CTAs ([data-cursor-magnetic])
  */
 
@@ -14,10 +16,13 @@ import { hasFinePointer, prefersReducedMotion } from '@utils/device.js';
 let initialized = false;
 let cursorEl = null;
 let spotlightEl = null;
+let textCursorEl = null;
+let previewCursorEl = null;
+let previewImgEl = null;
 let cleanupFns = [];
 
 /**
- * Initializes the custom cursor and hero spotlight cursor for fine-pointer desktop devices.
+ * Initializes the custom cursor system for fine-pointer desktop devices.
  */
 export function initCustomCursor() {
   if (initialized) return;
@@ -41,15 +46,49 @@ export function initCustomCursor() {
   });
   document.body.appendChild(spotlightEl);
 
+  textCursorEl = createElement('div', {
+    class: 'yf-cursor-text',
+    'data-component': 'text-cursor',
+    'aria-hidden': 'true',
+  });
+  document.body.appendChild(textCursorEl);
+
+  previewImgEl = createElement('img', {
+    class: 'yf-cursor-preview__img',
+    alt: '',
+    loading: 'eager',
+    decoding: 'async',
+  });
+  previewCursorEl = createElement(
+    'div',
+    {
+      class: 'yf-cursor-preview',
+      'data-component': 'image-preview-cursor',
+      'aria-hidden': 'true',
+    },
+    [previewImgEl]
+  );
+  document.body.appendChild(previewCursorEl);
+
   const moveX = gsap.quickTo(cursorEl, 'x', { duration: 0.35, ease: 'power3.out' });
   const moveY = gsap.quickTo(cursorEl, 'y', { duration: 0.35, ease: 'power3.out' });
   const spotX = gsap.quickTo(spotlightEl, 'x', { duration: 0.55, ease: 'power3.out' });
   const spotY = gsap.quickTo(spotlightEl, 'y', { duration: 0.55, ease: 'power3.out' });
+  const textX = gsap.quickTo(textCursorEl, 'x', { duration: 0.28, ease: 'power3.out' });
+  const textY = gsap.quickTo(textCursorEl, 'y', { duration: 0.28, ease: 'power3.out' });
+  const prevX = gsap.quickTo(previewCursorEl, 'x', { duration: 0.36, ease: 'power3.out' });
+  const prevY = gsap.quickTo(previewCursorEl, 'y', { duration: 0.36, ease: 'power3.out' });
+
+  const hideAllSecondary = () => {
+    textCursorEl?.classList.remove('is-visible');
+    previewCursorEl?.classList.remove('is-visible');
+  };
 
   const handlePointerMove = (event) => {
     const overOverlay = document.body.dataset.navState === 'open';
     if (overOverlay) {
       spotlightEl.classList.remove('is-visible');
+      hideAllSecondary();
       if (!cursorEl.classList.contains('is-visible')) {
         gsap.set(cursorEl, { x: event.clientX, y: event.clientY });
         cursorEl.classList.add('is-visible');
@@ -61,10 +100,50 @@ export function initCustomCursor() {
     }
 
     cursorEl.classList.remove('is-visible');
+    const target = event.target instanceof Element ? event.target : null;
 
-    const spotlightTarget =
-      event.target instanceof Element ? event.target.closest('[data-cursor-mode="spotlight"]') : null;
+    // Image Preview Cursor (ANIMATIONS.md §1)
+    const previewTarget = target ? target.closest('[data-cursor-preview]') : null;
+    if (previewTarget) {
+      spotlightEl.classList.remove('is-visible');
+      textCursorEl.classList.remove('is-visible');
+      const nextSrc = previewTarget.getAttribute('data-cursor-preview') || '';
+      if (nextSrc && previewImgEl.dataset.activeSrc !== nextSrc) {
+        previewImgEl.dataset.activeSrc = nextSrc;
+        previewImgEl.src = nextSrc;
+      }
+      if (!previewCursorEl.classList.contains('is-visible')) {
+        gsap.set(previewCursorEl, { x: event.clientX + 26, y: event.clientY - 12 });
+        previewCursorEl.classList.add('is-visible');
+      } else {
+        prevX(event.clientX + 26);
+        prevY(event.clientY - 12);
+      }
+      return;
+    }
+    previewCursorEl.classList.remove('is-visible');
 
+    // Text Cursor (ANIMATIONS.md §1)
+    const textTarget = target ? target.closest('[data-cursor-text]') : null;
+    if (textTarget) {
+      spotlightEl.classList.remove('is-visible');
+      const label = textTarget.getAttribute('data-cursor-text') || 'VIEW';
+      if (textCursorEl.textContent !== label) {
+        textCursorEl.textContent = label;
+      }
+      if (!textCursorEl.classList.contains('is-visible')) {
+        gsap.set(textCursorEl, { x: event.clientX, y: event.clientY });
+        textCursorEl.classList.add('is-visible');
+      } else {
+        textX(event.clientX);
+        textY(event.clientY);
+      }
+      return;
+    }
+    textCursorEl.classList.remove('is-visible');
+
+    // Spotlight Cursor (ANIMATIONS.md §1)
+    const spotlightTarget = target ? target.closest('[data-cursor-mode="spotlight"]') : null;
     if (spotlightTarget) {
       if (!spotlightEl.classList.contains('is-visible')) {
         gsap.set(spotlightEl, { x: event.clientX, y: event.clientY });
@@ -81,6 +160,7 @@ export function initCustomCursor() {
   const handlePointerLeave = () => {
     cursorEl?.classList.remove('is-visible');
     spotlightEl?.classList.remove('is-visible');
+    hideAllSecondary();
   };
 
   cleanupFns.push(on(window, 'pointermove', handlePointerMove, { passive: true }));
@@ -136,11 +216,13 @@ export function initMagneticTargets(scope = document) {
 }
 
 /**
- * Immediately hides the custom cursor (e.g. when overlay closes).
+ * Immediately hides all custom cursor elements (e.g. when overlay closes).
  */
 export function hideCustomCursor() {
   cursorEl?.classList.remove('is-visible');
   spotlightEl?.classList.remove('is-visible');
+  textCursorEl?.classList.remove('is-visible');
+  previewCursorEl?.classList.remove('is-visible');
 }
 
 /**
@@ -153,5 +235,10 @@ export function destroyCustomCursor() {
   cursorEl = null;
   spotlightEl?.remove();
   spotlightEl = null;
+  textCursorEl?.remove();
+  textCursorEl = null;
+  previewCursorEl?.remove();
+  previewCursorEl = null;
+  previewImgEl = null;
   initialized = false;
 }

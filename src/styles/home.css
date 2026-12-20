@@ -1,367 +1,1379 @@
 /**
- * Yankee Furniture — Home Page Section Styles (01 — "The Arrival")
- * The black → light → black rhythm is the walk:
- * dark street (hero) → lit hall (manifesto) → dark rooms (doors) →
- * lit hall (provenance) → dark rooms (showroom) → front door (footer).
+ * Yankee Furniture — Rebuilt Homepage Styles (Below Hero)
+ * Pure solid architectural surfaces — zero gradients, zero drop shadows, 0px corners.
+ * Rhythm: Hero [dark, untouched] -> S2 Opening [light] -> S3 Editions [light] ->
+ *         S4 Room Directory [dark] -> S5 Residency [light] ->
+ *         S6 Materials & Assurances [dark] -> S7 Showroom Stage [dark] -> Footer [dark].
  */
 
 /* ============================================================
-   S2 — Belief (Manifesto) — the first light room
+   Shared Primitives (Light & Dark)
    ============================================================ */
-.yf-manifesto {
-  display: flex;
-  align-items: center;
-  min-height: 80vh;
-}
-
-.yf-manifesto__inner {
-  max-width: 58rem;
-  margin-inline: auto 0;
-  padding-block: var(--spacing-section-sm);
-}
-
-.yf-manifesto__statement {
-  margin: 0 0 2rem;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-black);
-}
-
-.yf-manifesto__body {
-  margin: 0;
-  max-width: 66ch;
-  font-family: var(--font-body);
-  font-size: var(--text-lg);
-  line-height: var(--leading-normal);
-  color: color-mix(in srgb, var(--color-black) 78%, transparent);
-}
-
-/* ============================================================
-   S3 — Choice (The Two Doors) — the IA spine
-   ============================================================ */
-.yf-doors {
-  padding-block: 0;
-}
-
-.yf-doors__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 92vh;
-}
-
-.yf-door {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: 92vh;
-  overflow: hidden;
-  text-decoration: none;
-  color: var(--color-off-white);
-  transition: opacity var(--duration-base) var(--ease-standard);
-}
-
-.yf-door--place {
-  border-left: var(--border-width-hairline) solid var(--border-color-accent);
-}
-
-.yf-door__media {
-  position: absolute;
-  inset: 0;
-}
-
-.yf-door__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.7s var(--ease-standard);
-}
-
-.yf-door__scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(13, 13, 15, 0.82) 0%,
-    rgba(13, 13, 15, 0.32) 45%,
-    rgba(13, 13, 15, 0.12) 100%
-  );
-}
-
-.yf-door__body {
-  position: relative;
-  z-index: var(--z-base);
-  padding: clamp(1.75rem, 4vw, 3.5rem);
-  max-width: 34rem;
-}
-
-.yf-door__label {
-  margin-bottom: 1rem;
-}
-
-.yf-door__title {
-  margin: 0 0 1rem;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-}
-
-.yf-door__copy {
-  margin: 0 0 1.75rem;
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  color: var(--color-silver);
-  max-width: 42ch;
-}
-
-.yf-door__link {
-  display: inline-block;
+.yfh-eyebrow {
+  margin: 0 0 1.4rem;
   font-family: var(--font-extended);
-  font-size: var(--text-sm);
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: 0.16em;
+  line-height: 1.3;
   text-transform: uppercase;
   color: var(--color-copper);
-  border-bottom: var(--border-width-hairline) solid var(--border-color-accent);
+}
+
+.yf-room--light .yfh-eyebrow {
+  color: color-mix(in srgb, var(--color-black) 60%, transparent);
+}
+
+.yfh-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.04em;
+}
+
+.yfh-line {
+  display: block;
+  will-change: transform;
+}
+
+.yfh-caption {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-extended);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 56%, transparent);
+}
+
+.yfh-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-extended);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-black);
+  border-bottom: 1px solid var(--color-black);
   padding-bottom: 0.35rem;
   transition: color var(--duration-base) var(--ease-standard),
     border-color var(--duration-base) var(--ease-standard);
 }
 
-/* Fine-pointer only: the lamp chooses a door */
-@media (hover: hover) and (pointer: fine) {
-  .yf-doors:hover .yf-door {
-    opacity: 0.6;
-  }
-
-  .yf-doors .yf-door:hover {
-    opacity: 1;
-  }
-
-  .yf-door:hover .yf-door__img {
-    transform: scale(1.04);
-  }
-
-  .yf-door:hover .yf-door__link {
-    color: var(--color-amber);
-    border-color: var(--color-amber);
-  }
+.yfh-text-link:hover,
+.yfh-text-link:focus-visible {
+  color: var(--color-copper);
+  border-color: var(--color-copper);
 }
 
-/* ============================================================
-   S4 — Proof (Provenance strip) — the second light room
-   ============================================================ */
-.yf-provenance__list {
-  display: grid;
-  gap: 0;
-  margin-top: 1rem;
-}
-
-.yf-provenance__band {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 3rem);
+.yfh-btn-solid-dark,
+.yfh-btn-outline-dark,
+.yfh-btn-solid-light,
+.yfh-btn-outline-light {
+  display: inline-flex;
   align-items: center;
-  padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
-  border-top: var(--border-width-hairline) solid
-    color-mix(in srgb, var(--color-black) 16%, transparent);
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.85rem 1.55rem;
+  font-family: var(--font-extended);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
 }
 
-.yf-provenance__band:last-child {
-  border-bottom: var(--border-width-hairline) solid
-    color-mix(in srgb, var(--color-black) 16%, transparent);
+.yfh-btn-solid-dark {
+  background-color: var(--color-black);
+  color: var(--color-off-white);
+  border: 1px solid var(--color-black);
 }
 
-.yf-provenance__media {
-  overflow: hidden;
-  aspect-ratio: 4 / 3;
-}
-
-.yf-provenance__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1);
-  transition: filter 1s var(--ease-standard);
-}
-
-.yf-provenance__media.is-alive .yf-provenance__img {
-  filter: grayscale(0);
-}
-
-.yf-provenance__name {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--text-3xl);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-tight);
+.yfh-btn-solid-dark:hover,
+.yfh-btn-solid-dark:focus-visible {
+  background-color: var(--color-copper);
+  border-color: var(--color-copper);
   color: var(--color-black);
 }
 
-.yf-provenance__line {
-  margin-bottom: 0.9rem;
-  color: color-mix(in srgb, var(--color-black) 55%, transparent);
+.yfh-btn-outline-dark {
+  background-color: transparent;
+  color: var(--color-black);
+  border: 1px solid color-mix(in srgb, var(--color-black) 32%, transparent);
 }
 
-.yf-provenance__story {
-  margin: 0;
-  max-width: 60ch;
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  color: color-mix(in srgb, var(--color-black) 78%, transparent);
+.yfh-btn-outline-dark:hover,
+.yfh-btn-outline-dark:focus-visible {
+  background-color: var(--color-black);
+  border-color: var(--color-black);
+  color: var(--color-off-white);
+}
+
+.yfh-btn-solid-light {
+  background-color: var(--color-off-white);
+  color: var(--color-black);
+  border: 1px solid var(--color-off-white);
+}
+
+.yfh-btn-solid-light:hover,
+.yfh-btn-solid-light:focus-visible {
+  background-color: var(--color-copper);
+  border-color: var(--color-copper);
+  color: var(--color-black);
+}
+
+.yfh-btn-outline-light {
+  background-color: transparent;
+  color: var(--color-off-white);
+  border: 1px solid color-mix(in srgb, var(--color-off-white) 38%, transparent);
+}
+
+.yfh-btn-outline-light:hover,
+.yfh-btn-outline-light:focus-visible {
+  border-color: var(--color-copper);
+  color: var(--color-copper);
 }
 
 /* ============================================================
-   S5 — Invitation (The Showroom) — mask expansion, lamp cursor
+   Custom Cursor Extensions (ANIMATIONS.md §1)
    ============================================================ */
-.yf-invite {
-  position: relative;
-  min-height: 88vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background-color: var(--color-black);
+.yf-cursor-text,
+.yf-cursor-preview {
+  display: none;
 }
 
-.yf-invite__frame {
-  position: absolute;
-  inset: 0;
+@media (hover: hover) and (pointer: fine) {
+  .yf-cursor-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    min-width: 72px;
+    height: 72px;
+    padding-inline: 0.75rem;
+    border-radius: 9999px;
+    background-color: var(--color-black);
+    color: var(--color-off-white);
+    border: 1px solid var(--color-copper);
+    font-family: var(--font-extended);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: var(--z-cursor);
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.22s var(--ease-standard), transform 0.22s var(--ease-standard);
+  }
+
+  .yf-cursor-text.is-visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .yf-cursor-preview {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 220px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background-color: var(--color-black);
+    border: 1px solid color-mix(in srgb, var(--color-copper) 65%, transparent);
+    pointer-events: none;
+    z-index: var(--z-cursor);
+    transform: translate(0, -50%) scale(0.92);
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.25s var(--ease-standard), transform 0.25s var(--ease-standard);
+  }
+
+  .yf-cursor-preview.is-visible {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+  }
+
+  .yf-cursor-preview__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* ============================================================
+   S2 — Craft Opening & Layered Diptych (Light)
+   ============================================================ */
+.yfh-opening {
+  padding-top: clamp(5rem, 11vw, 9.5rem);
+  padding-bottom: clamp(4rem, 8vw, 7.5rem);
+}
+
+.yfh-opening__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.yfh-opening__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.5rem, 4.7vw, 4.35rem);
+  line-height: 1.01;
+  letter-spacing: -0.025em;
+  color: var(--color-black);
+}
+
+.yfh-opening__aside {
+  padding-top: clamp(0rem, 2.6vw, 2.2rem);
+}
+
+.yfh-opening__body {
+  margin: 0 0 2.5rem;
+  max-width: 48ch;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--color-black) 80%, transparent);
+}
+
+.yfh-ledger {
+  list-style: none;
+  margin: 0 0 2.25rem;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-black) 16%, transparent);
+}
+
+.yfh-ledger__item {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-black) 16%, transparent);
+}
+
+.yfh-ledger__link {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding-block: 1.05rem;
+  text-decoration: none;
+  color: var(--color-black);
+  transition: color var(--duration-base) var(--ease-standard),
+    padding-inline-start var(--duration-base) var(--ease-standard);
+}
+
+.yfh-ledger__link:hover,
+.yfh-ledger__link:focus-visible {
+  color: var(--color-copper);
+  padding-inline-start: 0.45rem;
+}
+
+.yfh-ledger__index {
+  font-family: var(--font-extended);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--color-black) 52%, transparent);
+}
+
+.yfh-ledger__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.yfh-ledger__title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.yfh-ledger__meta {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: color-mix(in srgb, var(--color-black) 62%, transparent);
+}
+
+.yfh-ledger__arrow {
+  font-size: 1.1rem;
+}
+
+/* Layered Diptych */
+.yfh-diptych {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.85fr);
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  align-items: end;
+  margin-top: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+.yfh-diptych__primary,
+.yfh-diptych__secondary {
+  margin: 0;
+}
+
+.yfh-diptych__frame {
   overflow: hidden;
+  background-color: #e9e2d8;
   will-change: clip-path;
 }
 
-.yf-invite__img {
+.yfh-diptych__primary .yfh-diptych__frame {
+  aspect-ratio: 16 / 10;
+}
+
+.yfh-diptych__secondary .yfh-diptych__frame {
+  aspect-ratio: 4 / 5;
+}
+
+.yfh-diptych__img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   will-change: transform;
 }
 
-.yf-invite__scrim {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-      ellipse at center,
-      rgba(13, 13, 15, 0.18) 0%,
-      rgba(13, 13, 15, 0.55) 100%
-    );
+/* ============================================================
+   S3 — Signature Editions / Shoppable Gallery (Light)
+   ============================================================ */
+.yfh-editions {
+  padding-top: clamp(4.5rem, 8vw, 7.5rem);
+  padding-bottom: clamp(5rem, 9vw, 8.5rem);
+  border-top: 1px solid color-mix(in srgb, var(--color-black) 14%, transparent);
 }
 
-.yf-invite__content {
-  position: relative;
-  z-index: var(--z-base);
-  text-align: center;
-  padding: var(--spacing-gutter);
-  max-width: 46rem;
+/* ---- Title block: eyebrow + drawing title on the left, live spec on the right ---- */
+.yfh-editions__sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: start;
+  padding-bottom: clamp(2rem, 3.5vw, 3rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-black) 18%, transparent);
 }
 
-.yf-invite__content .yf-eyebrow {
-  color: var(--color-copper);
+.yfh-editions__sheet > * {
+  min-width: 0;
 }
 
-.yf-invite__title {
-  margin: 0 0 2.25rem;
+.yfh-editions__title {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-off-white);
-  text-shadow: 0 1px 24px rgba(13, 13, 15, 0.55);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--color-black);
 }
 
-.yf-invite__link {
-  display: inline-block;
+.yfh-editions__note {
+  margin: 1.4rem 0 0;
+  max-width: 46ch;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--color-black) 68%, transparent);
+}
+
+.yfh-editions__spec {
+  margin: 0;
+}
+
+.yfh-editions__spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.72rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
+}
+
+.yfh-editions__spec-row:first-child {
+  border-top: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
+}
+
+.yfh-editions__spec-key {
   font-family: var(--font-extended);
-  font-size: var(--text-sm);
+  font-size: 0.63rem;
   font-weight: 500;
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-off-white);
-  text-decoration: none;
-  border-bottom: var(--border-width-hairline) solid var(--border-color-accent);
-  padding-bottom: 0.35rem;
-  transition: color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard);
+  color: color-mix(in srgb, var(--color-black) 52%, transparent);
 }
 
-.yf-invite__link:hover,
-.yf-invite__link:focus-visible {
+.yfh-editions__spec-val {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--color-black);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- Filter rail: drawn as a single datum with a running readout ---- */
+.yfh-editions__toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.25rem 2rem;
+  margin-top: clamp(1.5rem, 2.5vw, 2.25rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-black) 18%, transparent);
+}
+
+.yfh-editions__count {
+  margin: 0;
+  flex-shrink: 0;
+  font-family: var(--font-extended);
+  font-size: 0.63rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 55%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.yfh-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+}
+
+.yfh-filter-btn {
+  position: relative;
+  background: transparent;
+  border: 0;
+  padding: 0.5rem 0 0.62rem;
+  font-family: var(--font-extended);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 52%, transparent);
+  cursor: pointer;
+  transition: color var(--duration-fast) ease;
+}
+
+.yfh-filter-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background-color: var(--color-black);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.yfh-filter-btn:hover,
+.yfh-filter-btn.is-active {
+  color: var(--color-black);
+}
+
+.yfh-filter-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+/* ---- The wall: plates hung from one datum (uneven spans + offsets) ---- */
+.yfh-editions__wall {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(2.75rem, 5vw, 4.5rem) clamp(1.25rem, 2.5vw, 2.25rem);
+  margin-top: clamp(2.75rem, 4.5vw, 4rem);
+}
+
+.yfh-edition {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 4;
+}
+
+/* Row 1: 7 + 5 · Row 2: 4 + 4 + 4 · Row 3: 6 + 6 — the sheet stays full-bleed */
+.yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(1) {
+  grid-column: span 7;
+}
+
+.yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(2) {
+  grid-column: span 5;
+}
+
+.yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(n + 6) {
+  grid-column: span 6;
+}
+
+.yfh-editions__wall.is-filtered .yfh-edition {
+  grid-column: span 6;
+}
+
+/* The hang: two plates drop below the datum so a row never reads as a slab */
+@media (min-width: 1024px) {
+  .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(2) {
+    margin-top: clamp(2.5rem, 4vw, 3.75rem);
+  }
+
+  .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(4),
+  .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(7) {
+    margin-top: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .yfh-edition--featured .yfh-edition__frame {
+    aspect-ratio: auto;
+    height: clamp(380px, 34vw, 520px);
+  }
+}
+
+/* ---- Specimen plate ---- */
+.yfh-edition__frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background-color: #e9e2d8;
+  aspect-ratio: 4 / 5;
+  border: 1px solid color-mix(in srgb, var(--color-black) 16%, transparent);
+  will-change: clip-path;
+  transition: border-color 420ms var(--ease-standard);
+}
+
+.yfh-edition__frame:hover,
+.yfh-edition__frame:focus-visible {
+  border-color: color-mix(in srgb, var(--color-copper) 72%, transparent);
+}
+
+.yfh-edition__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.04);
+  transition: filter 0.85s var(--ease-standard), transform 0.75s var(--ease-standard);
+}
+
+.yfh-edition__frame.is-color .yfh-edition__img {
+  filter: grayscale(0%) contrast(1);
+}
+
+.yfh-edition__frame:hover .yfh-edition__img {
+  transform: scale(1.035);
+}
+
+/* Plate number, set in a solid ink square on the top-left corner */
+.yfh-edition__index {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 2.6rem;
+  padding: 0.55rem 0.6rem 0.5rem;
+  background-color: var(--color-black);
+  color: var(--color-off-white);
+  font-family: var(--font-extended);
+  font-size: 0.63rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 380ms var(--ease-standard), color 380ms var(--ease-standard);
+}
+
+.yfh-edition__frame:hover .yfh-edition__index,
+.yfh-edition__frame:focus-visible .yfh-edition__index {
+  background-color: var(--color-copper);
+  color: var(--color-black);
+}
+
+/* Registration ticks — the drawing-sheet mark, drawn on approach */
+.yfh-edition__ticks {
+  position: absolute;
+  inset: 0.7rem;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.yfh-edition__tick {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border: 0 solid var(--color-copper);
+  opacity: 0;
+  transition: opacity 420ms var(--ease-standard);
+}
+
+.yfh-edition__tick:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.yfh-edition__tick:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.yfh-edition__tick:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.yfh-edition__tick:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.yfh-edition__frame:hover .yfh-edition__tick,
+.yfh-edition__frame:focus-visible .yfh-edition__tick {
+  opacity: 1;
+}
+
+.yfh-edition__label {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-top: 1.05rem;
+}
+
+.yfh-edition__meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-extended);
+  font-size: 0.63rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.yfh-edition__category {
+  color: color-mix(in srgb, var(--color-black) 52%, transparent);
+}
+
+.yfh-edition__stock {
+  color: var(--color-black);
+}
+
+.yfh-edition__name {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.yfh-edition--featured .yfh-edition__name {
+  font-size: clamp(2rem, 3vw, 2.65rem);
+}
+
+.yfh-edition__name-link {
+  color: var(--color-black);
+  text-decoration: none;
+}
+
+.yfh-edition__name-link:hover {
   color: var(--color-copper);
-  border-color: var(--color-copper);
+}
+
+.yfh-edition__spec {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--color-black) 66%, transparent);
+}
+
+.yfh-edition__story {
+  margin: 0 0 1.25rem;
+  max-width: 52ch;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--color-black) 82%, transparent);
+}
+
+.yfh-edition__footer {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-black) 14%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem 1rem;
+}
+
+.yfh-edition__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.yfh-edition__price-note {
+  font-family: var(--font-extended);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 52%, transparent);
+}
+
+.yfh-edition__price-value {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-black);
+  font-variant-numeric: tabular-nums;
+}
+
+.yfh-edition__enquire {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-extended);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 70%, transparent);
+  text-decoration: none;
+  transition: color var(--duration-fast) ease;
+}
+
+.yfh-edition__enquire i {
+  font-size: 0.95em;
+  transition: transform 380ms var(--ease-standard);
+}
+
+.yfh-edition__enquire:hover,
+.yfh-edition__enquire:focus-visible {
+  color: var(--color-black);
+}
+
+.yfh-edition__enquire:hover i,
+.yfh-edition__enquire:focus-visible i {
+  transform: translateX(0.3rem);
+}
+
+.yfh-editions__cta-bar {
+  margin-top: clamp(3rem, 5.5vw, 4.75rem);
+  padding-top: 2rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-black) 16%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.yfh-editions__cta-note {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  font-weight: 300;
+  color: var(--color-black);
 }
 
 /* ============================================================
-   Responsive
+   S4 — Shop by Room Interactive Directory (Dark)
    ============================================================ */
-@media (max-width: 63.99rem) {
-  .yf-doors__grid {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-
-  .yf-door {
-    min-height: 72vh;
-  }
-
-  .yf-door--place {
-    border-left: 0;
-    border-top: var(--border-width-hairline) solid var(--border-color-accent);
-  }
+.yfh-directory {
+  padding-block: clamp(5rem, 9vw, 8.5rem);
 }
 
-@media (max-width: 39.99rem) {
-  .yf-manifesto {
-    min-height: 0;
-  }
-
-  .yf-manifesto__statement {
-    font-size: clamp(2.25rem, 8vw, 2.75rem);
-  }
-
-  .yf-door {
-    min-height: 68vh;
-  }
-
-  .yf-door__body {
-    padding: 1.75rem 1.25rem 2.25rem;
-  }
-
-  .yf-provenance__band {
-    grid-template-columns: 1fr;
-  }
-
-  .yf-provenance__media {
-    max-width: 100%;
-  }
-
-  .yf-invite {
-    min-height: 72vh;
-  }
+.yfh-directory__head {
+  margin-bottom: clamp(2.75rem, 5vw, 4.25rem);
 }
 
-/* Two Doors — the desk note (enquiry backfill) */
-.yf-doors__note {
-  margin: 1.75rem 0 0;
-  text-align: center;
+.yfh-directory__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 5.4vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--color-off-white);
+}
+
+.yfh-directory__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.78fr);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.yfh-dir-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-off-white) 16%, transparent);
+}
+
+.yfh-dir-row {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-off-white) 16%, transparent);
+}
+
+.yfh-dir-row__link {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+  gap: 1.25rem;
+  align-items: center;
+  padding-block: clamp(1.25rem, 2.2vw, 1.9rem);
+  text-decoration: none;
+  color: var(--color-off-white);
+  transition: color var(--duration-base) var(--ease-standard),
+    padding-inline-start var(--duration-base) var(--ease-standard);
+}
+
+.yfh-dir-row__link:hover,
+.yfh-dir-row__link:focus-visible,
+.yfh-dir-row__link.is-current {
+  padding-inline-start: 0.65rem;
+}
+
+.yfh-dir-row__link:hover .yfh-dir-row__name,
+.yfh-dir-row__link.is-current .yfh-dir-row__name {
+  color: var(--color-copper);
+}
+
+.yfh-dir-row__index {
+  font-family: var(--font-extended);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--color-copper);
+}
+
+.yfh-dir-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.yfh-dir-row__name {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.75rem, 3.1vw, 2.65rem);
+  line-height: 1.05;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.yfh-dir-row__sub {
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: 0.88rem;
   color: var(--color-silver);
 }
 
-.yf-doors__note-link {
+.yfh-dir-row__count {
+  font-family: var(--font-extended);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-silver) 80%, transparent);
+  white-space: nowrap;
+}
+
+.yfh-dir-row__arrow {
+  font-size: 1.25rem;
   color: var(--color-copper);
-  text-decoration: none;
-  border-bottom: var(--border-width-hairline) solid var(--color-copper);
-  min-height: 44px;
-  display: inline-flex;
+}
+
+.yfh-directory__preview {
+  position: sticky;
+  top: calc(var(--header-height) + 2rem);
+}
+
+.yfh-directory__preview-frame {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: #18181c;
+  will-change: clip-path;
+}
+
+.yfh-directory__preview-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%);
+  transition: filter 0.85s var(--ease-standard);
+}
+
+.yfh-directory__preview-frame.is-color .yfh-directory__preview-img {
+  filter: grayscale(0%);
+}
+
+.yfh-directory__preview-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-off-white) 14%, transparent);
+}
+
+.yfh-directory__preview-name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--color-off-white);
+}
+
+.yfh-directory__preview-count {
+  font-family: var(--font-extended);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-copper);
+}
+
+/* ============================================================
+   S5 — Featured Commission / Shop This Room (Light)
+   ============================================================ */
+.yfh-residency {
+  padding-block: clamp(5rem, 9vw, 8.5rem);
+}
+
+.yfh-residency__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2.5rem, 5.5vw, 5.5rem);
+  align-items: start;
+}
+
+.yfh-collage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.yfh-collage__primary {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.yfh-collage__detail {
+  margin: 0;
+}
+
+.yfh-collage__frame {
+  overflow: hidden;
+  background-color: #e9e2d8;
+  will-change: clip-path;
+}
+
+.yfh-collage__primary .yfh-collage__frame {
+  aspect-ratio: 16 / 10;
+}
+
+.yfh-collage__detail .yfh-collage__frame {
+  aspect-ratio: 4 / 3;
+}
+
+.yfh-collage__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.yfh-residency__title {
+  margin: 0 0 1.4rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.25rem, 3.8vw, 3.4rem);
+  line-height: 1.02;
+  color: var(--color-black);
+}
+
+.yfh-residency__quote {
+  margin: 0 0 1.35rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--color-copper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.28;
+  color: var(--color-black);
+}
+
+.yfh-residency__brief {
+  margin: 0 0 2.25rem;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--color-black) 78%, transparent);
+}
+
+.yfh-residency__shop-label {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-extended);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 56%, transparent);
+}
+
+.yfh-shop-list {
+  list-style: none;
+  margin: 0 0 2.25rem;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-black) 16%, transparent);
+}
+
+.yfh-shop-row {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-black) 16%, transparent);
+}
+
+.yfh-shop-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.yfh-shop-row__name {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  color: var(--color-black);
+  text-decoration: none;
+}
+
+.yfh-shop-row__name:hover {
+  color: var(--color-copper);
+}
+
+.yfh-shop-row__price {
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--color-black) 62%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.yfh-shop-row__enquire {
+  font-family: var(--font-extended);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-black) 70%, transparent);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-black) 35%, transparent);
+  padding-bottom: 0.2rem;
+  transition: color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.yfh-shop-row__enquire:hover,
+.yfh-shop-row__enquire:focus-visible {
+  color: var(--color-black);
+  border-color: var(--color-black);
+}
+
+.yfh-residency__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 1.75rem;
+}
+
+/* ============================================================
+   S6 — Materials & Buyer Assurances (Dark)
+   ============================================================ */
+.yfh-materials {
+  padding-block: clamp(5rem, 9vw, 8.5rem);
+}
+
+.yfh-materials__head {
+  max-width: 52rem;
+  margin-bottom: clamp(3rem, 5.5vw, 4.75rem);
+}
+
+.yfh-materials__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.45rem, 4.9vw, 4.35rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--color-off-white);
+}
+
+.yfh-materials__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 2.8vw, 2.5rem);
+  align-items: start;
+}
+
+.yfh-mat-card--2 {
+  margin-top: clamp(0rem, 4vw, 3.5rem);
+}
+
+.yfh-mat-card__media {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: #18181c;
+  will-change: clip-path;
+}
+
+.yfh-mat-card--2 .yfh-mat-card__media {
+  aspect-ratio: 4 / 4;
+}
+
+.yfh-mat-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.05);
+  transition: filter 0.9s var(--ease-standard);
+}
+
+.yfh-mat-card__media.is-color .yfh-mat-card__img {
+  filter: grayscale(0%) contrast(1);
+}
+
+.yfh-mat-card__meta {
+  padding-top: 1.15rem;
+}
+
+.yfh-mat-card__index {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-family: var(--font-extended);
+  font-size: 0.63rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-copper);
+}
+
+.yfh-mat-card__name {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.65rem;
+  color: var(--color-off-white);
+}
+
+.yfh-mat-card__note {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-silver);
+}
+
+.yfh-assurances {
+  margin-top: clamp(4rem, 7vw, 6.25rem);
+  padding-top: clamp(2.5rem, 4vw, 3.5rem);
+  border-top: 1px solid color-mix(in srgb, var(--color-off-white) 16%, transparent);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.yfh-assurance__index {
+  display: block;
+  margin-bottom: 0.7rem;
+  font-family: var(--font-extended);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  color: var(--color-copper);
+}
+
+.yfh-assurance__title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.45rem;
+  color: var(--color-off-white);
+}
+
+.yfh-assurance__detail {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--color-silver);
+}
+
+/* ============================================================
+   S7 — Showroom Mask Expansion (Dark, solid plaque, zero gradients)
+   ============================================================ */
+.yfh-stage {
+  position: relative;
+  min-height: clamp(540px, 84vh, 840px);
+  background-color: var(--color-black);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.yfh-stage__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.yfh-stage__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.yfh-stage__plaque {
+  position: relative;
+  z-index: 2;
+  max-width: 38rem;
+  width: calc(100% - clamp(2rem, 6vw, 4rem));
+  margin: clamp(1.5rem, 4vw, 3.25rem) auto;
+  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  background-color: var(--color-black);
+  color: var(--color-off-white);
+  border-top: 2px solid var(--color-copper);
+  text-align: center;
+}
+
+.yfh-stage__title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+  line-height: 1.02;
+  color: var(--color-off-white);
+}
+
+.yfh-stage__copy {
+  margin: 0 0 1.85rem;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--color-silver);
+}
+
+.yfh-stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+/* ============================================================
+   Responsive Layouts
+   ============================================================ */
+@media (max-width: 1023px) {
+  .yfh-opening__grid,
+  .yfh-editions__sheet,
+  .yfh-directory__layout,
+  .yfh-residency__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .yfh-directory__preview {
+    display: none;
+  }
+
+  .yfh-editions .yfh-edition,
+  .yfh-editions .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(1),
+  .yfh-editions .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(2),
+  .yfh-editions .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(n + 6),
+  .yfh-editions .yfh-editions__wall.is-filtered .yfh-edition {
+    grid-column: span 6;
+  }
+
+  .yfh-assurances {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .yfh-diptych,
+  .yfh-materials__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .yfh-mat-card--2 {
+    margin-top: 0;
+  }
+
+  .yfh-editions .yfh-edition,
+  .yfh-editions .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(1),
+  .yfh-editions .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(2),
+  .yfh-editions .yfh-editions__wall:not(.is-filtered) .yfh-edition:nth-child(n + 6),
+  .yfh-editions .yfh-editions__wall.is-filtered .yfh-edition {
+    grid-column: span 12;
+  }
+
+  .yfh-dir-row__link {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    gap: 0.85rem;
+  }
+
+  .yfh-dir-row__count {
+    display: none;
+  }
+
+  .yfh-assurances {
+    grid-template-columns: 1fr;
+  }
+
+  .yfh-filters {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 1.2rem;
+  }
+
+  .yfh-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .yfh-filter-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .yfh-stage {
+    min-height: 76vh;
+  }
+
+  .yfh-stage__plaque {
+    margin: 1rem;
+    max-width: none;
+    width: calc(100% - 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yfh-edition__img,
+  .yfh-directory__preview-img,
+  .yfh-mat-card__img {
+    filter: grayscale(0%) !important;
+  }
 }

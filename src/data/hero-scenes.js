@@ -5,7 +5,7 @@
  */
 
 export const HERO_MEDIA = {
-  videoPath: 'videos/Luxury_mansion_walkthrough_27b6578e.mp4',
+  videoPath: 'videos/Luxury_mansion_walkthrough_scrub.mp4',
   posterPath: 'images/hero-mansion-poster.jpg',
   aspectRatio: '16 / 9',
   durationSeconds: 8.0,

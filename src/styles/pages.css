@@ -58,172 +58,297 @@
 }
 
 /* ============================================================
-   The Front Door — shared footer (all 13 pages)
+   Monumental Shared Footer — "YANKEE" (all pages)
+   Matches reference: giant cream wordmark + top-right logo hallmark
+   + 5-column photographic nav strip + hairline metadata bar.
    ============================================================ */
-.yf-footer {
+.yf-footer.yff-footer {
   position: relative;
+  width: 100%;
   background-color: var(--color-black);
   color: var(--color-off-white);
-  border-top: var(--border-width-hairline) solid var(--border-color-accent);
+  overflow-x: clip;
+  border-top: 1px solid color-mix(in srgb, var(--color-off-white) 10%, transparent);
 }
 
-.yf-footer__inner {
-  display: grid;
-  grid-template-columns: 1.2fr 2fr 1fr;
-  gap: var(--spacing-section-sm);
-  padding-block: var(--spacing-section-md);
-}
-
-.yf-footer__brand-name {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 300;
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-tight);
-}
-
-.yf-footer__coords {
-  margin: 0;
-}
-
-.yf-footer__directory {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2rem 1.5rem;
-}
-
-.yf-footer__group-list,
-.yf-footer__sub-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.yf-footer__group-label {
-  display: inline-block;
-  margin-bottom: 0.9rem;
-  font-family: var(--font-extended);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: var(--tracking-widest);
-  text-transform: uppercase;
-  color: var(--color-silver);
-  text-decoration: none;
-  transition: color var(--duration-base) var(--ease-standard);
-}
-
-.yf-footer__group-label:hover,
-.yf-footer__group-label:focus-visible {
-  color: var(--color-copper);
-}
-
-.yf-footer__sub-list {
-  display: grid;
-  gap: 0.55rem;
-}
-
-.yf-footer__sub-link {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  color: var(--color-off-white);
-  text-decoration: none;
-  transition: color var(--duration-base) var(--ease-standard);
-}
-
-.yf-footer__sub-link:hover,
-.yf-footer__sub-link:focus-visible {
-  color: var(--color-copper);
-}
-
-.yf-footer__aside {
+.yff-footer__inner {
+  width: 100%;
+  padding-inline: clamp(12px, 2.2vw, 32px);
+  padding-top: clamp(2.2rem, 5vw, 4.25rem);
+  padding-bottom: clamp(1.1rem, 2.2vw, 1.85rem);
   display: flex;
   flex-direction: column;
+  gap: clamp(2.25rem, 5vw, 4.75rem);
+}
+
+/* Row 1: Giant "YANKEE" Wordmark + Top-Right Logo Hallmark */
+.yff-wordmark {
+  position: relative;
+  width: 100%;
+  display: flex;
   align-items: flex-start;
-  gap: 1.25rem;
+  justify-content: center;
+  padding-top: clamp(0.4rem, 1vw, 1rem);
+  padding-right: clamp(2.5rem, 6.2vw, 6.5rem);
 }
 
-.yf-footer__social-list {
+.yff-wordmark__text {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  font-size: clamp(4.6rem, 24.5vw, 27rem);
+  line-height: 0.82;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--color-off-white);
+  user-select: none;
+}
+
+.yff-wordmark__char-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-top: 0.08em;
+  padding-bottom: 0.03em;
+  margin-top: -0.08em;
+  cursor: default;
+}
+
+.yff-wordmark__char {
+  display: inline-block;
+  will-change: transform, opacity;
+  transition: color 0.25s var(--ease-standard);
+}
+
+/* YF logo hallmark positioned cleanly at the top right corner of "YANKEE" */
+.yff-wordmark__hallmark {
+  position: absolute;
+  top: clamp(0rem, 0.8vw, 0.8rem);
+  right: clamp(0rem, 0.5vw, 0.6rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(2.6rem, 5.4vw, 5.4rem);
+  height: clamp(2.6rem, 5.4vw, 5.4rem);
+  border: 1px solid color-mix(in srgb, var(--color-off-white) 32%, transparent);
+  background-color: var(--color-black);
+  text-decoration: none;
+  z-index: 2;
+  will-change: transform, opacity;
+  transition: border-color var(--duration-base) var(--ease-standard);
+}
+
+.yff-wordmark__hallmark:hover,
+.yff-wordmark__hallmark:focus-visible {
+  border-color: var(--color-copper);
+}
+
+.yff-wordmark__logo {
+  display: block;
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  will-change: transform;
+}
+
+/* Row 2: 5-Column Photographic Navigation Strip */
+.yff-tiles {
   display: grid;
-  gap: 0.55rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
 }
 
-.yf-footer__social-link,
-.yf-footer__back-top {
-  font-family: var(--font-extended);
-  font-size: var(--text-xs);
+.yff-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1.52 / 1;
+  overflow: hidden;
+  background-color: #16161a;
+  text-decoration: none;
+  will-change: clip-path;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.yff-tile__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(38%) contrast(1.04);
+  will-change: transform, filter;
+  transition: filter 0.55s var(--ease-standard), transform 0.65s var(--ease-standard);
+}
+
+/* Solid flat tint (no gradient!) for crisp white centered label readability */
+.yff-tile__tint {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(13, 13, 15, 0.42);
+  transition: background-color 0.4s var(--ease-standard);
+}
+
+.yff-tile__label {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  overflow: hidden;
+  padding-inline: 0.5rem;
+  font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  font-size: clamp(1rem, 1.85vw, 1.75rem);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--color-off-white);
+  text-align: center;
+}
+
+.yff-tile__label-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+  transition: transform 0.35s var(--ease-standard), color 0.3s var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .yff-tiles:hover .yff-tile {
+    opacity: 0.62;
+  }
+
+  .yff-tiles .yff-tile:hover {
+    opacity: 1;
+  }
+
+  .yff-tile:hover .yff-tile__img {
+    filter: grayscale(0%) contrast(1.02);
+  }
+
+  .yff-tile:hover .yff-tile__tint {
+    background-color: rgba(13, 13, 15, 0.16);
+  }
+
+  .yff-tile:hover .yff-tile__label-inner {
+    transform: translateY(-2px);
+    color: var(--color-off-white);
+  }
+}
+
+/* Row 3: Hairline Rule & Bottom Metadata Bar */
+.yff-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem 1.75rem;
+  padding-top: clamp(0.85rem, 1.4vw, 1.25rem);
+  border-top: 1px solid color-mix(in srgb, var(--color-off-white) 32%, transparent);
+  margin-top: calc(clamp(1.2rem, 2.2vw, 2rem) * -1);
+}
+
+.yff-base__left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.45rem;
+}
+
+.yff-base__link {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
   font-weight: 500;
-  letter-spacing: var(--tracking-widest);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-off-white);
   text-decoration: none;
-  background: none;
+  background: transparent;
   border: 0;
-  padding: 0.35rem 0;
+  padding: 0.25rem 0;
   cursor: pointer;
-  transition: color var(--duration-base) var(--ease-standard);
+  transition: color var(--duration-fast) ease;
 }
 
-.yf-footer__social-link:hover,
-.yf-footer__social-link:focus-visible,
-.yf-footer__back-top:hover,
-.yf-footer__back-top:focus-visible {
+.yff-base__link:hover,
+.yff-base__link:focus-visible {
   color: var(--color-copper);
 }
 
-.yf-footer__base {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 1.25rem 1.75rem;
-  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
-}
-
-.yf-footer__base p {
-  margin: 0;
-  font-family: var(--font-extended);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
+.yff-base__clock {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-silver);
+  color: var(--color-copper);
+  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 63.99rem) {
-  .yf-footer__inner {
-    grid-template-columns: 1fr 1fr;
+.yff-base__legal {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-silver) 78%, transparent);
+}
+
+.yff-base__brand {
+  color: var(--color-off-white);
+  font-weight: 700;
+}
+
+@media (max-width: 1023px) {
+  .yff-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .yf-footer__aside {
+  .yff-tile:nth-child(4),
+  .yff-tile:nth-child(5) {
+    aspect-ratio: 1.8 / 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .yff-wordmark {
+    padding-right: clamp(2.1rem, 8vw, 3.2rem);
+  }
+
+  .yff-wordmark__text {
+    font-size: clamp(3.3rem, 20.5vw, 6.2rem);
+  }
+
+  .yff-wordmark__hallmark {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .yff-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yff-tile:last-child {
     grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
-@media (max-width: 39.99rem) {
-  .yf-footer__inner {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-section-sm);
-    padding-block: var(--spacing-section-sm);
+    aspect-ratio: 2.3 / 1;
   }
 
-  .yf-footer__directory {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .yf-footer__aside {
+  .yff-base {
     flex-direction: column;
     align-items: flex-start;
   }
+}
 
-  .yf-footer__base {
-    flex-direction: column;
-  }
+.yff-footer.is-reduced .yff-wordmark__char,
+.yff-footer.is-reduced .yff-wordmark__hallmark,
+.yff-footer.is-reduced .yff-tile,
+.yff-footer.is-reduced .yff-tile__label-inner,
+.yff-footer.is-reduced .yff-base {
+  opacity: 1 !important;
+  clip-path: none !important;
+  transform: none !important;
 }
 
 /* ============================================================

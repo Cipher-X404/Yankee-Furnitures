@@ -1,6 +1,6 @@
 /**
  * Yankee Furniture — Full-Screen Navigation Overlay & Collapsed Slim Top Bar
- * Opens by default on load; collapses to slim top bar (MENU | Logo | CART) on CLOSE.
+ * Opens by default on load; collapses to slim top bar (MENU | Logo | ENQUIRE) on CLOSE.
  */
 
 import yfLogoUrl from '@assets/images/branding/YF-logo.svg';
@@ -30,16 +30,30 @@ let topBarEl = null;
 let overlayEl = null;
 
 /**
- * Creates a centered logo link to "/".
+ * Session flag set the moment a menu link is used. It tells the next page that
+ * the visitor already chose a destination, so the overlay must stay collapsed
+ * there instead of re-opening itself on load.
+ */
+const NAV_COLLAPSED_KEY = 'yf-nav-collapsed';
+
+/**
+ * Creates a centered logo + bold brand wordmark link to "/".
  */
 function createLogoLink() {
   const img = createElement('img', {
     src: yfLogoUrl,
     srcset: unsplashSrcset(yfLogoUrl),
     sizes: '100vw',
-    alt: SITE_CONFIG.brandName,
+    alt: '',
+    'aria-hidden': 'true',
     class: 'yf-nav-bar__logo',
   });
+
+  const brandText = createElement(
+    'span',
+    { class: 'yf-nav-bar__brand-name' },
+    ['Yankee Furniture']
+  );
 
   return createElement(
     'a',
@@ -48,12 +62,28 @@ function createLogoLink() {
       class: 'yf-nav-bar__logo-link',
       'aria-label': SITE_CONFIG.brandName,
     },
-    [img]
+    [img, brandText]
   );
 }
 
 /**
- * Creates the collapsed slim top bar (MENU | Logo | CART).
+ * Creates the right-hand enquiry link (replaces the old bag/cart affordance).
+ * A plain /contact/ drop-in lets the visitor patch a line on arrival.
+ */
+function createEnquiryLink() {
+  return createElement(
+    'a',
+    {
+      href: resolveRoute('/contact/'),
+      class: 'yf-nav-bar__btn yf-nav-bar__btn--right yf-nav-bar__enquire',
+      'data-nav-enquire': 'true',
+    },
+    ['ENQUIRE']
+  );
+}
+
+/**
+ * Creates the collapsed slim top bar (MENU | Logo | ENQUIRE).
  */
 function createCollapsedTopBar() {
   const menuBtn = createElement(
@@ -68,16 +98,6 @@ function createCollapsedTopBar() {
     ['MENU']
   );
 
-  const cartBtn = createElement(
-    'button',
-    {
-      type: 'button',
-      class: 'yf-nav-bar__btn yf-nav-bar__btn--right',
-      'data-nav-cart': 'true',
-    },
-    ['CART']
-  );
-
   return createElement(
     'header',
     {
@@ -85,7 +105,7 @@ function createCollapsedTopBar() {
       'data-component': 'nav-topbar',
       hidden: true,
     },
-    [menuBtn, createLogoLink(), cartBtn]
+    [menuBtn, createLogoLink(), createEnquiryLink()]
   );
 }
 
@@ -119,20 +139,10 @@ function createOverlayElement() {
     ['CLOSE']
   );
 
-  const cartBtn = createElement(
-    'button',
-    {
-      type: 'button',
-      class: 'yf-nav-bar__btn yf-nav-bar__btn--right',
-      'data-nav-cart': 'true',
-    },
-    ['CART']
-  );
-
   const topBar = createElement('div', { class: 'yf-nav-bar' }, [
     closeBtn,
     createLogoLink(),
-    cartBtn,
+    createEnquiryLink(),
   ]);
 
   const listItems = groups.map((group) => {
@@ -345,10 +355,16 @@ export function closeFullscreenNavigation() {
     overlayEl.setAttribute('aria-hidden', 'true');
     overlayEl.hidden = true;
     topBarEl.hidden = false;
-    // Re-evaluate scroll state now that the topbar is visible again
-    const heroEl = document.querySelector('[data-component="mansion-hero"]');
-    const threshold = heroEl ? heroEl.offsetHeight * 0.92 : window.innerHeight * 0.85;
-    topBarEl.classList.toggle('is-scrolled', window.scrollY > threshold);
+    // Re-evaluate glassmorphism scroll state now that the topbar is visible again
+    const heroEl = document.querySelector(
+      '[data-component="mansion-hero"], [data-component="gallery-marquee-hero"]'
+    );
+    if (heroEl) {
+      const heroBounds = (heroEl.closest('.pin-spacer') || heroEl).getBoundingClientRect();
+      topBarEl.classList.toggle('is-scrolled', heroBounds.bottom <= 80);
+    } else {
+      topBarEl.classList.toggle('is-scrolled', window.scrollY > window.innerHeight * 0.2);
+    }
     unlockScroll();
     setSmoothScrollPaused(false);
     isAnimating = false;
@@ -369,13 +385,38 @@ export function toggleFullscreenNavigation() {
 }
 
 /**
+ * Collapses the overlay because the visitor picked a destination in the menu.
+ * The session flag keeps the destination page's overlay collapsed on arrival,
+ * so the menu closes on its own without the CLOSE button.
+ */
+function collapseForNavigation() {
+  try {
+    sessionStorage.setItem(NAV_COLLAPSED_KEY, '1');
+  } catch (error) {
+    /* Storage can be unavailable (private mode) — the close below still runs. */
+  }
+  closeFullscreenNavigation();
+}
+
+/**
  * Initializes the navigation overlay and collapsed slim top bar.
  * @param {{ startOpen?: boolean }} [options={}]
  */
 export function initFullscreenNavigation(options = {}) {
   if (isMounted) return;
 
-  const { startOpen = true } = options;
+  let { startOpen = true } = options;
+
+  // Arriving from the menu itself: the visitor already picked a page, so the
+  // overlay stays collapsed instead of covering the content they asked for.
+  try {
+    if (sessionStorage.getItem(NAV_COLLAPSED_KEY) === '1') {
+      sessionStorage.removeItem(NAV_COLLAPSED_KEY);
+      startOpen = false;
+    }
+  } catch (error) {
+    /* Storage unavailable — fall back to the page default. */
+  }
 
   topBarEl = createCollapsedTopBar();
   overlayEl = createOverlayElement();
@@ -423,6 +464,12 @@ export function initFullscreenNavigation(options = {}) {
     cleanupListeners.push(on(openBtn, 'click', openFullscreenNavigation));
   }
 
+  // Every internal link in the menu (primary items, sublinks, brand mark)
+  // collapses the overlay before the browser leaves the page.
+  Array.from(overlayEl.querySelectorAll('a[href^="/"]')).forEach((linkEl) => {
+    cleanupListeners.push(on(linkEl, 'click', collapseForNavigation));
+  });
+
   // Hover / focus crossfade to serif + preview image swap
   itemEls.forEach((itemEl) => {
     const linkEl = itemEl.querySelector('.yf-nav-item__link');
@@ -452,12 +499,18 @@ export function initFullscreenNavigation(options = {}) {
     }
   });
 
-  // Scroll watcher: add glassmorphism once the user scrolls past the hero section
+  // Scroll watcher: enable glassmorphism once the user scrolls past the hero section
   const updateTopbarScroll = () => {
     if (!topBarEl || topBarEl.hidden) return;
-    const heroEl = document.querySelector('[data-component="mansion-hero"]');
-    const threshold = heroEl ? heroEl.offsetHeight * 0.92 : window.innerHeight * 0.85;
-    topBarEl.classList.toggle('is-scrolled', window.scrollY > threshold);
+    const heroEl = document.querySelector(
+      '[data-component="mansion-hero"], [data-component="gallery-marquee-hero"]'
+    );
+    if (heroEl) {
+      const heroBounds = (heroEl.closest('.pin-spacer') || heroEl).getBoundingClientRect();
+      topBarEl.classList.toggle('is-scrolled', heroBounds.bottom <= 80);
+    } else {
+      topBarEl.classList.toggle('is-scrolled', window.scrollY > window.innerHeight * 0.2);
+    }
   };
 
   const onScroll = () => updateTopbarScroll();

@@ -25,7 +25,7 @@ export function initPageLayout(options = {}) {
   }
 
   initFullscreenNavigation({
-    startOpen: pageMeta?.id !== 'home',
+    startOpen: pageMeta?.id !== 'home' && pageMeta?.id !== 'gallery',
   });
 
   // The Front Door — shared footer on all pages (01-home-index.md S6)
