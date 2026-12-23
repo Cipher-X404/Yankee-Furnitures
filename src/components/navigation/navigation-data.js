@@ -28,15 +28,6 @@ export function getPrimaryNavigationGroups() {
 }
 
 /**
- * Returns sub-links belonging to a dedicated navigation group page.
- * @param {string} groupId
- */
-export function getGroupSubLinks(groupId) {
-  const group = getPrimaryNavigationGroups().find((item) => item.id === groupId);
-  return group ? group.subLinks : [];
-}
-
-/**
  * Returns registry metadata for the given page ID or current pathname.
  * @param {string} [pageId]
  */

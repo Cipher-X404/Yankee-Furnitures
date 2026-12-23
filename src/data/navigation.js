@@ -1,6 +1,7 @@
 /**
- * Yankee Furniture — Central Navigation & 13-Page Route Registry
- * Main links: Home, Collections (with dropdown), About, Gallery (with sublinks), Contact.
+ * Yankee Furniture — Central Navigation & Route Registry
+ * Main links: Home, Collections (with submenu of all seven offerings),
+ * About, Gallery (with sublinks), Contact.
  */
 
 export const NAVIGATION_GROUPS = [
@@ -10,9 +11,8 @@ export const NAVIGATION_GROUPS = [
     label: 'HOME',
     url: '/',
     initialFont: 'sans',
-    previewImage:
-      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=80',
-    previewAlt: 'Yankee Furniture sculpted living space vignette',
+    previewImage: '/images/rooms/living-hero.webp',
+    previewAlt: 'Contemporary living room with ivory sofas beside floor-to-ceiling garden windows',
     subLinks: [],
   },
   {
@@ -21,19 +21,65 @@ export const NAVIGATION_GROUPS = [
     label: 'COLLECTIONS',
     url: '/collections/',
     initialFont: 'serif',
-    previewImage:
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80',
-    previewAlt: 'Yankee Furniture curated luxury lounge pieces',
+    previewImage: '/images/rooms/living-alcove-portrait.webp',
+    previewAlt: 'Emerald velvet sofa inside a warm plaster alcove with arched niches',
     subLinks: [
-      { id: 'collections-living-room', label: 'Living Room', url: '/collections/living-room/' },
-      { id: 'collections-dining', label: 'Dining', url: '/collections/dining/' },
-      { id: 'collections-accent-chairs', label: 'Accent Chairs', url: '/collections/accent-chairs/' },
-      { id: 'collections-lighting', label: 'Lighting', url: '/collections/lighting/' },
-      { id: 'collections-decor', label: 'Decor', url: '/collections/decor/' },
+      {
+        id: 'collections-living-room',
+        index: '02.01',
+        label: 'Living Room',
+        url: '/collections/living-room/',
+        previewImage: '/images/rooms/living-alcove-portrait.webp',
+        previewAlt: 'Emerald velvet sofa inside a warm plaster alcove',
+      },
+      {
+        id: 'collections-dining',
+        index: '02.02',
+        label: 'Dining',
+        url: '/collections/dining/',
+        previewImage: '/images/rooms/dining-ceremony.webp',
+        previewAlt: 'Round walnut dining table dressed with white flowers',
+      },
+      {
+        id: 'collections-accent-chairs',
+        index: '02.03',
+        label: 'Accent Chairs',
+        url: '/collections/accent-chairs/',
+        previewImage: '/images/rooms/chair-window.webp',
+        previewAlt: 'Hand-woven rattan accent chair with linen cushion',
+      },
+      {
+        id: 'collections-lighting',
+        index: '02.04',
+        label: 'Lighting',
+        url: '/collections/lighting/',
+        previewImage: '/images/rooms/lamp-pendant.webp',
+        previewAlt: 'Brushed brass pendant glowing against warm plaster',
+      },
+      {
+        id: 'collections-decor',
+        index: '02.05',
+        label: 'Decor',
+        url: '/collections/decor/',
+        previewImage: '/images/rooms/shelf-styled.webp',
+        previewAlt: 'Timber shelves styled with ceramics and woven objects',
+      },
+      {
+        id: 'collections-paintings',
+        index: '02.07',
+        label: 'Paintings & Portraits',
+        url: '/collections/paintings/',
+        previewImage: '/images/art/portrait-regal.webp',
+        previewAlt: 'Original oil painting The Amber Gele in a moulding frame',
+        previewFit: 'contain',
+      },
       {
         id: 'collections-interior-design',
+        index: '02.08',
         label: 'Interior Design',
         url: '/collections/interior-design/',
+        previewImage: '/images/rooms/material-swatches.webp',
+        previewAlt: 'Design studio material samples laid out on a worktable',
       },
     ],
   },
@@ -43,9 +89,8 @@ export const NAVIGATION_GROUPS = [
     label: 'ABOUT',
     url: '/about/',
     initialFont: 'serif',
-    previewImage:
-      'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=900&q=80',
-    previewAlt: 'Yankee Furnitures & Design craftsmanship study',
+    previewImage: '/images/rooms/dining-table.webp',
+    previewAlt: 'Solid walnut dining table surrounded by handcrafted upholstered chairs',
     subLinks: [],
   },
   {
@@ -54,9 +99,8 @@ export const NAVIGATION_GROUPS = [
     label: 'GALLERY',
     url: '/gallery/',
     initialFont: 'sans',
-    previewImage:
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80',
-    previewAlt: 'Yankee Furniture architectural showroom interior',
+    previewImage: '/images/rooms/foyer-chandelier.webp',
+    previewAlt: 'Architectural double-height lounge interior with sculptural chandelier',
     subLinks: [
       { id: 'gallery-showroom', label: 'Showroom', url: '/gallery/showroom/' },
       {
@@ -72,15 +116,14 @@ export const NAVIGATION_GROUPS = [
     label: 'CONTACT',
     url: '/contact/',
     initialFont: 'sans',
-    previewImage:
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80',
-    previewAlt: 'Yankee Furniture studio consultation space',
+    previewImage: '/images/rooms/material-swatches.webp',
+    previewAlt: 'Interior design consultation flat lay of fabric and stone samples in sunlight',
     subLinks: [],
   },
 ];
 
 /**
- * Flat registry of all 13 website pages for metadata, active state, and route lookup.
+ * Flat registry of website pages for metadata, active state, and route lookup.
  */
 export const PAGES_REGISTRY = {
   home: { id: 'home', groupId: 'home', label: 'Home', url: '/' },
@@ -120,6 +163,12 @@ export const PAGES_REGISTRY = {
     label: 'Decor',
     url: '/collections/decor/',
   },
+  'collections-paintings': {
+    id: 'collections-paintings',
+    groupId: 'collections',
+    label: 'Paintings & Portraits',
+    url: '/collections/paintings/',
+  },
   'collections-interior-design': {
     id: 'collections-interior-design',
     groupId: 'collections',
@@ -141,4 +190,5 @@ export const PAGES_REGISTRY = {
     url: '/gallery/completed-projects/',
   },
   contact: { id: 'contact', groupId: 'contact', label: 'Contact', url: '/contact/' },
+  'not-found': { id: 'not-found', groupId: 'not-found', label: 'Not Found', url: '/404/' },
 };

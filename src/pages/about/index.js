@@ -17,19 +17,18 @@ import {
   createScopedAnimation,
   refreshScrollTriggers,
 } from '@animations/animation-utils.js';
-import { initSmoothScroll } from '@animations/scroll-animations.js';
-import { revealFromThreshold, bindThresholdLinks } from '@animations/threshold-transition.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
 import { mountMatter, initMatterIndex } from '@components/about/matter.js';
 import { initMaking } from '@components/about/making.js';
 import { initBelief } from '@components/about/belief.js';
 import { initHouse } from '@components/about/house.js';
-import { qs } from '@utils/dom.js';
+import { getActiveMain } from '@utils/dom.js';
 
-initPage({
+export function mount() {
+  initPage({
   pageId: 'about',
   onInit: () => {
-    const mainEl = qs('#main-content');
+    const mainEl = getActiveMain();
     const cleanups = [];
 
     const pageContext = createScopedAnimation(mainEl, () => {
@@ -38,16 +37,10 @@ initPage({
       cleanups.push(initBelief(mainEl)); // S2–S4 — belief · the hands · specimen
       cleanups.push(initHouse(mainEl)); // S5–S6 — the plan · the colophon
       cleanups.push(initMatterIndex()); // contents rail: scroll-spy + smooth scroll
-      cleanups.push(bindThresholdLinks(mainEl));
       cleanups.push(initMagneticTargets(mainEl));
     });
 
     refreshScrollTriggers();
-    initSmoothScroll({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    });
-    revealFromThreshold();
 
     return () => {
       cleanups.forEach((fn) => fn());
@@ -55,3 +48,5 @@ initPage({
     };
   },
 });
+}
+

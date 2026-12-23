@@ -73,5 +73,6 @@
   --z-navigation: 50;
   --z-transition: 60;
   --z-preloader: 70;
+  --z-wipe: 75;
   --z-cursor: 80;
 }

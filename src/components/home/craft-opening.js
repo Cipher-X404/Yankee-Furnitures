@@ -9,7 +9,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
+import { roomImg } from '@components/collection-worlds/shared.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
@@ -29,11 +29,12 @@ export function initCraftOpening(parent) {
 
   const titleEl = createElement('h2', { class: 'yfh-opening__title' }, [
     createLine('Furniture built to stay.'),
+    ' ',
     createLine('Rooms shaped to live in.'),
   ]);
 
   const bodyEl = createElement('p', { class: 'yfh-opening__body' }, [
-    'Yankee Furniture is a working furniture house and interior design studio on Egbu Road. Every sofa, solid timber table, brass lamp, and room scheme is made or curated to hold up to daily life—never showroom ornaments that feel untouchable.',
+    'Yankee Furniture is a furniture workshop and interior studio on Egbu Road in Owerri. We build sofas, tables, lamps and room schemes for daily life, alongside original paintings from The Salon, and place them in your home.',
   ]);
 
   const ledgerRows = HOME_CRAFT_LEDGER.map((item) =>
@@ -78,32 +79,20 @@ export function initCraftOpening(parent) {
 
   const platePrimary = createElement('figure', { class: 'yfh-diptych__primary' }, [
     createElement('div', { class: 'yfh-diptych__frame' }, [
-      createElement('img', {
-        src: HOME_OPENING_MEDIA.primary.url,
-        srcset: unsplashSrcset(HOME_OPENING_MEDIA.primary.url),
+      roomImg(HOME_OPENING_MEDIA.primary.url, HOME_OPENING_MEDIA.primary.alt, 'yfh-diptych__img', {
         sizes: '(max-width: 767px) 100vw, 68vw',
-        alt: HOME_OPENING_MEDIA.primary.alt,
-        class: 'yfh-diptych__img',
-        loading: 'lazy',
-        decoding: 'async',
       }),
     ]),
-    createElement('figcaption', { class: 'yfh-caption' }, [HOME_OPENING_MEDIA.primary.caption]),
+    createElement('p', { class: 'yfh-caption' }, [HOME_OPENING_MEDIA.primary.caption]),
   ]);
 
   const plateSecondary = createElement('figure', { class: 'yfh-diptych__secondary' }, [
     createElement('div', { class: 'yfh-diptych__frame' }, [
-      createElement('img', {
-        src: HOME_OPENING_MEDIA.secondary.url,
-        srcset: unsplashSrcset(HOME_OPENING_MEDIA.secondary.url),
+      roomImg(HOME_OPENING_MEDIA.secondary.url, HOME_OPENING_MEDIA.secondary.alt, 'yfh-diptych__img', {
         sizes: '(max-width: 767px) 84vw, 34vw',
-        alt: HOME_OPENING_MEDIA.secondary.alt,
-        class: 'yfh-diptych__img',
-        loading: 'lazy',
-        decoding: 'async',
       }),
     ]),
-    createElement('figcaption', { class: 'yfh-caption' }, [HOME_OPENING_MEDIA.secondary.caption]),
+    createElement('p', { class: 'yfh-caption' }, [HOME_OPENING_MEDIA.secondary.caption]),
   ]);
 
   const diptychEl = createElement('div', { class: 'yfh-diptych' }, [
@@ -126,63 +115,28 @@ export function initCraftOpening(parent) {
 
   let cleanupMagnetic = () => {};
 
-  withMotionGuard(() => {
-    const lines = titleEl.querySelectorAll('.yfh-line');
-    const primaryFrame = platePrimary.querySelector('.yfh-diptych__frame');
-    const secondaryFrame = plateSecondary.querySelector('.yfh-diptych__frame');
-    const primaryImg = platePrimary.querySelector('.yfh-diptych__img');
-    const secondaryImg = plateSecondary.querySelector('.yfh-diptych__img');
-
-    gsap.set(eyebrowEl, { opacity: 0, letterSpacing: '0.28em' });
-    gsap.set(lines, { yPercent: 112 });
-    gsap.set([bodyEl, aboutLink], { autoAlpha: 0, y: 20 });
-    gsap.set(ledgerRows, { autoAlpha: 0, y: 18 });
-    gsap.set([primaryFrame, secondaryFrame], { clipPath: 'inset(100% 0% 0% 0%)' });
-    gsap.set([primaryImg, secondaryImg], { scale: 1.08 });
-
-    // Typography reveal (replays every time you scroll back into view)
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 88%',
-          toggleActions: 'play none none reset',
-        },
-      })
-      .to(eyebrowEl, { opacity: 1, letterSpacing: '0.16em', duration: 0.75, ease: 'power3.out' }, 0)
-      .to(lines, { yPercent: 0, duration: 0.85, stagger: 0.11, ease: 'power3.out' }, 0.08)
-      .to(bodyEl, { autoAlpha: 1, y: 0, duration: 0.75, ease: 'power3.out' }, 0.22)
-      .to(ledgerRows, { autoAlpha: 1, y: 0, duration: 0.65, stagger: 0.07, ease: 'power3.out' }, 0.3)
-      .to(aboutLink, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.55);
-
-    // Image Layered Reveal (§3.11) + Clip-Path Image Reveal (§3.1) (replays on scroll)
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: diptychEl,
-          start: 'top 90%',
-          toggleActions: 'play none none reset',
-        },
-      })
-      .to(primaryFrame, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.0, ease: 'power3.out' }, 0)
-      .to(primaryImg, { scale: 1, duration: 1.25, ease: 'power3.out' }, 0)
-      .to(secondaryFrame, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.95, ease: 'power3.out' }, 0.2)
-      .to(secondaryImg, { scale: 1, duration: 1.2, ease: 'power3.out' }, 0.2);
-
-    // Subtle scrubbed layered offset as you pass the diptych
-    gsap.to(plateSecondary, {
-      yPercent: -10,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: diptychEl,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: true,
-      },
-    });
-
-    cleanupMagnetic = initMagneticTargets(section);
-  });
+  withMotionGuard(
+    () => {
+      gsap.from([bodyEl, aboutLink, ...ledgerRows], {
+        y: 14,
+        duration: 0.5,
+        stagger: 0.04,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: { trigger: section, start: 'top 92%', once: true },
+      });
+      gsap.from([platePrimary, plateSecondary], {
+        y: 22,
+        duration: 0.65,
+        stagger: 0.12,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: { trigger: diptychEl, start: 'top 92%', once: true },
+      });
+      cleanupMagnetic = initMagneticTargets(section);
+    },
+    () => {}
+  );
 
   return () => {
     cleanupMagnetic();

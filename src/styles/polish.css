@@ -1,0 +1,564 @@
+/* ==========================================================================
+   Final cross-cutting polish (loaded last in main.css)
+   - Uncropped paintings protected; labels outside canvases
+   - High-contrast, touch-friendly surfaces and Hanken Naira figures
+   - About blueprint & route typography
+   ========================================================================== */
+
+/* Currency figures in Hanken Grotesk with clean numerals */
+.yw-card__price,
+.wch-stage__price,
+.wdd-settings__price,
+.wdd-planner__price,
+.wlv-hero__tag-price,
+.wdc-slip__price,
+.wdc-rail__price,
+.wdc-board__total,
+.wsl-label__price,
+.wcb-sum__price,
+.wcb-preview__price,
+.yw-qv__price-val,
+.yfh-edition__price-value,
+.yfh-shop-row__price,
+.yhp__price,
+.hub2-card__price {
+  font-family: var(--font-body) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Paintings inside salon-frame: pure canvas element, never bordered or scaled */
+.salon-frame {
+  aspect-ratio: auto !important;
+  height: auto !important;
+}
+.salon-frame__img {
+  border: 0 !important;
+}
+
+/* Make keyboard focus clearly visible on workshop benches and cards */
+.yfa-maker__row:focus-visible,
+.yfa-index__link:focus-visible,
+.yw-btn:focus-visible {
+  outline: 2px solid var(--color-copper, #e8a07a);
+  outline-offset: 3px;
+}
+
+/* ---- Slider tap areas ---- */
+input[type='range'] {
+  min-height: 44px;
+}
+.wdd-preset {
+  font-size: 0.82rem !important;
+  min-height: 44px;
+}
+
+/* ---- Salon hero hang (full framed works readable, labels below) ---- */
+.wsl-hero {
+  padding-top: clamp(5.75rem, 9vh, 7rem) !important;
+  padding-bottom: clamp(3rem, 6vh, 4.25rem) !important;
+}
+.wsl-hero__intro {
+  margin-bottom: clamp(2rem, 4vh, 2.8rem) !important;
+}
+.wsl-hero__title {
+  font-size: clamp(3.6rem, 9vw, 7.25rem) !important;
+}
+.wsl-hero__hang {
+  max-width: 820px !important;
+  gap: clamp(1.5rem, 3.2vw, 2.75rem) !important;
+}
+.wsl-hero__piece {
+  padding-top: 1.75rem;
+}
+.wsl-hero__piece--2 {
+  padding-top: 0;
+}
+
+/* ---- Interior Design small label uppercase & label contrast ---- */
+.wvi-brief__card-eyebrow {
+  text-transform: uppercase;
+}
+
+/* ---- Completed Projects art layouts ---- */
+.yf-register__media--art {
+  aspect-ratio: auto !important;
+  overflow: visible !important;
+  border: 0 !important;
+  background-color: #241018 !important;
+  padding: clamp(1.5rem, 3.4vw, 2.8rem) !important;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.yf-register__art-hang {
+  width: 100%;
+  max-width: 430px;
+}
+.yf-register__art-frame {
+  width: 100%;
+  margin: 0 auto;
+}
+.yf-register__thumbs .yf-register__thumb-art {
+  border-radius: 2px;
+}
+.yf-essay__frame--art {
+  overflow: visible !important;
+}
+.yf-essay__frame--art .salon-frame {
+  width: 100%;
+}
+.yf-essay__item .yf-essay__caption {
+  color: rgba(247, 243, 238, 0.78) !important;
+  margin-top: 0.85rem !important;
+}
+@media (max-width: 480px) {
+  .yf-essay .yf-ensemble__title {
+    font-size: 1.7rem !important;
+    line-height: 1.14 !important;
+  }
+}
+
+/* ---- Gallery archive & overlay polish ---- */
+.yfg-plate__trigger--art {
+  overflow: visible !important;
+}
+.yfg-plate--art .yfg-plate__caption,
+.yfg-plate__trigger--art .yfg-plate__caption {
+  display: none !important;
+}
+.yfg-plate--art .yfg-plate__body {
+  padding-top: 0.95rem;
+}
+.yfg-plate--art .yfg-plate__mat {
+  color: rgba(13, 13, 15, 0.74) !important;
+  font-size: 0.8rem !important;
+  line-height: 1.5;
+}
+.yfg-plate__serial {
+  color: rgba(13, 13, 15, 0.72) !important;
+}
+.yfg-plate__cat {
+  color: #6b2c1a !important;
+}
+.yfg-aw__rail-eyebrow,
+.yfg-aw__count {
+  color: rgba(13, 13, 15, 0.7) !important;
+}
+.yfg-aw__rail-btn .yfg-aw__rail-label {
+  color: rgba(13, 13, 15, 0.8) !important;
+}
+.yfg-plate__img {
+  filter: none !important;
+}
+
+/* Gallery marquee text block sits on a solid dark plate (no text over drifting photos) */
+.yfg-marquee__content-inner {
+  background-color: #0d0d0f !important;
+  background-image: none !important;
+  border-radius: 4px !important;
+  padding: clamp(1.6rem, 3.2vw, 2.6rem) clamp(1.6rem, 3.4vw, 2.8rem) !important;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- About blueprint cover & rooms ---- */
+.yfa-cover__headline {
+  font-size: clamp(2rem, 4vw, 3.4rem) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -0.015em !important;
+}
+.yfa-draft__wall--outer {
+  stroke-width: 2.8;
+}
+.yfa-draft__wall--inner {
+  stroke-width: 1.2;
+}
+.yfa-draft__furn {
+  fill: none;
+  stroke: rgba(13, 13, 15, 0.76);
+  stroke-width: 1.25;
+}
+.yfa-draft__furn-thin {
+  fill: none;
+  stroke: rgba(13, 13, 15, 0.52);
+  stroke-width: 0.85;
+}
+.yfa-draft__rug {
+  fill: rgba(13, 13, 15, 0.025);
+  stroke: rgba(13, 13, 15, 0.28);
+  stroke-width: 0.85;
+  stroke-dasharray: 4 3;
+}
+.yfa-draft__furn-light {
+  fill: none;
+  stroke: rgba(13, 13, 15, 0.48);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 3;
+}
+.yfa-draft__window {
+  fill: none;
+  stroke: rgba(13, 13, 15, 0.82);
+  stroke-width: 1.4;
+}
+.yfa-draft__zone-line {
+  stroke-dasharray: 2 5;
+  opacity: 0.55;
+}
+.yfa-draft__art {
+  fill: var(--yfa-accent, #8f5136);
+}
+.yfa-draft__scalebar-line {
+  fill: none;
+  stroke: rgba(13, 13, 15, 0.65);
+  stroke-width: 1;
+}
+.yfa-draft__scalebar-fill {
+  fill: rgba(13, 13, 15, 0.78);
+}
+.yfa-draft__label {
+  font-family: var(--font-extended) !important;
+  letter-spacing: 0.1em !important;
+  font-size: 10.5px !important;
+  fill: rgba(13, 13, 15, 0.8);
+}
+.yfa-draft__label--dim {
+  font-size: 9.5px !important;
+  fill: rgba(13, 13, 15, 0.7) !important;
+}
+.yfa-draft__key {
+  font-family: var(--font-body) !important;
+  font-size: 0.86rem !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  color: rgba(13, 13, 15, 0.78) !important;
+}
+.yfa-draft__caption {
+  font-family: var(--font-body) !important;
+  font-size: 0.85rem !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: rgba(13, 13, 15, 0.74) !important;
+  max-width: 46ch;
+}
+.yfa-spec__index {
+  color: #6b2c1a !important;
+}
+
+/* Plan route links (Showroom & Projects listed after the 7 collection worlds) */
+.yfa-plan__route {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) minmax(0, 1.3fr) 1.5rem;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.5rem);
+  min-height: 44px;
+  padding-block: clamp(1.1rem, 2.4vw, 1.6rem);
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+  text-decoration: none;
+  color: var(--color-off-white);
+  transition: color var(--duration-base, 0.25s) ease;
+}
+.yfa-plan__route .yfa-plan__coord {
+  font-family: var(--font-extended);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-copper);
+}
+.yfa-plan__route .yfa-plan__name {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.15rem, 2.1vw, 1.6rem);
+  line-height: 1.2;
+}
+.yfa-plan__route .yfa-plan__concept {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-silver);
+}
+.yfa-plan__route .yfa-plan__arrow {
+  justify-self: end;
+  color: var(--color-silver);
+}
+.yfa-plan__route:hover,
+.yfa-plan__route:hover .yfa-plan__name {
+  color: var(--color-copper);
+}
+@media (max-width: 47.99rem) {
+  .yfa-plan__route {
+    grid-template-columns: 5.2rem minmax(0, 1fr) 1.25rem;
+  }
+  .yfa-plan__route .yfa-plan__concept {
+    display: none;
+  }
+}
+
+/* ---- Custom cursor painting preview (never cropped or grayscale) ---- */
+@media (hover: hover) and (pointer: fine) {
+  .yf-cursor-preview.is-art-preview {
+    background-color: #241018 !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+    border-color: rgba(214, 173, 93, 0.75) !important;
+  }
+  .yf-cursor-preview.is-art-preview .yf-cursor-preview__img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    filter: none !important;
+    transform: none !important;
+    border: 0 !important;
+  }
+}
+
+/* ---- Mobile heading line discipline (clean 2-line breaks on h1/h2) ---- */
+.yf-hero-scene__headline {
+  letter-spacing: 0 !important;
+  line-height: 1.06 !important;
+}
+@media (max-width: 767px) {
+  .yfh-opening__title {
+    font-size: clamp(1.5rem, 6.3vw, 2rem) !important;
+    line-height: 1.14 !important;
+  }
+  .yfa-clause__statement {
+    font-size: clamp(1.3rem, 5.2vw, 1.6rem) !important;
+    line-height: 1.18 !important;
+  }
+}
+@media (max-width: 400px) {
+  .hub2-hero__title {
+    font-size: 2.05rem !important;
+    line-height: 1.12 !important;
+  }
+  .wvi-plan .yw-title {
+    font-size: 1.65rem !important;
+    line-height: 1.16 !important;
+  }
+}
+
+/* ---- Footer PAINTINGS tile: framed painting above, label on plum strip below ---- */
+.yff-tile--art {
+  background-color: #241018 !important;
+}
+.yff-tile--art .yff-tile__art-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 12px 10px;
+  box-sizing: border-box;
+}
+.yff-tile--art .yff-tile__img--art {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  filter: none !important;
+  transform: none !important;
+  border: 0 !important;
+  margin: 0;
+  box-shadow:
+    0 0 0 4px #6b4424,
+    0 0 0 5.5px #d6ad5d,
+    0 8px 20px rgba(0, 0, 0, 0.45) !important;
+}
+.yff-tile--art .yff-tile__tint {
+  display: none !important;
+}
+.yff-tile--art .yff-tile__label {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  transform: none !important;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 !important;
+  background: transparent !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f7f3ee !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 0.14em !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+  z-index: 3;
+}
+.yff-tile--art .yff-tile__label-inner {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+/* Signature Editions framed painting — no decorative corner ticks over frame */
+.yfh-edition__frame--art {
+  overflow: hidden;
+}
+.yfh-edition__frame--art .yfh-edition__ticks {
+  display: none !important;
+}
+.yfh-residency__quote {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* ---- Topbar consistency: solid dark bar with cream text on every page & state ---- */
+html body .yf-topbar,
+html body .yf-topbar:not(.is-scrolled),
+html body .yf-topbar.is-scrolled,
+html body[data-page='home'] .yf-topbar:not(.is-scrolled),
+html body[data-page='about'] .yf-topbar:not(.is-scrolled),
+html body[data-page='gallery'] .yf-topbar:not(.is-scrolled) {
+  background-color: #0d0d0f !important;
+  background-image: none !important;
+  color: #f7f3ee !important;
+  border-bottom: 1px solid rgba(247, 243, 238, 0.12) !important;
+  box-shadow: 0 4px 18px rgba(13, 13, 15, 0.22) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+html body .yf-topbar .yf-nav-bar__btn,
+html body .yf-topbar button,
+html body .yf-topbar a,
+html body .yf-topbar .yf-nav-bar__logo-link,
+html body .yf-topbar .yf-nav-bar__enquire,
+html body .yf-topbar .yf-nav-bar__brand-name {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #f7f3ee !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .yf-topbar .yf-nav-bar__enquire:hover,
+html body .yf-topbar .yf-nav-bar__btn:hover,
+html body .yf-topbar .yf-nav-bar__enquire:focus-visible {
+  color: #f2b66d !important;
+  border-bottom-color: #f2b66d !important;
+}
+html body .yf-topbar .yf-nav-bar__logo {
+  filter: brightness(0) invert(1) !important;
+}
+
+/* ---- Home hero opening headline: clean two-line set and eyebrow breathing room ---- */
+.yf-hero-scene__eyebrow {
+  margin: 0 0 0.9rem !important;
+}
+.yf-hero-scene[data-scene-index='0'] .yf-hero-scene__headline {
+  font-size: clamp(2.35rem, 4.25vw, 3.9rem) !important;
+  line-height: 1.08 !important;
+}
+@media (max-width: 767px) {
+  .yf-hero-scene[data-scene-index='0'] .yf-hero-scene__headline {
+    font-size: clamp(1.95rem, 7.6vw, 2.6rem) !important;
+    line-height: 1.1 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yf-hero__scenes {
+    padding-top: 5.5rem !important;
+  }
+}
+
+/* ---- About cover small label never clips at 320 ---- */
+.yfa-cover__designation {
+  white-space: normal !important;
+  max-width: 100% !important;
+}
+
+/* ---- Completed Projects hero image spacing & compact register quote ---- */
+.yf-about__photo {
+  margin: 2.25rem 0 0 !important;
+  max-width: 54rem;
+}
+.yf-about__photo .yf-about__photo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.yf-register .yf-proof__quote {
+  font-size: clamp(1.2rem, 1.55vw, 1.45rem) !important;
+  line-height: 1.25 !important;
+}
+
+/* ---- Gallery destination rows on narrow phones ---- */
+@media (max-width: 480px) {
+  .yfg-cr__dest {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 0.75rem !important;
+  }
+  .yfg-cr__dest-left {
+    display: none !important;
+  }
+  .yfg-cr__dest-right {
+    grid-column: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .yfh-opening__title {
+    font-size: 1.28rem !important;
+    line-height: 1.22 !important;
+  }
+  #rooms .yfh-directory__title {
+    font-size: 1.6rem !important;
+    line-height: 1.16 !important;
+  }
+  .yfa-cover__headline {
+    font-size: 1.42rem !important;
+    line-height: 1.14 !important;
+  }
+  .wdc-hero__title {
+    font-size: 1.85rem !important;
+    line-height: 1.12 !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .yhp__title {
+    font-size: 2rem !important;
+    line-height: 1.12 !important;
+  }
+}
+.yf-hero-cta--secondary {
+  background-color: #0d0d0f !important;
+  border-color: rgba(247, 243, 238, 0.55) !important;
+}
+
+/* Essay triptych: transparent item backing so labels sit directly on the dark section */
+.yf-essay__frames {
+  background-color: transparent !important;
+  gap: clamp(1.25rem, 2.8vw, 2.25rem) !important;
+}
+.yf-essay__item {
+  background-color: transparent !important;
+}
+
+/* Mobile hero legibility scrim + headline line-height */
+@media (max-width: 767px) {
+  .yf-hero__scrim {
+    background: linear-gradient(
+      to top,
+      rgba(13, 13, 15, 0.88) 6%,
+      rgba(13, 13, 15, 0.62) 40%,
+      rgba(13, 13, 15, 0.24) 70%,
+      rgba(13, 13, 15, 0.14) 100%
+    ) !important;
+  }
+  .yf-hero-scene__headline {
+    line-height: 1.15 !important;
+  }
+}

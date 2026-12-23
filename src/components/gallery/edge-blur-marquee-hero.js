@@ -187,7 +187,11 @@ function initGL(canvas) {
 function loadImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    // Only request CORS mode for genuinely cross-origin URLs so same-origin images
+    // share one browser cache entry with plain <img> tags (no duplicate download).
+    if ((src.indexOf('http://') === 0 || src.indexOf('https://') === 0) && src.indexOf(window.location.origin) !== 0) {
+      img.crossOrigin = 'anonymous';
+    }
     img.decoding = 'async';
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
@@ -417,7 +421,7 @@ export function mountEdgeBlurMarqueeHero(parent, config = {}) {
 
   const dragHintEl = createElement('p', { class: 'yfg-marquee__drag-hint', 'aria-hidden': 'true' }, [
     createElement('i', { class: 'ri-arrow-left-right-line' }),
-    createElement('span', {}, ['Drag rows sideways to explore']),
+    createElement('span', {}, ['Drag rows sideways to look']),
   ]);
 
   const contentInner = createElement(
@@ -550,6 +554,8 @@ export function mountEdgeBlurMarqueeHero(parent, config = {}) {
             src: p.src,
             alt: '',
             draggable: 'false',
+            loading: 'lazy',
+            decoding: 'async',
             class: 'yfg-marquee__flat-img',
           });
           img.style.left = `${j * step}px`;

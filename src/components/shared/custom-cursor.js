@@ -12,6 +12,7 @@ import { SITE_CONFIG } from '@data/site-config.js';
 import { initGSAP, gsap } from '@animations/gsap-config.js';
 import { createElement, on, qsa } from '@utils/dom.js';
 import { hasFinePointer, prefersReducedMotion } from '@utils/device.js';
+import { mediaSize } from '@data/media-dims.js';
 
 let initialized = false;
 let cursorEl = null;
@@ -108,9 +109,30 @@ export function initCustomCursor() {
       spotlightEl.classList.remove('is-visible');
       textCursorEl.classList.remove('is-visible');
       const nextSrc = previewTarget.getAttribute('data-cursor-preview') || '';
+      const isArtPreview = nextSrc.includes('/images/art/') || previewTarget.dataset.cursorPreviewFit === 'contain';
+      previewCursorEl.classList.toggle('is-art-preview', isArtPreview);
       if (nextSrc && previewImgEl.dataset.activeSrc !== nextSrc) {
         previewImgEl.dataset.activeSrc = nextSrc;
         previewImgEl.src = nextSrc;
+        const dims = mediaSize(nextSrc);
+        if (dims) {
+          previewImgEl.width = dims.width;
+          previewImgEl.height = dims.height;
+        }
+        const isArt = nextSrc.startsWith('/images/art/');
+        const thumbPath = isArt
+          ? `/images/art/thumbs/${nextSrc.split('/').pop()}`
+          : nextSrc.startsWith('/images/rooms/')
+            ? `/images/rooms/thumbs/${nextSrc.split('/').pop()}`
+            : null;
+        const thumbDims = thumbPath ? mediaSize(thumbPath) : null;
+        if (thumbDims && dims) {
+          previewImgEl.srcset = `${thumbPath} ${thumbDims.width}w, ${nextSrc} ${dims.width}w`;
+          previewImgEl.sizes = '220px';
+        } else {
+          previewImgEl.removeAttribute('srcset');
+          previewImgEl.removeAttribute('sizes');
+        }
       }
       if (!previewCursorEl.classList.contains('is-visible')) {
         gsap.set(previewCursorEl, { x: event.clientX + 26, y: event.clientY - 12 });

@@ -170,13 +170,13 @@ export function initConsole(parent) {
   );
 
   /* ---------- The READY state ---------- */
-  const readyEmailLink = createElement('a', { class: 'yf-console__handoff', href: '#' }, [
+  const readyEmailLink = createElement('a', { class: 'yf-console__handoff' }, [
     'Send it by email again',
     createElement('i', { class: 'ri-arrow-right-line', 'aria-hidden': 'true' }),
   ]);
   const readyWhatsappLink = createElement(
     'a',
-    { class: 'yf-console__handoff', href: '#', target: '_blank', rel: 'noopener' },
+    { class: 'yf-console__handoff', target: '_blank', rel: 'noopener' },
     ['Or send it on WhatsApp', createElement('i', { class: 'ri-arrow-right-up-line', 'aria-hidden': 'true' })]
   );
 

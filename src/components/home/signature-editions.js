@@ -1,5 +1,5 @@
 /**
- * Yankee Furniture — Home S3: Curated Store ("The Signature Editions")
+ * Yankee Furniture — Home S3: The Edit ("The Signature Editions")
  *
  * Presented as a drawing-sheet catalogue: a hairline title block carrying the
  * live plate counts, a segmented filter rail with a running readout, then the
@@ -15,7 +15,6 @@
  */
 
 import { createElement, on } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
 import { splitWordsToMasks } from '@utils/text.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 import { buildEnquiryHref } from '@utils/enquiry-context.js';
@@ -24,6 +23,10 @@ import { withMotionGuard, refreshScrollTriggers } from '@animations/animation-ut
 import { gsap } from '@animations/gsap-config.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
 import { HOME_EDITIONS, HOME_EDITION_FILTERS } from '@data/home-store.js';
+import { ARTWORKS } from '@data/artworks.js';
+import { framedArt, roomImg } from '@components/collection-worlds/shared.js';
+
+const ART_BY_IMAGE = new Map(ARTWORKS.map((art) => [art.image, art]));
 
 /** Two-digit plate numbering (01 … 07). */
 const pad2 = (value) => String(value).padStart(2, '0');
@@ -68,27 +71,37 @@ function createSheetSpec() {
 function createPlate(piece) {
   const isFeatured = Boolean(piece.featured);
 
+  const art =
+    piece.category === 'paintings'
+      ? ART_BY_IMAGE.get(piece.image) || ARTWORKS.find((a) => a.title === piece.name) || null
+      : null;
+
+  const frameChildren = art
+    ? [framedArt(art, { className: 'yfh-edition__salon-frame' })]
+    : [
+        roomImg(piece.image, piece.alt, 'yfh-edition__img', {
+          sizes: isFeatured ? '(max-width: 767px) 100vw, 54vw' : '(max-width: 767px) 100vw, 30vw',
+        }),
+      ];
+
+  if (!art) {
+    frameChildren.push(
+      createElement('span', { class: 'yfh-edition__index', 'aria-hidden': 'true' }, [
+        PLATE_INDEX.get(piece.id) || '',
+      ])
+    );
+  }
+
   const frameEl = createElement(
     'a',
     {
       href: resolveRoute(piece.route),
-      class: 'yfh-edition__frame',
+      class: `yfh-edition__frame${art ? ' yfh-edition__frame--art is-color' : ''}`,
       'data-cursor-text': 'VIEW',
       'aria-label': `View ${piece.name} in ${piece.categoryLabel}`,
     },
     [
-      createElement('img', {
-        src: piece.image,
-        srcset: unsplashSrcset(piece.image),
-        sizes: isFeatured ? '(max-width: 767px) 100vw, 54vw' : '(max-width: 767px) 100vw, 30vw',
-        alt: piece.alt,
-        class: 'yfh-edition__img',
-        loading: 'lazy',
-        decoding: 'async',
-      }),
-      createElement('span', { class: 'yfh-edition__index', 'aria-hidden': 'true' }, [
-        PLATE_INDEX.get(piece.id) || '—',
-      ]),
+      ...frameChildren,
       createElement(
         'span',
         { class: 'yfh-edition__ticks', 'aria-hidden': 'true' },
@@ -143,16 +156,16 @@ function createPlate(piece) {
   return createElement(
     'figure',
     {
-      class: `yfh-edition${isFeatured ? ' yfh-edition--featured' : ''}`,
+      class: `yfh-edition${isFeatured ? ' yfh-edition--featured' : ''}${art ? ' yfh-edition--art' : ''}`,
       'data-category': piece.category,
     },
-    [frameEl, createElement('figcaption', { class: 'yfh-edition__label' }, labelChildren)]
+    [frameEl, createElement('p', { class: 'yfh-edition__label' }, labelChildren)]
   );
 }
 
 export function initSignatureEditions(parent) {
   const eyebrowEl = createElement('p', { class: 'yfh-eyebrow' }, [
-    '02 / Curated Store — Ready & Made to Order',
+    '02 / The Sheet — Ready & Made to Order',
   ]);
 
   const headingEl = createElement('h2', { class: 'yfh-editions__title' }, [
@@ -205,14 +218,14 @@ export function initSignatureEditions(parent) {
       'data-magnetic-strength': '0.2',
     },
     [
-      createElement('span', {}, ['Browse all 53 pieces']),
+      createElement('span', {}, ['Browse all 7 collections']),
       createElement('i', { class: 'ri-arrow-right-up-line', 'aria-hidden': 'true' }),
     ]
   );
 
   const footerWrap = createElement('div', { class: 'yfh-editions__cta-bar' }, [
     createElement('p', { class: 'yfh-editions__cta-note' }, [
-      'Need a bespoke dining span, modular L-shape, or full villa package?',
+      'Need a custom dining length, modular shape, or full room package?',
     ]),
     viewAllLink,
   ]);
@@ -222,7 +235,7 @@ export function initSignatureEditions(parent) {
     {
       class: 'yf-room yf-room--light yfh-editions',
       id: 'editions',
-      'aria-label': 'Curated store — signature furniture editions for sale',
+      'aria-label': 'The edit — signature furniture editions for sale',
     },
     [createElement('div', { class: 'container-shell' }, [sheetEl, toolbarEl, wallEl, footerWrap])]
   );

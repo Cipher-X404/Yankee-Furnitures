@@ -7,16 +7,15 @@
 
 import { initPage } from '@scripts/main.js';
 import { createScopedAnimation, refreshScrollTriggers } from '@animations/animation-utils.js';
-import { initSmoothScroll } from '@animations/scroll-animations.js';
-import { revealFromThreshold, bindThresholdLinks } from '@animations/threshold-transition.js';
 import { mountThreshold } from '@components/shared/threshold.js';
 import { initShowroom } from '@components/showroom/visitor.js';
-import { createElement, qs } from '@utils/dom.js';
+import { createElement, getActiveMain } from '@utils/dom.js';
 
-initPage({
+export function mount() {
+  initPage({
   pageId: 'gallery-showroom',
   onInit: () => {
-    const mainEl = qs('#main-content');
+    const mainEl = getActiveMain();
     const cleanups = [];
 
     const pageContext = createScopedAnimation(mainEl, () => {
@@ -38,15 +37,9 @@ initPage({
       // S2–S5 — arrival rows, on-display, visitor card, booking band
       cleanups.push(initShowroom(mainEl));
 
-      cleanups.push(bindThresholdLinks(mainEl));
     });
 
     refreshScrollTriggers();
-    initSmoothScroll({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    });
-    revealFromThreshold();
 
     return () => {
       cleanups.forEach((fn) => fn());
@@ -54,3 +47,5 @@ initPage({
     };
   },
 });
+}
+

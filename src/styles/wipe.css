@@ -1,0 +1,69 @@
+/**
+ * Yankee Furniture — Signature Page Transition: Staggered Panel Wipe
+ *
+ * Seven vertical panels cover the screen one after another (left to right),
+ * a thin copper accent line flashes briefly between panels, the page swaps
+ * under full cover, then the panels exit in a staggered alternating sequence
+ * (even up, odd down) revealing the new page.
+ *
+ * All motion is driven by GSAP in src/animations/transitions.js — these rules
+ * give the overlay its solid floor and scale. The overlay lives in <body>
+ * (outside the Barba container) and never blocks interaction once settled.
+ */
+
+.yf-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wipe, 75);
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.yf-wipe:not([hidden]) {
+  visibility: visible;
+}
+
+.yf-wipe__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(100% / 7);
+  background: var(--color-black);
+  will-change: transform;
+  transform: translate3d(-102%, 0, 0);
+}
+
+.yf-wipe__accent {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-copper);
+  transform-origin: center center;
+  transform: scaleY(0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-copper) 66%, transparent);
+}
+
+.yf-wipe[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yf-wipe__accent {
+    display: none;
+  }
+}
+
+.yf-wipe__simple-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-black);
+  pointer-events: none;
+}

@@ -19,7 +19,7 @@
 
 .yf-display__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto auto;
   gap: 1.5rem;
   align-items: baseline;
   padding: 1.15rem 0.25rem;
@@ -47,6 +47,16 @@
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   color: var(--color-silver);
+}
+
+.yf-display__price {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--color-copper);
+  white-space: nowrap;
 }
 
 .yf-display__go {
@@ -166,6 +176,11 @@
 @media (max-width: 39.99rem) {
   .yf-display__row {
     grid-template-columns: 1fr auto;
+  }
+
+  .yf-display__price {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 
   .yf-display__note {

@@ -18,10 +18,9 @@
  */
 
 import { createElement, on } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
+import { roomImg } from '@components/collection-worlds/shared.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
-import { splitWordsToMasks } from '@utils/text.js';
 import { debounce, hasFinePointer, prefersReducedMotion } from '@utils/device.js';
 import { HOME_MATERIALS } from '@data/home-store.js';
 import { SITE_CONFIG } from '@data/site-config.js';
@@ -30,93 +29,94 @@ import { aboutSection } from './matter.js';
 const CLAUSES = [
   {
     num: '01',
-    statement: 'We make furniture with presence — and rooms with warmth.',
+    statement: 'Proportion comes first in every room.',
     copy:
-      'The line the whole house is built on. Presence is proportion and material; warmth is ' +
-      'how a room greets you at seven in the morning. We refuse to trade one for the other.',
+      'We measure before we draw, and we draw before we cut.',
   },
   {
     num: '02',
     statement: 'We don’t sell furniture. We place it.',
     copy:
-      'A piece leaves the workshop when we know where it is going and how it will live there. ' +
-      'Placement is the service; the invoice is just the paperwork.',
+      'A piece leaves the workshop only once we know which room it is going into, how deep its doorways are, and how much daylight falls on its finish during the day. Placement is part of the commission itself — it shapes sofa spans, table heights and the distance you walk between pieces, long before anyone decides which fabric colour suits.',
   },
   {
     num: '03',
-    statement: 'Materials age. Good materials age well.',
+    statement: 'Solid materials reward years of use.',
     copy:
-      'Made here in Owerri, from timber, brass, stone and cloth chosen to improve with years of ' +
-      'use — and to be repaired by the same hands that made them.',
+      'Made in Owerri from timber, brass, stone, cotton and linen chosen to be repaired and kept — finished with oil you can refresh at home.',
   },
 ];
 
+/**
+ * Four craft stations of the house — described by the work done at each bench and
+ * easel, never by invented personal biographies or unverified founding dates.
+ */
 const MAKERS = [
   {
     code: 'ST-01',
-    name: 'Chidi Okonkwo',
-    role: 'THE FOUNDER',
-    tenure: 'AT THE BENCH SINCE 2016',
-    voice: 'I started with one room and one stubborn idea: make it properly.',
-    line: 'Sets the standard every piece has to answer to.',
+    name: 'Cabinetmaking and joinery',
+    role: 'TIMBER BENCH',
+    tenure: 'Oak · walnut · hardwood',
+    line: 'Sofa frames, tables, sideboards and joinery cut to size.',
     bio:
-      'Chidi opened the first Yankee room in 2016 and still draws every new piece by hand before ' +
-      'the timber is cut. His rule is simple: nothing leaves until it survives a year in his own house.',
-    image:
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-    alt: 'The founder in the Yankee workshop',
+      'Hardwood frames and solid timber tops are dimensioned from drawings, jointed with mortise ' +
+      'and tenon or dowels, and dry-fitted on the bench before glue-up. Edges are sanded smooth by ' +
+      'hand so oiled finishes settle evenly into the grain.',
+    voice: 'Grain direction decides where a joint belongs and how a board stays flat.',
+    image: '/images/rooms/dining-everyday.webp',
+    alt: 'Solid light oak dining table and matching sideboard in daylight',
   },
   {
     code: 'ST-02',
-    name: 'Emeka Nwosu',
-    role: 'THE CABINETMAKER',
-    tenure: 'AT THE BENCH SINCE 2011',
-    voice: 'I’ve joined wood for twenty years. Grain tells you the truth.',
-    line: 'Cuts, joins and fits every frame and table.',
+    name: 'Upholstery and cloth',
+    role: 'UPHOLSTERY BENCH',
+    tenure: 'Velvet · bouclé · linen',
+    line: 'Foam wrapped, cloth cut and seams stitched by hand.',
     bio:
-      'Emeka reads a board before he measures it — the grain decides the join. He works in solid ' +
-      'timber only, cutting every joint by hand so it can be taken apart and rebuilt a century later.',
-    image:
-      'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1200&q=80',
-    alt: 'The cabinetmaker at the bench',
+      'Seat cushions are cut to firmness for everyday sitting and wrapped so corners hold their ' +
+      'shape. Velvet, bouclé and woven fabrics are matched at the seams, pulled evenly over the ' +
+      'frame and finished with neat piping and hidden fixings.',
+    voice: 'A seat should hold its shape after the tenth person has got up from it.',
+    image: '/images/rooms/living-boucle.webp',
+    alt: 'Curved cream bouclé sofa and rounded bouclé armchair showing woven texture',
   },
   {
     code: 'ST-03',
-    name: 'Ngozi Adeyemi',
-    role: 'THE UPHOLSTERER',
-    tenure: 'AT THE BENCH SINCE 2014',
-    voice: 'I’ve cut velvet for twelve years. I know it by sound.',
-    line: 'Cuts, sews and stretches every seat by hand.',
+    name: 'Timber finish and brass',
+    role: 'FINISHING BENCH',
+    tenure: 'Oiled timber · brushed brass',
+    line: 'Oil finishes, brass hardware and final inspection.',
     bio:
-      'Ngozi runs the soft room, where every cushion is stretched by hand rather than stapled to a ' +
-      'form. She keeps the offcuts: each one becomes the sample card for the next commission.',
-    image:
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80',
-    alt: 'The upholsterer working on a seat',
+      'Timber surfaces are finished with oil rather than a thick plastic-looking film, keeping ' +
+      'the feel of the wood under the hand. Brass pendants, legs and handles are brushed to an ' +
+      'even sheen and checked with every hinge, runner and fixing before wrapping.',
+    voice: 'Open-grain timber and brushed brass get better the more they are lived with.',
+    image: '/images/rooms/living-console.webp',
+    alt: 'Warm oak sideboard with slatted doors and styled objects on top',
   },
   {
     code: 'ST-04',
-    name: 'Tunde Balogun',
-    role: 'THE FINISHER',
-    tenure: 'AT THE BENCH SINCE 2018',
-    voice: 'Brass forgives nothing. That’s why I like it.',
-    line: 'Brushes, polishes and inspects every metal detail.',
+    name: 'Oil painting and framing',
+    role: 'PAINTING STUDIO',
+    tenure: 'Oil on canvas · mouldings',
+    line: 'Salon paintings, portraits and framing to order.',
     bio:
-      'Tunde closes the line. He brushes, patinates and signs off every brass and bronze detail, and ' +
-      'is the last person to look at a piece before it is wrapped for delivery.',
-    image:
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80',
-    alt: 'The finisher brushing a brass detail',
+      'For The Salon we work in oil on primed, stretched canvas, building colour in layers and ' +
+      'allowing drying time between glazes. Commission portraits begin with a drawn composition ' +
+      'from your photographs for your approval before paint goes down.',
+    voice: 'Likeness comes from proportion and light long before small details are added.',
+    image: '/images/rooms/artist-brush.webp',
+    alt: 'Paintbrush applying warm oil paint onto canvas texture',
   },
 ];
 
 const RECORD = [
-  ['FOUNDED', '2016'],
-  ['PIECES DELIVERED', '400+'],
-  ['HANDS', '12'],
   ['MADE IN', 'OWERRI, NG'],
-  ['REPAIRABLE', 'ALWAYS'],
-  ['TYPICAL LEAD TIME', '6–10 WEEKS'],
+  ['MATERIALS', 'TIMBER, BRASS, STONE'],
+  ['PAINTINGS', 'OIL ON CANVAS'],
+  ['PORTRAITS', 'PAINTED FROM PHOTOS'],
+  ['SHOWROOM', '24 EGBU ROAD'],
+  ['OPEN', 'MON–SAT, 9AM–6PM'],
 ];
 
 /**
@@ -152,7 +152,7 @@ export function initBelief(parent) {
     },
     [
       createElement('div', { class: 'container-shell' }, [
-        createElement('p', { class: 'yf-eyebrow' }, ['02 · BELIEF · SPECIFICATION']),
+        createElement('p', { class: 'yf-eyebrow' }, ['Belief · Specification']),
         createElement('div', { class: 'yfa-belief__list' }, clauseEls),
       ]),
     ]
@@ -163,17 +163,11 @@ export function initBelief(parent) {
   const makerEntries = MAKERS.map((maker, index) => {
     const panelId = `yfa-maker-panel-${index}`;
 
-    const panel = createElement('div', { class: 'yfa-maker__panel', id: panelId }, [
+    const panel = createElement('div', { class: 'yfa-maker__panel', id: panelId, 'aria-hidden': 'true' }, [
       createElement('div', { class: 'yfa-maker__panel-inner' }, [
         createElement('figure', { class: 'yfa-maker__figure' }, [
-          createElement('img', {
-            class: 'yfa-maker__img',
-            src: maker.image,
-            srcset: unsplashSrcset(maker.image),
+          roomImg(maker.image, maker.alt, 'yfa-maker__img', {
             sizes: '(min-width: 48rem) 44vw, 92vw',
-            alt: maker.alt,
-            loading: 'lazy',
-            decoding: 'async',
           }),
         ]),
         createElement('div', { class: 'yfa-maker__detail' }, [
@@ -184,7 +178,7 @@ export function initBelief(parent) {
           createElement('h3', { class: 'yfa-maker__detail-name' }, [maker.name]),
           createElement('p', { class: 'yfa-maker__detail-role' }, [maker.role]),
           createElement('p', { class: 'yfa-maker__detail-bio' }, [maker.bio]),
-          createElement('blockquote', { class: 'yfa-maker__voice' }, [`“${maker.voice}”`]),
+          createElement('p', { class: 'yfa-maker__voice' }, [maker.voice]),
         ]),
       ]),
     ]);
@@ -234,11 +228,11 @@ export function initBelief(parent) {
     [
       createElement('div', { class: 'container-shell' }, [
         createElement('header', { class: 'yfa-makers__intro' }, [
-          createElement('p', { class: 'yf-eyebrow' }, ['03 · THE HANDS · STATIONS']),
+          createElement('p', { class: 'yf-eyebrow' }, ['The bench · Four stations']),
           createElement('div', { class: 'yfa-makers__intro-row' }, [
             makersTitle,
             createElement('span', { class: 'yfa-makers__rule', 'aria-hidden': 'true' }),
-            createElement('p', { class: 'yfa-makers__note' }, ['THE FLOOR · OWERRI, NG · EST. 2016']),
+            createElement('p', { class: 'yfa-makers__note' }, ['Workshop · Owerri, NG']),
           ]),
         ]),
         createElement('div', { class: 'yfa-makers__head', 'aria-hidden': 'true' }, [
@@ -276,14 +270,8 @@ export function initBelief(parent) {
       { class: 'yfa-spec', 'data-cursor-text': 'SPEC' },
       [
         createElement('div', { class: 'yfa-spec__media' }, [
-          createElement('img', {
-            src: material.image,
-            srcset: unsplashSrcset(material.image),
+          roomImg(material.image, material.alt, 'yfa-spec__img', {
             sizes: '(min-width: 64rem) 30vw, 90vw',
-            alt: material.alt,
-            class: 'yfa-spec__img',
-            loading: 'lazy',
-            decoding: 'async',
           }),
         ]),
         createElement('div', { class: 'yfa-spec__meta' }, [
@@ -314,7 +302,7 @@ export function initBelief(parent) {
     },
     [
       createElement('div', { class: 'container-shell' }, [
-        createElement('p', { class: 'yf-eyebrow' }, ['04 · SPECIMEN · SCHEDULE OF MATERIALS']),
+        createElement('p', { class: 'yf-eyebrow' }, ['Materials · Schedule of finishes']),
         createElement('div', { class: 'yfa-specimen__grid' }, specEls),
         createElement('hr', { class: 'yf-hairline yfa-specimen__rule' }),
         createElement('div', { class: 'yfa-record' }, [
@@ -397,6 +385,7 @@ export function initBelief(parent) {
   const setPanelOpen = (entry, open) => {
     const { item, row, panel } = entry;
     row.setAttribute('aria-expanded', open ? 'true' : 'false');
+    panel.setAttribute('aria-hidden', open ? 'false' : 'true');
     item.classList.toggle('is-open', open);
 
     if (!animatePanels) {
@@ -472,94 +461,30 @@ export function initBelief(parent) {
   syncRegisterMode();
   localCleanups.push(on(window, 'resize', debounce(syncRegisterMode, 150)));
 
-  /* ---------- Motion ---------- */
+  /* ---------- Motion (fail-open: text and rows stay visible) ---------- */
   withMotionGuard(
     () => {
       clauseEls.forEach((clauseEl) => {
-        const statement = clauseEl.querySelector('.yfa-clause__statement');
-        const copy = clauseEl.querySelector('.yfa-clause__copy');
-        const num = clauseEl.querySelector('.yfa-clause__num');
         const fill = clauseEl.querySelector('.yfa-clause__rule-fill');
-        const words = splitWordsToMasks(statement);
-
-        gsap.set(words, { yPercent: 112 });
-        gsap.set(copy, { autoAlpha: 0, y: 18 });
-        gsap.set(num, { autoAlpha: 0 });
+        if (!fill) return;
         gsap.set(fill, { scaleY: 0, transformOrigin: 'top center' });
-
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: clauseEl,
-              start: 'top 78%',
-              toggleActions: 'play none none reset',
-            },
-          })
-          .to(fill, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 0)
-          .to(num, { autoAlpha: 1, duration: 0.4 }, 0)
-          .from(num, { letterSpacing: '0.7em', duration: 0.9, ease: 'power3.out' }, 0)
-          .to(words, { yPercent: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0.15)
-          .to(copy, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.55');
+        gsap.to(fill, {
+          scaleY: 1,
+          duration: 0.8,
+          ease: 'power2.inOut',
+          scrollTrigger: { trigger: clauseEl, start: 'top 86%', once: true },
+        });
       });
-
-      const registerRows = makerEntries.map((entry) => entry.row);
-      const titleWords = splitWordsToMasks(makersTitle);
       const makersRule = makersSection.querySelector('.yfa-makers__rule');
-      const makersNote = makersSection.querySelector('.yfa-makers__note');
-      const makersHead = makersSection.querySelector('.yfa-makers__head');
-
-      gsap.set(titleWords, { yPercent: 112 });
-      gsap.set(makersRule, { scaleX: 0, transformOrigin: 'left center' });
-      gsap.set([makersNote, makersHead], { autoAlpha: 0 });
-      gsap.set(registerRows, { autoAlpha: 0, y: 26 });
-
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: makersSection,
-            start: 'top 76%',
-            toggleActions: 'play none none reset',
-          },
-        })
-        .to(titleWords, { yPercent: 0, duration: 1, ease: 'power3.out', stagger: 0.06 }, 0)
-        .to(makersRule, { scaleX: 1, duration: 0.9, ease: 'power3.inOut' }, 0.1)
-        .to([makersNote, makersHead], { autoAlpha: 1, duration: 0.6 }, 0.45)
-        .to(
-          registerRows,
-          { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07 },
-          0.5
-        );
-
-      specEls.forEach((specEl) => {
-        const media = specEl.querySelector('.yfa-spec__media');
-        const meta = specEl.querySelector('.yfa-spec__meta');
-        gsap.set(media, { clipPath: 'inset(0 0 100% 0)' });
-        gsap.set(meta, { autoAlpha: 0, y: 16 });
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: specEl,
-              start: 'top 82%',
-              toggleActions: 'play none none reset',
-            },
-          })
-          .to(media, { clipPath: 'inset(0 0 0% 0)', duration: 1, ease: 'power3.inOut' }, 0)
-          .to(meta, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.25);
-      });
-
-      gsap.set(recordCells, { autoAlpha: 0, y: 12 });
-      gsap.to(recordCells, {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        stagger: 0.07,
-        scrollTrigger: {
-          trigger: specimenSection,
-          start: 'top 78%',
-          toggleActions: 'play none none reset',
-        },
-      });
+      if (makersRule) {
+        gsap.set(makersRule, { scaleX: 0, transformOrigin: 'left center' });
+        gsap.to(makersRule, {
+          scaleX: 1,
+          duration: 0.8,
+          ease: 'power3.inOut',
+          scrollTrigger: { trigger: makersSection, start: 'top 84%', once: true },
+        });
+      }
     },
     () => {}
   );

@@ -9,9 +9,9 @@
   left: 0;
   width: 100%;
   z-index: var(--z-header);
-  padding: clamp(18px, 3vh, 32px) clamp(10px, 3vw, 48px);
-  background-color: transparent;
-  color: var(--nav-fg);
+  padding: 4px clamp(14px, 3vw, 48px);
+  background-color: #0d0d0f;
+  color: #f7f3ee;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -28,14 +28,12 @@
 
 /* Glassmorphism state — applied once scroll passes the hero */
 .yf-topbar.is-scrolled {
-  background-color: rgba(13, 13, 15, 0.56);
-  -webkit-backdrop-filter: blur(20px) saturate(1.45);
-  backdrop-filter: blur(20px) saturate(1.45);
-  border-bottom-color: rgba(232, 160, 122, 0.16);
-  box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 8px 32px rgba(13, 13, 15, 0.28);
-  padding-block: clamp(14px, 2.2vh, 22px);
+  background-color: #0d0d0f;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: rgba(247, 243, 238, 0.12);
+  box-shadow: 0 6px 22px rgba(13, 13, 15, 0.22);
+  padding-block: 4px;
 }
 
 .yf-topbar[hidden] {
@@ -90,9 +88,14 @@
 .yf-nav-bar__btn {
   background: transparent;
   border: 0;
-  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 8px;
   font-family: var(--font-extended);
-  font-size: clamp(10px, 1.1vw, 12px);
+  font-size: clamp(11px, 1.1vw, 12px);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -397,5 +400,78 @@
 
   .yf-cursor.is-visible {
     opacity: 1;
+  }
+}
+
+
+/* Collection sublink catalogue numbers (02.01 … 02.08, Paintings 02.07 before Interior 02.08) */
+.yf-nav-sublist__link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.yf-nav-sublist__index {
+  font-family: var(--font-extended);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(242, 182, 109, 0.75);
+}
+
+.yf-nav-sublist__link:hover .yf-nav-sublist__index,
+.yf-nav-sublist__link[aria-current='page'] .yf-nav-sublist__index {
+  color: #f2b66d;
+}
+
+/* Framed painting preview in nav right visual (uncropped, in colour) */
+.yf-nav-visual.is-art-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: #241018;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42);
+}
+
+.yf-nav-visual.is-art-preview .yf-nav-visual__img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  filter: none !important;
+  border: 0;
+  box-shadow: 0 0 0 6px #6b4424, 0 0 0 8px #d6ad5d;
+}
+
+/* Keep slim topbar legible, unclipped and comfortably tappable on narrow phones */
+.yf-topbar .yf-nav-bar__btn,
+.yf-topbar .yf-nav-bar__enquire {
+  color: #f7f3ee !important;
+  white-space: nowrap;
+}
+.yf-topbar .yf-nav-bar__brand-name {
+  color: #f7f3ee !important;
+}
+.yf-topbar .yf-nav-bar__logo-link {
+  min-height: 44px;
+}
+@media (max-width: 560px) {
+  .yf-topbar,
+  .yf-nav-bar {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .yf-topbar .yf-nav-bar__brand-name,
+  .yf-nav-bar .yf-nav-bar__brand-name {
+    display: none;
+  }
+  .yf-topbar {
+    padding-inline: 12px;
+  }
+  .yf-topbar .yf-nav-bar__btn {
+    padding-inline: 4px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
   }
 }

@@ -4,7 +4,6 @@
  */
 
 import yfLogoUrl from '@assets/images/branding/YF-logo.svg';
-import { unsplashSrcset } from '@utils/image.js';
 import { SITE_CONFIG } from '@data/site-config.js';
 import { createElement, lockScroll, on, qs, unlockScroll } from '@utils/dom.js';
 import { announce, createFocusTrap } from '@utils/accessibility.js';
@@ -12,6 +11,7 @@ import { resolveRoute } from '@utils/path-resolver.js';
 import {
   animateDropdown,
   animatePreviewImage,
+  swapNavPreview,
   createNavigationAnimations,
   crossfadeNavFonts,
   setInitialFontStates,
@@ -22,6 +22,7 @@ import { getPrimaryNavigationGroups } from './navigation-data.js';
 
 let isMounted = false;
 let isOpen = true;
+let initialNavPreview = null;
 let isAnimating = false;
 let cleanupListeners = [];
 let focusTrap = null;
@@ -42,8 +43,8 @@ const NAV_COLLAPSED_KEY = 'yf-nav-collapsed';
 function createLogoLink() {
   const img = createElement('img', {
     src: yfLogoUrl,
-    srcset: unsplashSrcset(yfLogoUrl),
-    sizes: '100vw',
+    width: 1269,
+    height: 1240,
     alt: '',
     'aria-hidden': 'true',
     class: 'yf-nav-bar__logo',
@@ -126,6 +127,7 @@ function createOverlayElement() {
   const groups = getPrimaryNavigationGroups();
   const initialPreview =
     groups.find((g) => g.id === 'collections') || groups[0];
+  initialNavPreview = initialPreview;
 
   const closeBtn = createElement(
     'button',
@@ -210,7 +212,18 @@ function createOverlayElement() {
           if (sub.isActive) {
             subAttrs['aria-current'] = 'page';
           }
-          return createElement('li', {}, [createElement('a', subAttrs, [sub.label])]);
+          if (sub.previewImage) {
+            subAttrs['data-preview-src'] = sub.previewImage;
+            subAttrs['data-preview-alt'] = sub.previewAlt || sub.label;
+          }
+          if (sub.previewFit) subAttrs['data-preview-fit'] = sub.previewFit;
+          const subKids = sub.index
+            ? [
+                createElement('span', { class: 'yf-nav-sublist__index', 'aria-hidden': 'true' }, [sub.index]),
+                createElement('span', { class: 'yf-nav-sublist__label' }, [sub.label]),
+              ]
+            : [sub.label];
+          return createElement('li', {}, [createElement('a', subAttrs, subKids)]);
         })
       );
 
@@ -247,14 +260,13 @@ function createOverlayElement() {
 
   const navList = createElement('ul', { class: 'yf-nav-list', role: 'list' }, listItems);
 
+  // Nav previews lazy-load off the initial page load and inside the hidden overlay:
+  // src is set only when the navigation overlay is first opened.
   const previewImg = createElement('img', {
-    src: initialPreview.previewImage,
-    srcset: unsplashSrcset(initialPreview.previewImage),
-    sizes: '100vw',
-    alt: initialPreview.previewAlt,
+    alt: initialPreview.previewAlt || '',
     class: 'yf-nav-visual__img',
-    'data-active-src': initialPreview.previewImage,
-    loading: 'eager',
+    loading: 'lazy',
+    decoding: 'async',
   });
 
   const visualWrap = createElement('div', { class: 'yf-nav-visual' }, [previewImg]);
@@ -269,19 +281,28 @@ function createOverlayElement() {
     SITE_CONFIG.locationLabel,
   ]);
 
+  const validSocials = SITE_CONFIG.socialLinks.filter((social) => social.url && social.url !== '#');
   const bottomRight = createElement(
     'div',
     { class: 'yf-nav-bottom__right' },
-    SITE_CONFIG.socialLinks.map((social) =>
-      createElement(
-        'a',
-        {
-          href: social.url,
-          class: 'yf-nav-bottom__link',
-        },
-        [social.label]
-      )
-    )
+    validSocials.length
+      ? validSocials.map((social) =>
+          createElement(
+            'a',
+            {
+              href: social.url,
+              class: 'yf-nav-bottom__link',
+            },
+            [social.label]
+          )
+        )
+      : [
+          createElement(
+            'a',
+            { href: resolveRoute('/collections/paintings/'), class: 'yf-nav-bottom__link' },
+            ['THE SALON']
+          ),
+        ]
   );
 
   const bottomBar = createElement('div', { class: 'yf-nav-bottom' }, [
@@ -331,6 +352,14 @@ export function openFullscreenNavigation() {
   setSmoothScrollPaused(true);
   document.body.dataset.navState = 'open';
 
+  // Load the first preview frame lazily now (overlay is about to become visible)
+  const firstPreviewImg = overlayEl?.querySelector('.yf-nav-visual__img');
+  const firstSrc = initialNavPreview?.previewImage;
+  if (firstPreviewImg && firstSrc) {
+    swapNavPreview(firstPreviewImg, firstSrc, initialNavPreview?.previewAlt || '');
+    firstPreviewImg.dataset.activeSrc = firstSrc;
+  }
+
   navAnimations?.open(() => {
     isAnimating = false;
     focusTrap?.activate();
@@ -371,17 +400,6 @@ export function closeFullscreenNavigation() {
     qs('[data-nav-open]')?.focus();
     announce('Navigation menu closed');
   });
-}
-
-/**
- * Toggles the fullscreen navigation overlay.
- */
-export function toggleFullscreenNavigation() {
-  if (isOpen) {
-    closeFullscreenNavigation();
-  } else {
-    openFullscreenNavigation();
-  }
 }
 
 /**
@@ -476,8 +494,11 @@ export function initFullscreenNavigation(options = {}) {
     const toggleBtn = itemEl.querySelector('[data-dropdown-toggle]');
     const panelEl = itemEl.querySelector('[data-dropdown-panel]');
 
+    const navVisual = previewImg?.closest('.yf-nav-visual');
+
     const activateItemStyle = () => {
       crossfadeNavFonts(itemEls, itemEl);
+      navVisual?.classList.remove('is-art-preview');
       animatePreviewImage(previewImg, itemEl.dataset.previewSrc, itemEl.dataset.previewAlt);
     };
 
@@ -486,6 +507,20 @@ export function initFullscreenNavigation(options = {}) {
       cleanupListeners.push(on(linkEl, 'focus', activateItemStyle));
       cleanupListeners.push(on(linkEl, 'touchstart', activateItemStyle, { passive: true }));
     }
+
+    itemEl.querySelectorAll('.yf-nav-sublist__link').forEach((subLinkEl) => {
+      const activateSubPreview = () => {
+        crossfadeNavFonts(itemEls, itemEl);
+        const src = subLinkEl.dataset.previewSrc || itemEl.dataset.previewSrc;
+        const alt = subLinkEl.dataset.previewAlt || itemEl.dataset.previewAlt;
+        const isArt = subLinkEl.dataset.previewFit === 'contain';
+        navVisual?.classList.toggle('is-art-preview', isArt);
+        animatePreviewImage(previewImg, src, alt);
+      };
+      cleanupListeners.push(on(subLinkEl, 'pointerenter', activateSubPreview));
+      cleanupListeners.push(on(subLinkEl, 'focus', activateSubPreview));
+      cleanupListeners.push(on(subLinkEl, 'touchstart', activateSubPreview, { passive: true }));
+    });
 
     if (toggleBtn && panelEl) {
       cleanupListeners.push(

@@ -7,17 +7,16 @@
 
 import { initPage } from '@scripts/main.js';
 import { createScopedAnimation, refreshScrollTriggers } from '@animations/animation-utils.js';
-import { initSmoothScroll } from '@animations/scroll-animations.js';
-import { revealFromThreshold, bindThresholdLinks } from '@animations/threshold-transition.js';
 import { initSwitchboard } from '@components/contact/switchboard.js';
 import { initConsole } from '@components/contact/console.js';
 import { initRecordSheet } from '@components/contact/record-sheet.js';
-import { qs } from '@utils/dom.js';
+import { getActiveMain } from '@utils/dom.js';
 
-initPage({
+export function mount() {
+  initPage({
   pageId: 'contact',
   onInit: () => {
-    const mainEl = qs('#main-content');
+    const mainEl = getActiveMain();
     const cleanups = [];
 
     const pageContext = createScopedAnimation(mainEl, () => {
@@ -30,15 +29,9 @@ initPage({
       // S3 — the record sheet (title block + site plan)
       cleanups.push(initRecordSheet(mainEl));
 
-      cleanups.push(bindThresholdLinks(mainEl));
     });
 
     refreshScrollTriggers();
-    initSmoothScroll({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    });
-    revealFromThreshold();
 
     return () => {
       cleanups.forEach((fn) => fn());
@@ -46,3 +39,5 @@ initPage({
     };
   },
 });
+}
+

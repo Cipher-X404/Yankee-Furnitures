@@ -352,7 +352,7 @@
 }
 
 /* ============================================================
-   Shared page primitives — threshold, transition veil, CTA band,
+   Shared page primitives — threshold (intro), CTA band,
    next-room rows, story beats, editorial rows, filter chips
    ============================================================ */
 
@@ -395,29 +395,14 @@
   color: color-mix(in srgb, var(--color-black) 75%, transparent);
 }
 
-/* Threshold transition veil */
-.yf-threshold-veil {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-transition);
-  background-color: transparent;
-  pointer-events: none;
-  visibility: hidden;
-}
 
-.yf-threshold-veil__line {
-  position: absolute;
-  top: 50%;
-  left: 5%;
-  width: 90%;
-  height: 2px;
-  margin-top: -1px;
-  background-color: var(--color-copper);
-  transform: scaleX(0);
-  will-change: transform;
-}
 
 /* Enquire band (off-white CTA room) */
+.yf-room.yf-enquire {
+  background-color: #f7f3ee;
+  color: var(--color-black);
+}
+
 .yf-enquire__inner {
   max-width: 52rem;
 }
@@ -733,6 +718,24 @@
 
 .yf-lost__title {
   margin-top: 1.25rem;
+}
+
+.yf-lost .yf-enquire__title {
+  color: var(--color-off-white) !important;
+}
+
+.yf-lost .yf-enquire__primary {
+  color: var(--color-off-white);
+  border-bottom-color: var(--color-copper);
+}
+
+.yf-lost .yf-enquire__primary:hover,
+.yf-lost .yf-enquire__primary:focus-visible {
+  color: var(--color-copper);
+}
+
+.yf-lost .yf-eyebrow {
+  color: var(--color-copper);
 }
 
 .yf-lost__copy {
