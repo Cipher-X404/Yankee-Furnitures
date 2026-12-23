@@ -11,7 +11,7 @@ import {
   initScrollAnimations,
 } from '@animations/scroll-animations.js';
 import { initPageTransitions, cleanupPageTransitions } from '@animations/page-transitions.js';
-import { initPreloader } from '@components/shared/preloader.js';
+import { initPreloader, destroyPreloader } from '@components/shared/preloader.js';
 import { initCustomCursor, destroyCustomCursor } from '@components/shared/custom-cursor.js';
 
 let isGlobalInitialized = false;
@@ -39,6 +39,7 @@ export function initGlobalRuntime({ pageId } = {}) {
 export function cleanupGlobalRuntime() {
   if (!isGlobalInitialized) return;
 
+  destroyPreloader();
   destroyCustomCursor();
   destroySmoothScroll();
   cleanupPageTransitions();

@@ -24,6 +24,7 @@ import { mountMatter, initMatterIndex } from '@components/about/matter.js';
 import { initMaking } from '@components/about/making.js';
 import { initBelief } from '@components/about/belief.js';
 import { initHouse } from '@components/about/house.js';
+import { mountVideoBand } from '@components/shared/video-band.js';
 import { qs } from '@utils/dom.js';
 
 initPage({
@@ -35,6 +36,23 @@ initPage({
     const pageContext = createScopedAnimation(mainEl, () => {
       mountMatter(mainEl); // S0 — front matter (cover sheet + contents rail)
       cleanups.push(initMaking(mainEl)); // S1 — making (plate sequence)
+      cleanups.push(
+        mountVideoBand(mainEl, {
+          id: 'studio-film',
+          eyebrow: 'Studio Film · In Motion',
+          title: 'Inside the finished rooms.',
+          copy: 'See how joinery, warm timber tones, and soft evening light come together once a Yankee piece settles into real architecture.',
+          src: 'https://videos.pexels.com/video-files/7578540/7578540-hd_1920_1080_30fps.mp4',
+          poster:
+            'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=1400&q=80',
+          duration: '00:18',
+          meta: 'Owerri Studio · HD',
+          variant: 'split',
+          theme: 'dark',
+          ctaLabel: 'Visit the showroom',
+          ctaHref: '/gallery/showroom/',
+        })
+      );
       cleanups.push(initBelief(mainEl)); // S2–S4 — belief · the hands · specimen
       cleanups.push(initHouse(mainEl)); // S5–S6 — the plan · the colophon
       cleanups.push(initMatterIndex()); // contents rail: scroll-spy + smooth scroll

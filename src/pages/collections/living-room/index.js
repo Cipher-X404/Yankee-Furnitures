@@ -14,6 +14,7 @@ import { mountEditorialRows } from '@components/shared/editorial-rows.js';
 import { mountStoryBeats } from '@components/shared/story-beats.js';
 import { mountEnquireBand } from '@components/shared/enquire-band.js';
 import { mountNextRooms } from '@components/shared/next-room.js';
+import { mountVideoBand } from '@components/shared/video-band.js';
 import { pieceById } from '@data/pieces.js';
 import { COLLECTION_ROOMS } from '@data/rooms.js';
 import { qs } from '@utils/dom.js';
@@ -31,6 +32,25 @@ initPage({
 
       // S3 — the ensemble (horizontal walk desktop, stack mobile)
       cleanups.push(initEnsemble(mainEl));
+
+      // S3.5 — living alcove film study
+      cleanups.push(
+        mountVideoBand(mainEl, {
+          id: 'living-room-film',
+          eyebrow: 'Room Film · The Living Alcove',
+          title: 'Daylight across deep seating.',
+          copy: 'See the proportions, aisle widths, and quiet warmth of a tailored Yankee living room in motion.',
+          src: 'https://videos.pexels.com/video-files/7578546/7578546-hd_1920_1080_30fps.mp4',
+          poster:
+            'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80',
+          duration: '00:24',
+          meta: 'Living Room · HD',
+          variant: 'cinema',
+          theme: 'light',
+          ctaLabel: 'Browse all collections',
+          ctaHref: '/collections/',
+        })
+      );
 
       // S4 — comfort as tactile rows (macro hover gesture, fine-pointer only)
       cleanups.push(

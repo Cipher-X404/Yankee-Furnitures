@@ -11,6 +11,7 @@ import { initSmoothScroll } from '@animations/scroll-animations.js';
 import { revealFromThreshold, bindThresholdLinks } from '@animations/threshold-transition.js';
 import { mountThreshold } from '@components/shared/threshold.js';
 import { initShowroom } from '@components/showroom/visitor.js';
+import { mountVideoBand } from '@components/shared/video-band.js';
 import { createElement, qs } from '@utils/dom.js';
 
 initPage({
@@ -35,7 +36,26 @@ initPage({
         label: 'Open House',
       });
 
-      // S2–S5 — arrival rows, on-display, visitor card, booking band
+      // S2 — showroom walkthrough film
+      cleanups.push(
+        mountVideoBand(mainEl, {
+          id: 'showroom-film',
+          eyebrow: 'Flagship Walkthrough · 24 Egbu Road',
+          title: 'Step inside before you visit.',
+          copy: 'A quiet pass through the ground-floor rooms at dusk — warm lamplight, deep seating, and space to linger.',
+          src: 'https://videos.pexels.com/video-files/4301617/4301617-hd_1920_1080_30fps.mp4',
+          poster:
+            'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=80',
+          duration: '00:16',
+          meta: '24 Egbu Road · Owerri',
+          variant: 'cinema',
+          theme: 'dark',
+          ctaLabel: 'Explore completed projects',
+          ctaHref: '/gallery/completed-projects/',
+        })
+      );
+
+      // S3–S5 — arrival rows, on-display, visitor card, booking band
       cleanups.push(initShowroom(mainEl));
 
       cleanups.push(bindThresholdLinks(mainEl));

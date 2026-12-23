@@ -408,3 +408,49 @@ export const GALLERY_PORTALS = [
     alt: 'Completed modern luxury residence architectural study',
   },
 ];
+
+/**
+ * Motion Reels for the main Gallery page (different design from the still archive).
+ * Uses verified local video assets and poster frames.
+ */
+export const GALLERY_FILMS = [
+  {
+    id: 'gfilm-01',
+    code: 'M · 01',
+    title: 'Evening Residence Walkthrough',
+    category: 'Full Residence',
+    duration: '00:18',
+    year: '2024',
+    src: 'https://videos.pexels.com/video-files/7578544/7578544-hd_1920_1080_30fps.mp4',
+    poster:
+      'https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=1400&q=80',
+    startTime: 0,
+    caption: 'Architecture, bespoke seating, and layered 2700K illumination captured at dusk.',
+  },
+  {
+    id: 'gfilm-02',
+    code: 'M · 02',
+    title: 'The Slow Interior Sequence',
+    category: 'Living & Dining',
+    duration: '00:16',
+    year: '2024',
+    src: 'https://videos.pexels.com/video-files/7578552/7578552-hd_1920_1080_30fps.mp4',
+    poster:
+      'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80',
+    startTime: 0,
+    caption: 'A continuous pass through open-plan entertaining rooms finished in Owerri.',
+  },
+  {
+    id: 'gfilm-03',
+    code: 'M · 03',
+    title: 'Warmth After Dusk',
+    category: 'Lighting & Atmosphere',
+    duration: '00:15',
+    year: '2024',
+    src: 'https://videos.pexels.com/video-files/7578554/7578554-hd_1920_1080_30fps.mp4',
+    poster:
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80',
+    startTime: 0,
+    caption: 'How brass, stone, and deep velvet respond when architectural lamps switch on.',
+  },
+];

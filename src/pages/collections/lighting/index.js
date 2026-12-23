@@ -16,6 +16,7 @@ import { mountEditorialRows } from '@components/shared/editorial-rows.js';
 import { mountStoryBeats } from '@components/shared/story-beats.js';
 import { mountEnquireBand } from '@components/shared/enquire-band.js';
 import { mountNextRooms } from '@components/shared/next-room.js';
+import { mountVideoBand } from '@components/shared/video-band.js';
 import { piecesByRoom } from '@data/pieces.js';
 import { COLLECTION_ROOMS } from '@data/rooms.js';
 import { qs } from '@utils/dom.js';
@@ -33,6 +34,25 @@ initPage({
 
       // S3 — the dimmer (one room, three lights)
       cleanups.push(initDimmer(mainEl));
+
+      // S3.5 — evening light film study
+      cleanups.push(
+        mountVideoBand(mainEl, {
+          id: 'lighting-film',
+          eyebrow: 'Light Study · After Dusk',
+          title: 'How 2700K transforms a room.',
+          copy: 'Warm brass reflections and dimmable pools of light filmed after sunset so you can feel the atmosphere before commissioning.',
+          src: 'https://videos.pexels.com/video-files/7578542/7578542-hd_1920_1080_30fps.mp4',
+          poster:
+            'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1600&q=80',
+          duration: '00:18',
+          meta: 'Lighting · 2700K Study',
+          variant: 'cinema',
+          theme: 'dark',
+          ctaLabel: 'Browse completed projects',
+          ctaHref: '/gallery/completed-projects/',
+        })
+      );
 
       // S4 — the fixtures, specs as glow (rows emerge from darkness)
       cleanups.push(

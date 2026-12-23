@@ -12,6 +12,7 @@ import { initCast } from '@components/accent-chairs/cast.js';
 import { mountEditorialRows } from '@components/shared/editorial-rows.js';
 import { mountEnquireBand } from '@components/shared/enquire-band.js';
 import { mountNextRooms } from '@components/shared/next-room.js';
+import { mountVideoBand } from '@components/shared/video-band.js';
 import { piecesByRoom } from '@data/pieces.js';
 import { COLLECTION_ROOMS } from '@data/rooms.js';
 import { createElement } from '@utils/dom.js';
@@ -27,6 +28,26 @@ initPage({
     const pageContext = createScopedAnimation(mainEl, () => {
       // S1–S2 — threshold + the cast
       cleanups.push(initCast(mainEl));
+
+      // S2.5 — accent chair silhouette film study
+      cleanups.push(
+        mountVideoBand(mainEl, {
+          id: 'accent-chairs-film',
+          eyebrow: 'Silhouette Film · The Soloists',
+          title: 'One seat, shaped for side light.',
+          copy: 'Every curve and armrest pitch filmed in quiet daylight so you can study proportion from across the room.',
+          src: 'https://videos.pexels.com/video-files/3769951/3769951-hd_1920_1080_25fps.mp4',
+          poster:
+            'https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=1400&q=80',
+          duration: '00:12',
+          meta: 'Accent Chairs · HD',
+          variant: 'split',
+          theme: 'light',
+          reverse: true,
+          ctaLabel: 'Explore the showroom',
+          ctaHref: '/gallery/showroom/',
+        })
+      );
 
       // S3 — the pairings: each soloist in its natural setting
       cleanups.push(

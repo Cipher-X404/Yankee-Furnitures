@@ -12,6 +12,7 @@ import { HERO_MEDIA, HERO_SCENES } from '@data/hero-scenes.js';
 import { initGSAP, registerAnimationContext, gsap, ScrollTrigger } from './gsap-config.js';
 import { withMotionGuard } from './animation-utils.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
+import { initHeroImageTrail } from '@components/hero/image-trail.js';
 import { resolvePublicAsset } from '@utils/path-resolver.js';
 
 const MIN_SEEK_DELTA = 0.02; // ~0.5 frame at 24fps; crisp without redundant seeks
@@ -399,12 +400,14 @@ export function initHeroAnimations(heroEl) {
 
   let scrubber = null;
   let cleanupMagnetic = () => {};
+  let cleanupTrail = () => {};
   let ctx = null;
 
   withMotionGuard(
     () => {
       scrubber = createVideoScrubber(videoEl);
       cleanupMagnetic = initMagneticTargets(heroEl);
+      cleanupTrail = initHeroImageTrail(heroEl);
 
       ctx = registerAnimationContext(() => {
         // Opening Grayscale-to-Color Reveal on load — clears filter completely once settled so scrolling pays zero GPU filter cost
@@ -493,6 +496,7 @@ export function initHeroAnimations(heroEl) {
   );
 
   return () => {
+    cleanupTrail();
     cleanupMagnetic();
     scrubber?.destroy();
     scrubber = null;

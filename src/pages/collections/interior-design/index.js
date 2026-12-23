@@ -14,6 +14,7 @@ import { initAnnotations } from '@components/interior-design/annotations.js';
 import { initProof } from '@components/interior-design/proof.js';
 import { mountEnquireBand } from '@components/shared/enquire-band.js';
 import { mountNextRooms } from '@components/shared/next-room.js';
+import { mountVideoBand } from '@components/shared/video-band.js';
 import { GALLERY_ROUTES } from '@data/rooms.js';
 import { qs } from '@utils/dom.js';
 
@@ -29,6 +30,26 @@ initPage({
 
       // S3 — the annotations (the signature: drawings on photographs)
       cleanups.push(initAnnotations(mainEl));
+
+      // S3.5 — room-flow video study
+      cleanups.push(
+        mountVideoBand(mainEl, {
+          id: 'interior-design-film',
+          eyebrow: 'Commission Film · Whole Rooms',
+          title: 'From floor plan to lived-in calm.',
+          copy: 'How sightlines, bespoke upholstery, and warm illumination come together when one studio draws the entire home.',
+          src: 'https://videos.pexels.com/video-files/7578550/7578550-hd_1920_1080_30fps.mp4',
+          poster:
+            'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80',
+          duration: '00:18',
+          meta: 'Full-Service Commission · HD',
+          variant: 'split',
+          theme: 'light',
+          reverse: true,
+          ctaLabel: 'See completed homes',
+          ctaHref: '/gallery/completed-projects/',
+        })
+      );
 
       // S4–S5 — proof excerpts + the conversation
       cleanups.push(initProof(mainEl));

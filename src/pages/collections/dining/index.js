@@ -15,6 +15,7 @@ import { mountEditorialRows } from '@components/shared/editorial-rows.js';
 import { mountStoryBeats } from '@components/shared/story-beats.js';
 import { mountEnquireBand } from '@components/shared/enquire-band.js';
 import { mountNextRooms } from '@components/shared/next-room.js';
+import { mountVideoBand } from '@components/shared/video-band.js';
 import { pieceById } from '@data/pieces.js';
 import { COLLECTION_ROOMS } from '@data/rooms.js';
 import { qs } from '@utils/dom.js';
@@ -32,6 +33,25 @@ initPage({
 
       // S3 — three complete settings
       cleanups.push(initSettings(mainEl));
+
+      // S3.5 — dining room walkthrough film
+      cleanups.push(
+        mountVideoBand(mainEl, {
+          id: 'dining-film',
+          eyebrow: 'Room Film · The Gathering Table',
+          title: 'Walk the length of the room.',
+          copy: 'Solid oak grain, generous chair clearances, and low pendant illumination staged for unhurried dinners.',
+          src: 'https://videos.pexels.com/video-files/5744424/5744424-hd_1920_1080_30fps.mp4',
+          poster:
+            'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1600&q=80',
+          duration: '00:18',
+          meta: 'Dining · HD',
+          variant: 'split',
+          theme: 'dark',
+          ctaLabel: 'Browse all collections',
+          ctaHref: '/collections/',
+        })
+      );
 
       // S4 — courses served as courses (hover warms the image)
       cleanups.push(

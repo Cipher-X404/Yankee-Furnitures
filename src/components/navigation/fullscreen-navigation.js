@@ -464,11 +464,35 @@ export function initFullscreenNavigation(options = {}) {
     cleanupListeners.push(on(openBtn, 'click', openFullscreenNavigation));
   }
 
-  // Every internal link in the menu (primary items, sublinks, brand mark)
-  // collapses the overlay before the browser leaves the page.
-  Array.from(overlayEl.querySelectorAll('a[href^="/"]')).forEach((linkEl) => {
-    cleanupListeners.push(on(linkEl, 'click', collapseForNavigation));
+  // Every internal link in the menu (primary items, sublinks, brand mark, enquire)
+  // collapses the overlay immediately before navigation so CLOSE is never required.
+  Array.from(
+    overlayEl.querySelectorAll('a[href]:not([href^="http"]):not([href^="mailto:"]):not([href^="tel:"])')
+  ).forEach((linkEl) => {
+    cleanupListeners.push(on(linkEl, 'click', () => {
+      const href = linkEl.getAttribute('href') || '';
+      if (!href || href === '#') return;
+      collapseForNavigation();
+    }));
   });
+
+  // Ensure bfcache (Back/Forward) restores cleanly with the overlay collapsed
+  const onPageShow = (event) => {
+    if (event.persisted && isOpen) {
+      isOpen = false;
+      isAnimating = false;
+      focusTrap?.deactivate();
+      overlayEl.setAttribute('aria-hidden', 'true');
+      overlayEl.hidden = true;
+      topBarEl.hidden = false;
+      document.body.dataset.navState = 'closed';
+      syncToggleAria(false);
+      unlockScroll();
+      setSmoothScrollPaused(false);
+    }
+  };
+  window.addEventListener('pageshow', onPageShow);
+  cleanupListeners.push(() => window.removeEventListener('pageshow', onPageShow));
 
   // Hover / focus crossfade to serif + preview image swap
   itemEls.forEach((itemEl) => {

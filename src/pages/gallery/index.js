@@ -12,6 +12,7 @@ import { initSmoothScroll } from '@animations/scroll-animations.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
 import { mountEdgeBlurMarqueeHero } from '@components/gallery/edge-blur-marquee-hero.js';
 import { initGalleryArchive } from '@components/gallery/contact-sheet.js';
+import { mountGalleryMotionReels } from '@components/gallery/motion-reels.js';
 import { GALLERY_MARQUEE_ROWS } from '@data/gallery.js';
 import { qs } from '@utils/dom.js';
 
@@ -64,9 +65,10 @@ initPage({
     cleanups.push(marqueeHero.destroy);
     cleanups.push(initMagneticTargets(marqueeHero.el));
 
-    // S2–S3: Rebuilt archive, Index ledger view, lightbox, and dual portals
+    // S2–S4: Still archive, Motion Reels video showcase, and dual portals
     const pageContext = createScopedAnimation(mainEl, () => {
       cleanups.push(initGalleryArchive(mainEl));
+      cleanups.push(mountGalleryMotionReels(mainEl));
     });
 
     refreshScrollTriggers();

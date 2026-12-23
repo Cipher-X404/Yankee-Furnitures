@@ -1,0 +1,130 @@
+/* Continue a contour across the break for the title. */
+.ts-mosaic {
+  box-sizing: border-box;
+  display: grid;
+  isolation: isolate;
+  --space: clamp(min(1.25rem, 6vw), 3.8vw, 6rem);
+  min-block-size: min(96svh, 78vw);
+  padding: var(--space);
+  gap: clamp(.85rem, 1.65vw, 2rem);
+  align-items: center;
+  grid-template-columns: 3fr 5fr 3fr;
+  grid-template-rows: 1.15fr auto 1fr;
+  grid-template-areas:
+    "work work menu"
+    "title title title"
+    "context other other";
+  gap: 0;
+  padding: 0;
+}
+.ts-mosaic > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+:where(.ts-mosaic :is(img, video, svg, canvas)) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
+.ts-mosaic > .menu {
+  grid-area: menu;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1.35rem;
+  font-size: clamp(1rem, .8rem + .36vw, 1.325rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  justify-self: end;
+  text-align: end;
+  align-self: start;
+  padding: var(--space);
+}
+.ts-mosaic > .work {
+  grid-area: work;
+  align-self: stretch;
+  position: relative;
+  min-block-size: 15rem;
+}
+.ts-mosaic > .title {
+  grid-area: title;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(1.9rem, 8.7vw, 12rem);
+  justify-self: center;
+  text-align: center;
+  font-weight: 635;
+  letter-spacing: -0.024em;
+  line-height: 0.99;
+  padding: 1.25vw var(--space);
+}
+.ts-mosaic > .context {
+  grid-area: context;
+  font-size: clamp(1.125rem, 1.56vw, 2rem);
+  max-inline-size: 41ch;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  align-self: start;
+  padding: var(--space);
+}
+.ts-mosaic > .other {
+  grid-area: other;
+  align-self: stretch;
+  position: relative;
+  min-block-size: 15rem;
+}
+.ts-mosaic > .work :is(img,video) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.ts-mosaic > .other :is(img,video) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+@media not all and (max-width: 760px) {
+  .ts-mosaic > :is(.menu,.context) { min-inline-size: auto; overflow-wrap: break-word; }
+}
+@media (max-width: 760px) {
+  .ts-mosaic {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(28svh, 1fr) auto auto minmax(23svh, .8fr);
+    grid-template-areas:
+      "menu"
+      "work"
+      "title"
+      "context"
+      "other";
+    min-block-size: auto;
+  }
+  .ts-mosaic > .menu {
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+  .ts-mosaic > .work {
+    min-block-size: 0;
+    margin-right: 14vw;
+  }
+  .ts-mosaic > .title {
+    font-size: clamp(1.65rem, 10.6vw, 14rem);
+    padding: var(--space);
+  }
+  .ts-mosaic > .context {
+    justify-self: center;
+    text-align: center;
+    padding-top: 0;
+  }
+  .ts-mosaic > .other {
+    min-block-size: 0;
+    margin-left: 21vw;
+  }
+}
+.ts-mosaic [hidden]:not([hidden="until-found"]) {
+  display: none;
+}
