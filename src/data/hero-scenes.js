@@ -1,7 +1,7 @@
 /**
  * Yankee Furniture — Cinematic Hero Scene Data
  * Structured, easily editable editorial copy and scroll-timeline windows
- * synchronized to public/videos/Luxury_mansion_walkthrough_27b6578e.mp4 (8.0s, 24fps).
+ * synchronized to the scrubbed hero film in public/videos/ (8.0s, 24fps).
  */
 
 export const HERO_MEDIA = {
@@ -19,9 +19,9 @@ export const HERO_SCENES = [
     chapter: '01',
     label: 'The First Impression',
     eyebrow: 'Yankee Furniture · Architectural Living',
-    headlineLines: ['Where Quiet Luxury', 'Feels Like Home.'],
+    headlineLines: ['Where good furniture', 'makes home feel right.'],
     supportingText:
-      'Furniture with presence and rooms with warmth—crafted for slow mornings, unhurried evenings, and the life that happens in between.',
+      'Solid timber furniture, original paintings and rooms drawn to be lived in. Built in Owerri, delivered and placed in your home.',
     layout: 'left',
     typographyMode: 'line-masked',
     timeline: {
@@ -30,16 +30,27 @@ export const HERO_SCENES = [
       exitStart: 0.17,
       exitEnd: 0.23,
     },
-    ctas: [],
+    ctas: [
+      {
+        label: 'Browse the Rooms',
+        route: '/collections/',
+        variant: 'primary',
+      },
+      {
+        label: 'Enter The Salon',
+        route: '/collections/paintings/',
+        variant: 'secondary',
+      },
+    ],
   },
   {
     id: 'the-approach',
     chapter: '02',
     label: 'The Approach',
     eyebrow: '02 · The Approach',
-    headlineLines: ['Beyond', 'Ordinary Living.'],
+    headlineLines: ['Everything considered', 'before you arrive.'],
     supportingText:
-      'Every proportion, shadow, and warm edge is considered long before you reach the threshold—architecture and furniture speaking the same quiet language.',
+      'Every proportion and warm edge is considered long before you reach the threshold — the building and the furniture speaking the same quiet language.',
     layout: 'left-lower',
     typographyMode: 'split-words',
     timeline: {
@@ -87,13 +98,13 @@ export const HERO_SCENES = [
     ctas: [],
   },
   {
-    id: 'living-experience',
+    id: 'the-everyday',
     chapter: '05',
-    label: 'The Living Experience',
-    eyebrow: '05 · The Experience',
-    headlineLines: ['Make Room for', 'the Exceptional.'],
+    label: 'The Everyday',
+    eyebrow: '05 · The Everyday',
+    headlineLines: ['Make Room for', 'Living.'],
     supportingText:
-      'Step into our world of heirloom-grade furniture and bespoke interiors, shaped around the rhythm of how you live.',
+      'Step into our collection of solid timber furniture, lighting and original paintings, made to order for how you live.',
     layout: 'finale-left',
     typographyMode: 'split-gradual',
     timeline: {
@@ -104,12 +115,12 @@ export const HERO_SCENES = [
     },
     ctas: [
       {
-        label: 'Explore Our Collections',
+        label: 'Browse the Rooms',
         route: '/collections/',
         variant: 'primary',
       },
       {
-        label: 'Discover Our Interior Design',
+        label: 'See Interior Design',
         route: '/collections/interior-design/',
         variant: 'secondary',
       },

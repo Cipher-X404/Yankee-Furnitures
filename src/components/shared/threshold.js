@@ -5,9 +5,6 @@
  */
 
 import { createElement } from '@utils/dom.js';
-import { withMotionGuard } from '@animations/animation-utils.js';
-import { gsap } from '@animations/gsap-config.js';
-import { splitWordsToMasks } from '@utils/text.js';
 
 /**
  * Mounts a page threshold section.
@@ -42,18 +39,8 @@ export function mountThreshold(parent, config) {
 
   parent.appendChild(section);
 
-  withMotionGuard(
-    () => {
-      const wordEls = splitWordsToMasks(headlineEl);
-      gsap.set(wordEls, { yPercent: 110 });
-      gsap.set(bodyEl, { autoAlpha: 0, y: 20 });
-      gsap
-        .timeline({ scrollTrigger: { trigger: section, start: 'top 78%', once: true } })
-        .to(wordEls, { yPercent: 0, duration: 1, ease: 'power3.out', stagger: 0.1 })
-        .to(bodyEl, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.55');
-    },
-    () => {}
-  );
+  // Threshold title and intro copy are immediately readable — no pre-hidden masks.
+
 
   return () => {};
 }

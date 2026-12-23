@@ -43,12 +43,15 @@ function createSceneElement(scene, index) {
 
   const headingTag = index === 0 ? 'h1' : 'h2';
   const headlineLines = scene.headlineLines.map((line) => buildHeadlineLine(line, usesSplitWords));
+  const spacedLines = headlineLines.flatMap((lineEl, i) =>
+    i < headlineLines.length - 1 ? [lineEl, ' '] : [lineEl]
+  );
   const headingEl = createElement(
     headingTag,
     {
       class: 'yf-hero-scene__headline',
     },
-    headlineLines
+    spacedLines
   );
 
   const copyInner = createElement('span', { class: 'yf-hero-copy-inner' }, [scene.supportingText]);
@@ -83,7 +86,7 @@ function createSceneElement(scene, index) {
   return createElement(
     'article',
     {
-      class: 'yf-hero-scene',
+      class: index === 0 ? 'yf-hero-scene is-active' : 'yf-hero-scene',
       'data-scene-id': scene.id,
       'data-scene-index': String(index),
       'data-layout': scene.layout,
@@ -106,7 +109,9 @@ export function mountMansionHero(container) {
 
   const posterImg = createElement('img', {
     src: posterUrl,
-    alt: 'Twilight exterior of a contemporary luxury residence curated by Yankee Furniture',
+    width: 1280,
+    height: 720,
+    alt: 'Twilight exterior of a contemporary luxury residence styled by Yankee Furniture',
     class: 'yf-hero__poster',
     loading: 'eager',
     decoding: 'async',
@@ -120,7 +125,7 @@ export function mountMansionHero(container) {
       poster: posterUrl,
       muted: true,
       playsinline: true,
-      preload: 'auto',
+      preload: 'none',
       disablepictureinpicture: true,
       'aria-hidden': 'true',
       tabindex: '-1',

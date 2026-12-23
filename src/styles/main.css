@@ -1,6 +1,23 @@
 @import "tailwindcss";
 @import "remixicon/fonts/remixicon.css";
 
+/* Self-hosted brand type (Cormorant Garamond, Hanken Grotesk, Syne, Anton) — offline-safe */
+@import "@fontsource/cormorant-garamond/latin-300.css";
+@import "@fontsource/cormorant-garamond/latin-400.css";
+@import "@fontsource/cormorant-garamond/latin-500.css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
+@import "@fontsource/cormorant-garamond/latin-300-italic.css";
+@import "@fontsource/cormorant-garamond/latin-400-italic.css";
+@import "@fontsource/hanken-grotesk/latin-400.css";
+@import "@fontsource/hanken-grotesk/latin-500.css";
+@import "@fontsource/hanken-grotesk/latin-600.css";
+@import "@fontsource/hanken-grotesk/latin-700.css";
+@import "@fontsource/syne/latin-400.css";
+@import "@fontsource/syne/latin-500.css";
+@import "@fontsource/syne/latin-600.css";
+@import "@fontsource/syne/latin-700.css";
+@import "@fontsource/anton/latin.css";
+
 @source "../components";
 @source "../pages";
 @source "../scripts";
@@ -12,6 +29,8 @@
 @import "./navigation.css";
 @import "./hero.css";
 @import "./pages.css";
+@import "./wishlist.css";
+@import "./wipe.css";
 @import "./home.css";
 @import "./collections-page.css";
 @import "./rooms.css";
@@ -23,3 +42,12 @@
 @import "./showroom-page.css";
 @import "./projects-page.css";
 @import "./contact-page.css";
+
+/* 2026 Collection Worlds, Hub, Home Salon & Contact Desk — loaded last */
+@import "./worlds-core.css";
+@import "./worlds-rooms.css";
+@import "./worlds-salon.css";
+@import "./collections-hub-v2.css";
+@import "./home-paintings.css";
+@import "./contact-hero-v2.css";
+@import "./polish.css";

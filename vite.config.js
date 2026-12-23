@@ -15,6 +15,7 @@ const ROUTE_PATHS = [
   '/collections/accent-chairs',
   '/collections/lighting',
   '/collections/decor',
+  '/collections/paintings',
   '/collections/interior-design',
   '/about',
   '/gallery',
@@ -31,6 +32,7 @@ const PAGE_ENTRIES = {
   'collections-accent-chairs': resolve(PAGES_ROOT, 'collections/accent-chairs/index.html'),
   'collections-lighting': resolve(PAGES_ROOT, 'collections/lighting/index.html'),
   'collections-decor': resolve(PAGES_ROOT, 'collections/decor/index.html'),
+  'collections-paintings': resolve(PAGES_ROOT, 'collections/paintings/index.html'),
   'collections-interior-design': resolve(PAGES_ROOT, 'collections/interior-design/index.html'),
   about: resolve(PAGES_ROOT, 'about/index.html'),
   gallery: resolve(PAGES_ROOT, 'gallery/index.html'),
@@ -100,6 +102,9 @@ export default defineConfig({
       allow: [__dirname],
     },
     // Preview proxy hosts (e2b.app) must be accepted in this sandbox environment
+    allowedHosts: true,
+  },
+  preview: {
     allowedHosts: true,
   },
   build: {

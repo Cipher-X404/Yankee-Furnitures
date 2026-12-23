@@ -10,7 +10,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
+import { roomImg } from '@components/collection-worlds/shared.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 import { buildEnquiryHref } from '@utils/enquiry-context.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
@@ -19,14 +19,8 @@ import { initMagneticTargets } from '@components/shared/custom-cursor.js';
 import { HOME_SHOWROOM_STAGE } from '@data/home-store.js';
 
 export function initShowroomStage(parent) {
-  const imgEl = createElement('img', {
-    src: HOME_SHOWROOM_STAGE.image,
-    srcset: unsplashSrcset(HOME_SHOWROOM_STAGE.image),
+  const imgEl = roomImg(HOME_SHOWROOM_STAGE.image, HOME_SHOWROOM_STAGE.alt, 'yfh-stage__img', {
     sizes: '100vw',
-    alt: HOME_SHOWROOM_STAGE.alt,
-    class: 'yfh-stage__img',
-    loading: 'eager',
-    decoding: 'async',
   });
 
   const frameEl = createElement('div', { class: 'yfh-stage__frame' }, [imgEl]);

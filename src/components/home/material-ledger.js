@@ -9,7 +9,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
+import { roomImg } from '@components/collection-worlds/shared.js';
 import { splitWordsToMasks } from '@utils/text.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
@@ -17,23 +17,17 @@ import { HOME_ASSURANCES, HOME_MATERIALS } from '@data/home-store.js';
 
 export function initMaterialLedger(parent) {
   const eyebrowEl = createElement('p', { class: 'yfh-eyebrow' }, [
-    '05 / Materials & Delivery Standards',
+    '06 / Materials & Delivery Standards',
   ]);
   const titleEl = createElement('h2', { class: 'yfh-materials__title' }, [
-    'Built with honest materials. Delivered ready to live in.',
+    'Solid materials, ready to live in.',
   ]);
 
   const plates = HOME_MATERIALS.map((mat, idx) =>
     createElement('article', { class: `yfh-mat-card yfh-mat-card--${idx + 1}` }, [
       createElement('div', { class: 'yfh-mat-card__media' }, [
-        createElement('img', {
-          src: mat.image,
-          srcset: unsplashSrcset(mat.image),
+        roomImg(mat.image, mat.alt, 'yfh-mat-card__img', {
           sizes: '(max-width: 767px) 100vw, 31vw',
-          alt: mat.alt,
-          class: 'yfh-mat-card__img',
-          loading: 'lazy',
-          decoding: 'async',
         }),
       ]),
       createElement('div', { class: 'yfh-mat-card__meta' }, [

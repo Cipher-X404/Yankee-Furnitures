@@ -1,8 +1,8 @@
 /**
- * Yankee Furniture — Rooms Data (the house's floor plan)
- * Single source of truth for room names, concepts, coordinates, materials,
- * and imagery — consumed by Collections (plan grid + diagram), About (house
- * recap), Showroom (on display), and shared next-room rows.
+ * Yankee Furniture — Rooms & Offerings Data
+ * Single source of truth for room names, concepts, materials and imagery —
+ * consumed by Collections, About (house recap), Showroom (on display),
+ * gallery room links and shared wayfinding.
  */
 
 export const COLLECTION_ROOMS = [
@@ -13,14 +13,13 @@ export const COLLECTION_ROOMS = [
     zone: 'LIVING',
     name: 'Living Room',
     roomName: 'The Living Alcove',
-    concept: 'The warmest room, and the slowest page. The sofa is the protagonist.',
-    tileLine: 'Sofas and seating for slow evenings.',
-    pieceCount: 12,
+    concept: 'Tailored upholstery and stone pieces composed around how you sit together.',
+    tileLine: 'Sofas, stone tables and seating for slow evenings.',
+    pieceCount: 5,
     url: '/collections/living-room/',
-    materials: ['velvet', 'brass', 'oak'],
-    image:
-      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Warm living room vignette with velvet sofa and brass side table',
+    materials: ['velvet', 'brass', 'oak', 'marble', 'stone'],
+    image: '/images/rooms/living-alcove-portrait.webp',
+    imageAlt: 'Emerald velvet sofa in a warm plaster room with arched niches and sunlight',
   },
   {
     id: 'collections-dining',
@@ -29,14 +28,13 @@ export const COLLECTION_ROOMS = [
     zone: 'DINING',
     name: 'Dining',
     roomName: 'The Gathering Table',
-    concept: 'The ceremony room. The table extends as you scroll.',
+    concept: 'Tables and complete settings drawn around your real guest list.',
     tileLine: 'Tables and chairs for the meals that become memories.',
-    pieceCount: 9,
+    pieceCount: 4,
     url: '/collections/dining/',
-    materials: ['oak', 'stone', 'linen'],
-    image:
-      'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Dining room with a long timber table set for a gathering',
+    materials: ['oak', 'linen'],
+    image: '/images/rooms/dining-hero.webp',
+    imageAlt: 'Dark walnut round dining table with cream upholstered chairs in a bright room',
   },
   {
     id: 'collections-accent-chairs',
@@ -45,14 +43,13 @@ export const COLLECTION_ROOMS = [
     zone: 'CHAIRS',
     name: 'Accent Chairs',
     roomName: 'The Soloists',
-    concept: 'One chair per screen. Every chair has a character.',
+    concept: 'Four distinct characters — each one built to hold a corner on its own.',
     tileLine: 'One seat, one statement.',
-    pieceCount: 8,
+    pieceCount: 4,
     url: '/collections/accent-chairs/',
     materials: ['velvet', 'rattan', 'linen'],
-    image:
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Sculptural accent chair in a quiet corner',
+    image: '/images/rooms/chair-reader.webp',
+    imageAlt: 'Cognac leather lounge armchair beside a tall window with framed prints',
   },
   {
     id: 'collections-lighting',
@@ -61,14 +58,13 @@ export const COLLECTION_ROOMS = [
     zone: 'LIGHT',
     name: 'Lighting',
     roomName: 'The Light Rooms',
-    concept: 'The darkest page. Your cursor is the lamp.',
+    concept: 'Pendants, chandeliers and lamps that shape the room after sunset.',
     tileLine: 'Light that shapes the room twice — by day, and by lamplight.',
-    pieceCount: 10,
+    pieceCount: 5,
     url: '/collections/lighting/',
-    materials: ['brass', 'rattan'],
-    image:
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Brass pendant light glowing in a dark room',
+    materials: ['brass', 'linen'],
+    image: '/images/rooms/lamp-floor.webp',
+    imageAlt: 'Slender floor lamp casting warm light over framed art on a dark wood-panelled wall',
   },
   {
     id: 'collections-decor',
@@ -77,31 +73,44 @@ export const COLLECTION_ROOMS = [
     zone: 'DECOR',
     name: 'Decor',
     roomName: 'The Vignette Shelf',
-    concept: 'A cabinet of curiosities. Small things, whole rooms.',
+    concept: 'Objects, vessels and frames — the small things that make a room feel collected.',
     tileLine: 'The objects that finish a room.',
-    pieceCount: 14,
+    pieceCount: 9,
     url: '/collections/decor/',
-    materials: ['marble', 'stone', 'brass'],
-    image:
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Decor objects arranged on a styled shelf',
+    materials: ['brass', 'stone', 'oak', 'linen', 'rattan'],
+    image: '/images/rooms/shelf-styled.webp',
+    imageAlt: 'Warm timber shelves styled with artisanal pottery, framed prints and woven baskets',
+  },
+  {
+    id: 'collections-paintings',
+    index: '02.07',
+    slug: 'paintings',
+    zone: 'SALON',
+    name: 'Paintings & Portraits',
+    roomName: 'The Salon',
+    concept: 'Original oil paintings and heirloom portraits painted from your own photographs.',
+    tileLine: 'Original paintings & commissioned portraits for your walls.',
+    pieceCount: 11,
+    url: '/collections/paintings/',
+    materials: ['oak', 'linen', 'brass'],
+    image: '/images/art/portrait-regal.webp',
+    imageAlt: 'Oil portrait of a woman in a rust-orange gele headwrap and gold earrings',
   },
   {
     id: 'collections-interior-design',
-    index: '02.06',
+    index: '02.08',
     slug: 'interior-design',
-    zone: 'DESIGN',
+    zone: 'STUDIO',
     name: 'Interior Design',
-    roomName: 'The Invitation',
-    concept: 'The PLACE door. Whole rooms, drawn around your life.',
+    roomName: 'The Design Studio',
+    concept: 'Our interior design studio — whole rooms drawn, made and styled by one team.',
     tileLine: 'Whole rooms, drawn around your life.',
     pieceCount: null,
     url: '/collections/interior-design/',
     materials: ['velvet', 'brass', 'marble', 'oak', 'rattan', 'linen', 'stone'],
     isPlace: true,
-    image:
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80',
-    imageAlt: 'Complete interior scheme with layered lighting and textiles',
+    image: '/images/rooms/material-swatches.webp',
+    imageAlt: 'Interior design flat lay of stone, timber, fabric swatches and material samples',
   },
 ];
 
@@ -110,18 +119,18 @@ export const GALLERY_ROUTES = [
   {
     id: 'gallery-completed-projects',
     name: 'Completed Projects',
-    roomName: 'The Residents',
+    roomName: 'Design Schemes',
     url: '/gallery/completed-projects/',
   },
 ];
 
-/** Material wayfinding chips (02-collections.md S3). */
+/** Material wayfinding chips. */
 export const MATERIAL_FILTERS = [
   { id: 'velvet', label: 'Velvet' },
   { id: 'brass', label: 'Brushed Brass' },
-  { id: 'marble', label: 'Marble' },
-  { id: 'oak', label: 'Oak' },
-  { id: 'rattan', label: 'Rattan' },
-  { id: 'linen', label: 'Linen' },
-  { id: 'stone', label: 'Stone' },
+  { id: 'marble', label: 'Travertine' },
+  { id: 'oak', label: 'Solid Oak' },
+  { id: 'rattan', label: 'Rattan & Cane' },
+  { id: 'linen', label: 'Linen & Weave' },
+  { id: 'stone', label: 'Stone & Stoneware' },
 ];

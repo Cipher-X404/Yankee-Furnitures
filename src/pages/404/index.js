@@ -6,15 +6,14 @@
 
 import { initPage } from '@scripts/main.js';
 import { createScopedAnimation, refreshScrollTriggers } from '@animations/animation-utils.js';
-import { initSmoothScroll } from '@animations/scroll-animations.js';
-import { revealFromThreshold } from '@animations/threshold-transition.js';
-import { createElement, qs } from '@utils/dom.js';
+import { createElement, getActiveMain } from '@utils/dom.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 
-initPage({
+export function mount() {
+  initPage({
   pageId: 'not-found',
   onInit: () => {
-    const mainEl = qs('#main-content');
+    const mainEl = getActiveMain();
 
     const pageContext = createScopedAnimation(mainEl, () => {
       const section = createElement(
@@ -36,7 +35,7 @@ initPage({
               createElement(
                 'a',
                 { href: resolveRoute('/'), class: 'yf-enquire__primary' },
-                ['Back to the entrance →']
+                ['Back to the entrance']
               ),
               createElement(
                 'a',
@@ -71,12 +70,9 @@ initPage({
     });
 
     refreshScrollTriggers();
-    initSmoothScroll({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    });
-    revealFromThreshold();
 
     return () => pageContext.revert();
   },
 });
+}
+

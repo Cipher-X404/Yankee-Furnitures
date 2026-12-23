@@ -25,7 +25,7 @@ export function initPreloader(pageId) {
       <p class="yankee-loader__greeting">A HOUSE OF THOUGHTFUL LIVING</p>
       <div class="yankee-loader__word" aria-label="Welcome to Yankee">
         <span class="yankee-loader__welcome">WELCOME TO</span>
-        <h1>YANKEE<span class="yankee-loader__period">.</span></h1>
+        <div class="yankee-loader__word-text">YANKEE<span class="yankee-loader__period">.</span></div>
       </div>
       <div class="yankee-loader__seal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="35"/><path d="M50 18v64M35 38h30M35 54h30M35 70h30"/></svg><span>Y<br>F</span></div>
       <p class="yankee-loader__story">Furniture with presence.<br>Rooms with warmth.</p>

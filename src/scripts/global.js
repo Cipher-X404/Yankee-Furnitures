@@ -1,6 +1,11 @@
 /**
- * Yankee Furniture — Global Runtime Bootstrap
- * Initializes shared styles, motion infrastructure, smooth scrolling, and global helpers.
+ * Yankee Furniture — Global Runtime Bootstrap (persistent across navigations)
+ *
+ * Initializes shared infrastructure exactly once per browser session. Global
+ * services survive Barba navigation as long as the document lives: GSAP,
+ * Lenis smooth scrolling, the custom cursor, the wishlist counter and the
+ * home preloader. Page-specific services are NOT here — they are mounted and
+ * torn down per navigation by the page initializer (src/scripts/page-initializer.js).
  */
 
 import '@styles/main.css';
@@ -10,38 +15,40 @@ import {
   destroySmoothScroll,
   initScrollAnimations,
 } from '@animations/scroll-animations.js';
-import { initPageTransitions, cleanupPageTransitions } from '@animations/page-transitions.js';
 import { initPreloader } from '@components/shared/preloader.js';
 import { initCustomCursor, destroyCustomCursor } from '@components/shared/custom-cursor.js';
+import { initWishlistCounter } from '@components/shared/wishlist-counter.js';
 
 let isGlobalInitialized = false;
 
 /**
  * Bootstraps global application services idempotently.
+ * @param {{ pageId?: string }} [options]
  */
 export function initGlobalRuntime({ pageId } = {}) {
   if (isGlobalInitialized) return;
 
   initGSAP();
   initPreloader(pageId);
-  initPageTransitions();
   initSmoothScroll();
   initScrollAnimations();
   initCustomCursor();
+  initWishlistCounter();
 
   window.addEventListener('pagehide', cleanupGlobalRuntime, { once: true });
   isGlobalInitialized = true;
 }
 
 /**
- * Tears down global instances cleanly on page unload.
+ * Tears down global instances cleanly on genuine page unload (full reload,
+ * external navigation, threshold hand-off). Never called during Barba
+ * navigations — Barba replaces page content, not the document.
  */
 export function cleanupGlobalRuntime() {
   if (!isGlobalInitialized) return;
 
   destroyCustomCursor();
   destroySmoothScroll();
-  cleanupPageTransitions();
   cleanupGSAP();
   isGlobalInitialized = false;
 }

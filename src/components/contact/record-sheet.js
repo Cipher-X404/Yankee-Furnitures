@@ -112,7 +112,7 @@ export function initRecordSheet(parent) {
 
   const plan = createElement('figure', { class: 'yf-siteplan' }, [
     createElement('div', { class: 'yf-siteplan__plate', innerHTML: SITE_PLAN_SVG }),
-    createElement('figcaption', { class: 'yf-siteplan__key' }, [
+    createElement('p', { class: 'yf-siteplan__key' }, [
       'PLOT 24 · EGBU ROAD · OWERRI, IMO STATE · NIGERIA',
     ]),
   ]);

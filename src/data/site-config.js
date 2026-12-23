@@ -9,7 +9,7 @@ export const SITE_CONFIG = {
   titleTemplate: '%s | Yankee Furnitures & Design',
   defaultTitle: 'Yankee Furnitures & Design',
   defaultDescription:
-    'Furniture with presence. Rooms with warmth — luxury furniture and bespoke interior design, made by hand in Owerri, Nigeria.',
+    'Solid timber furniture, lighting, objects and original oil paintings, made by hand in Owerri, Nigeria.',
   /**
    * Public site URL — PLACEHOLDER (matches the placeholder contact email
    * domain) until the real domain is confirmed. Also used in
@@ -24,12 +24,10 @@ export const SITE_CONFIG = {
     customCursor: true,
     // Only use the full-brand loading sequence on the asset-heavy homepage.
     preloader: ['home'],
-    pageTransitions: false,
+    pageTransitions: true,
   },
-  socialLinks: [
-    { id: 'instagram', label: 'INSTAGRAM', url: '#' },
-    { id: 'facebook', label: 'FACEBOOK', url: '#' },
-  ],
+  // Social handles not supplied yet — omitted so no link points to "#".
+  socialLinks: [],
   icons: {
     menuOpen: 'ri-menu-line',
     menuClose: 'ri-close-line',

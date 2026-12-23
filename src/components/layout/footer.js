@@ -17,6 +17,7 @@ import yfLogoUrl from '@assets/images/branding/YF-logo.svg';
 import { createElement, on, qs } from '@utils/dom.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 import { SITE_CONFIG } from '@data/site-config.js';
+import { mediaSize } from '@data/media-dims.js';
 import { getLenis } from '@animations/scroll-animations.js';
 import { initGSAP, gsap, registerAnimationContext } from '@animations/gsap-config.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
@@ -33,51 +34,34 @@ const FOOTER_TILES = [
     label: 'ABOUT',
     url: '/about/',
     image:
-      'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=900&q=80',
-    alt: 'Hand-finished lounge chair inside the Yankee Furniture studio',
+      '/images/rooms/living-side-chair.webp', alt: 'Curved cream lounge chair with bent solid oak armrests',
   },
   {
     label: 'COLLECTIONS',
     url: '/collections/',
     image:
-      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80',
-    alt: 'Luxury deep velvet sofa from the Yankee Furniture collection',
+      '/images/rooms/living-emerald.webp', alt: 'Deep emerald velvet sofa in an architectural double-height living room',
   },
   {
-    label: 'LIGHTING',
-    url: '/collections/lighting/',
+    label: 'PAINTINGS',
+    url: '/collections/paintings/',
+    isArt: true,
     image:
-      'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=900&q=80',
-    alt: 'Architectural pendant lamp casting warm ambient light',
+      '/images/art/portrait-teal-gele.webp', alt: 'Oil portrait painting of a woman wearing an iridescent teal gele headwrap',
   },
   {
     label: 'SHOWROOM',
     url: '/gallery/showroom/',
     image:
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80',
-    alt: 'Yankee Furniture showroom interior in Owerri at dusk',
+      '/images/rooms/living-dark-lounge.webp', alt: 'Warm architectural lounge interior at dusk with dark timber joinery',
   },
   {
     label: 'CONTACT',
     url: '/contact/',
     image:
-      'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=900&q=80',
-    alt: 'Solid oak dining table ready for a private consultation',
+      '/images/rooms/dining-table.webp', alt: 'Long dark timber dining table framed by olive upholstered chairs',
   },
 ];
-
-/**
- * Ensures Anton & Syne bold weights are loaded on every MPA page.
- */
-function ensureFooterFont() {
-  if (document.querySelector('link[data-yf-anton-font]')) return;
-  const link = createElement('link', {
-    rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@700&display=swap',
-    'data-yf-anton-font': 'true',
-  });
-  document.head.appendChild(link);
-}
 
 /**
  * Returns formatted current time in Owerri, Nigeria (Africa/Lagos, WAT).
@@ -114,6 +98,8 @@ function createWordmark() {
 
   const logoMark = createElement('img', {
     src: yfLogoUrl,
+    width: 1269,
+    height: 1240,
     alt: `${SITE_CONFIG.shortBrandName} emblem`,
     class: 'yff-wordmark__logo',
     loading: 'eager',
@@ -145,29 +131,34 @@ function createWordmark() {
  */
 function createTileStrip() {
   const tiles = FOOTER_TILES.map((tile) => {
+    const dims = mediaSize(tile.image) || { width: 1050, height: 1400 };
     const img = createElement('img', {
       src: tile.image,
+      width: dims.width,
+      height: dims.height,
       alt: tile.alt,
-      class: 'yff-tile__img',
+      class: tile.isArt ? 'yff-tile__img yff-tile__img--art' : 'yff-tile__img',
       loading: 'lazy',
       decoding: 'async',
     });
-
-    const tint = createElement('span', { class: 'yff-tile__tint', 'aria-hidden': 'true' });
 
     const label = createElement('span', { class: 'yff-tile__label' }, [
       createElement('span', { class: 'yff-tile__label-inner' }, [tile.label]),
     ]);
 
+    const children = tile.isArt
+      ? [createElement('div', { class: 'yff-tile__art-stage' }, [img]), label]
+      : [img, createElement('span', { class: 'yff-tile__tint', 'aria-hidden': 'true' }), label];
+
     return createElement(
       'a',
       {
         href: resolveRoute(tile.url),
-        class: 'yff-tile',
+        class: tile.isArt ? 'yff-tile yff-tile--art' : 'yff-tile',
         'data-cursor-text': 'OPEN',
         'aria-label': `${tile.label} — visit ${tile.label.toLowerCase()} page`,
       },
-      [img, tint, label]
+      children
     );
   });
 
@@ -178,7 +169,7 @@ function createTileStrip() {
  * Builds the hairline-ruled bottom metadata strip (socials + live clock + legal statement).
  */
 function createBottomBar() {
-  const socialLinks = SITE_CONFIG.socialLinks.map((social) =>
+  const socialLinks = SITE_CONFIG.socialLinks.filter((social) => social.url && social.url !== '#').map((social) =>
     createElement(
       'a',
       {
@@ -216,9 +207,9 @@ function createBottomBar() {
 
   const year = new Date().getFullYear();
   const legal = createElement('p', { class: 'yff-base__legal' }, [
-    'HANDCRAFTED LUXURY FURNITURE & BESPOKE INTERIORS · OWERRI, NG  ',
-    createElement('strong', { class: 'yff-base__brand' }, ['YANKEE FURNITURE®']),
-    `  ALL RIGHTS RESERVED.${year}`,
+    'FURNITURE, LIGHTING & ORIGINAL PAINTINGS MADE IN OWERRI · ',
+    createElement('strong', { class: 'yff-base__brand' }, ['YANKEE FURNITURE']),
+    ` · © ${year} ALL RIGHTS RESERVED`,
   ]);
 
   return createElement('div', { class: 'yff-base' }, [leftGroup, legal]);
@@ -235,7 +226,7 @@ function initFooterAnimations(footerEl) {
   const hallmark = footerEl.querySelector('.yff-wordmark__hallmark');
   const logoImg = footerEl.querySelector('.yff-wordmark__logo');
   const tiles = Array.from(footerEl.querySelectorAll('.yff-tile'));
-  const tileImgs = Array.from(footerEl.querySelectorAll('.yff-tile__img'));
+  const tileImgs = Array.from(footerEl.querySelectorAll('.yff-tile__img:not(.yff-tile__img--art)'));
   const tileLabels = Array.from(footerEl.querySelectorAll('.yff-tile__label-inner'));
   const baseBar = footerEl.querySelector('.yff-base');
 
@@ -245,7 +236,7 @@ function initFooterAnimations(footerEl) {
         // Initial rest states for always-replayable ScrollTrigger reveal
         gsap.set(chars, { yPercent: 108, opacity: 0.15 });
         gsap.set(hallmark, { scale: 0.65, opacity: 0, rotate: -18 });
-        gsap.set(tiles, { clipPath: 'inset(100% 0% 0% 0%)' });
+        gsap.set(tiles, { y: 18 });
         gsap.set(tileLabels, { yPercent: 115, opacity: 0 });
         gsap.set(baseBar, { opacity: 0, y: 14 });
 
@@ -256,7 +247,7 @@ function initFooterAnimations(footerEl) {
             scrollTrigger: {
               trigger: footerEl,
               start: 'top 92%',
-              toggleActions: 'play none none reset',
+              once: true,
             },
           })
           .to(
@@ -284,8 +275,8 @@ function initFooterAnimations(footerEl) {
           .to(
             tiles,
             {
-              clipPath: 'inset(0% 0% 0% 0%)',
-              duration: 0.85,
+              y: 0,
+              duration: 0.75,
               stagger: 0.075,
               ease: 'power3.out',
             },
@@ -379,7 +370,7 @@ function initFooterAnimations(footerEl) {
             ease: 'sine.inOut',
           });
         }
-      }, footerEl);
+      }, footerEl, { lifecycle: 'global' });
 
       // Interactive letter hover wave (always active!)
       chars.forEach((charEl) => {
@@ -424,7 +415,6 @@ function initFooterAnimations(footerEl) {
 export function initFooter() {
   if (initialized) return;
 
-  ensureFooterFont();
 
   let footer = qs('[data-component="footer"]');
   if (!footer) {
@@ -469,6 +459,7 @@ export function initFooter() {
 
   initFooterAnimations(footer);
   initialized = true;
+  window.addEventListener('pagehide', destroyFooter, { once: true });
 }
 
 /**

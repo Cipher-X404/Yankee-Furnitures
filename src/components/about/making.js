@@ -13,7 +13,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
+import { roomImg } from '@components/collection-worlds/shared.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { aboutSection } from './matter.js';
@@ -27,8 +27,7 @@ const STEPS = [
       'Every board is picked in the yard by hand — read for figure, for seasoning, and for ' +
       'the way it will move once it lives in a warm room. The ledger starts before the first cut.',
     image:
-      'https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1600&q=80',
-    alt: 'Kiln-dried hardwood and woven cane laid out for selection in the Yankee workshop',
+      '/images/rooms/id-bedroom.webp', alt: 'Warm timber-panelled bedroom with layered linen bedding',
   },
   {
     code: '02',
@@ -38,8 +37,7 @@ const STEPS = [
       'Mortise and tenon, dovetail and dowel — cut, fitted and tested by hand. Nothing is ' +
       'glued to hide a gap. The joint is built to outlive the glue that backs it up.',
     image:
-      'https://images.unsplash.com/photo-1544457070-4cd773b4d71e?auto=format&fit=crop&w=1600&q=80',
-    alt: 'Solid oak table frame joined and fitted at the Yankee bench',
+      '/images/rooms/dining-hero.webp', alt: 'Round timber dining table with cream upholstered chairs in bright window light',
   },
   {
     code: '03',
@@ -49,8 +47,7 @@ const STEPS = [
       'Oiled, waxed and brushed until the surface reads as one piece. Every brass detail is ' +
       'signed off by the same hand that made it, then stamped and released to the room.',
     image:
-      'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1600&q=80',
-    alt: 'Matte steel and brass fittings finished and inspected against a pale wall',
+      '/images/rooms/lamp-floor-scene.webp', alt: 'Slim brass-toned floor lamp with dome shade beside a sofa with warm cushions',
   },
 ];
 
@@ -80,17 +77,11 @@ export function initMaking(parent) {
   const plateEls = STEPS.map((step) =>
     createElement('figure', { class: 'yfa-making__plate', 'data-step': step.code }, [
       createElement('div', { class: 'yfa-making__frame' }, [
-        createElement('img', {
-          src: step.image,
-          srcset: unsplashSrcset(step.image),
+        roomImg(step.image, step.alt, 'yfa-making__img', {
           sizes: '(min-width: 64rem) 56vw, 100vw',
-          alt: step.alt,
-          class: 'yfa-making__img',
-          loading: 'lazy',
-          decoding: 'async',
         }),
       ]),
-      createElement('figcaption', { class: 'yfa-making__caption' }, [
+      createElement('p', { class: 'yfa-making__caption' }, [
         createElement('h3', { class: 'yfa-making__title' }, [step.title]),
         createElement('p', { class: 'yfa-making__copy' }, [step.copy]),
       ]),

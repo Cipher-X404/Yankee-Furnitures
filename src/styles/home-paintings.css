@@ -1,0 +1,337 @@
+/* ==========================================================================
+   YANKEE — Home Salon Section (.yhp) & Paintings in Signature Editions
+   Dark oxblood salon wall, moulded frames, uncropped paintings (height: auto).
+   ========================================================================== */
+
+.yhp {
+  position: relative;
+  padding: clamp(5rem, 9vw, 8rem) 0;
+  background-color: #220e15;
+  color: #f7f3ee;
+  background-image:
+    radial-gradient(ellipse at 50% 18%, rgba(242, 182, 109, 0.13), transparent 62%),
+    linear-gradient(180deg, #1e0b12 0%, #2b111a 48%, #1b0a10 100%);
+  overflow: hidden;
+}
+
+.yhp .yw-eyebrow,
+.yhp__eyebrow {
+  color: #f2b66d;
+}
+
+.yhp__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: end;
+  margin-bottom: clamp(3rem, 5vw, 4.2rem);
+}
+
+.yhp__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 6.2vw, 5.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: #f7f3ee;
+}
+
+.yhp__head-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.4rem;
+}
+
+.yhp__intro {
+  margin: 0;
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
+  line-height: 1.7;
+  color: rgba(247, 243, 238, 0.84);
+}
+
+.yhp__head-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.yhp__wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(1.8rem, 3.6vw, 3.4rem);
+  align-items: start;
+  margin: 0;
+}
+
+.yhp__piece {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.yhp__frame-link {
+  display: block;
+  text-decoration: none;
+}
+
+.yhp__piece:nth-child(2) {
+  margin-top: 2.2rem;
+}
+.yhp__piece:nth-child(3) {
+  margin-top: 0.9rem;
+}
+
+.yhp__piece .salon-frame {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.yhp__frame-link:hover .salon-frame {
+  transform: translateY(-4px);
+}
+
+.yhp__caption {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.3rem;
+  color: #f7f3ee;
+}
+
+.yhp__cap-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-extended);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f2b66d;
+}
+
+.yhp__tag {
+  font-size: 0.64rem;
+}
+
+.yhp__dims {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: rgba(247, 243, 238, 0.7);
+}
+
+.yhp__work-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: #f7f3ee;
+}
+
+.yhp__price {
+  margin: 0;
+  font-size: 0.88rem;
+  color: rgba(247, 243, 238, 0.84);
+}
+
+/* Commission strip */
+.yhp-commission {
+  margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+  padding: clamp(1.8rem, 3.5vw, 3rem);
+  background-color: rgba(13, 13, 15, 0.52);
+  border: 1px solid rgba(242, 182, 109, 0.3);
+}
+
+.yhp-commission__media {
+  position: relative;
+  margin: 0;
+}
+
+.yhp-commission__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.yhp-commission__badge {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 0.42rem 0.75rem;
+  background-color: rgba(247, 243, 238, 0.94);
+  color: #251017;
+  font-family: var(--font-extended);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.yhp-commission .yw-eyebrow {
+  color: #f2b66d;
+}
+
+.yhp-commission__title {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+  line-height: 1.05;
+  color: #f7f3ee;
+}
+
+.yhp-commission__text {
+  margin: 0 0 1.2rem;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: rgba(247, 243, 238, 0.82);
+}
+
+.yhp-commission__steps {
+  list-style: none;
+  margin: 0 0 1.8rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.yhp-commission__steps li {
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(242, 182, 109, 0.35);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(247, 243, 238, 0.84);
+}
+.yhp-commission__steps li strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #f2b66d;
+  font-family: var(--font-extended);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+}
+
+.yhp-commission__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+/* ---- Paintings inside Home Signature Editions ---- */
+
+.yfh-edition--art .yfh-edition__frame,
+.yfh-edition__frame--art {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  display: block;
+  padding: clamp(1.5rem, 3.4vw, 3rem);
+  background-color: #241018;
+  background-image: radial-gradient(ellipse at 50% 25%, rgba(242, 182, 109, 0.16), transparent 70%);
+  overflow: hidden;
+}
+
+.yfh-edition--art .yfh-edition__salon-frame,
+.yfh-edition__frame--art .salon-frame {
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.yfh-edition--art .yfh-edition__ticks {
+  opacity: 0.5;
+}
+
+@media (min-width: 1024px) {
+  .yfh-editions__wall:not(.is-filtered) .yfh-edition--art {
+    grid-column: span 6 !important;
+  }
+  .yfh-editions__wall:not(.is-filtered) .yfh-edition--art:nth-child(odd) {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .yfh-editions .yfh-edition--art,
+  .yfh-editions .yfh-editions__wall:not(.is-filtered) .yfh-edition--art,
+  .yfh-editions .yfh-editions__wall.is-filtered .yfh-edition--art {
+    grid-column: span 12 !important;
+  }
+}
+
+/* ---- Painting in Residency Collage ---- */
+
+.yfh-collage__detail--art .yfh-collage__frame--art,
+.yfh-collage__frame--art {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  background-color: #2b141d !important;
+  background-image: radial-gradient(ellipse at 50% 20%, rgba(242, 182, 109, 0.15), transparent 75%);
+  padding: clamp(1.4rem, 2.6vw, 2.4rem);
+  overflow: hidden;
+}
+
+.yfh-collage__frame--art .salon-frame {
+  max-width: 270px;
+  margin: 0 auto;
+}
+
+/* ---- Paintings preview in Home Room Directory ---- */
+
+.yfh-directory__preview-frame.is-art-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.4rem;
+  background-color: #251018;
+  background-image: radial-gradient(ellipse at 50% 30%, rgba(242, 182, 109, 0.16), transparent 72%);
+}
+
+.yfh-directory__preview-frame.is-art-preview .yfh-directory__preview-img {
+  width: auto !important;
+  height: auto !important;
+  max-width: 88% !important;
+  max-height: 86% !important;
+  object-fit: contain !important;
+  filter: none !important;
+  border: 0 !important;
+  box-shadow: 0 0 0 10px #5c3a22, 0 0 0 13px #d6ad5d, 0 18px 38px rgba(0, 0, 0, 0.42);
+}
+
+@media (max-width: 1024px) {
+  .yhp__head,
+  .yhp-commission {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .yhp__wall {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    gap: 2.8rem;
+  }
+  .yhp__piece:nth-child(2),
+  .yhp__piece:nth-child(3) {
+    margin-top: 0;
+  }
+  .yhp-commission__steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.yhp__cap-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}

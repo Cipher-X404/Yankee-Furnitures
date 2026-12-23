@@ -1,0 +1,869 @@
+/* ==========================================================================
+   YANKEE — The Salon (Paintings & Portraits, /collections/paintings/, 02.07)
+   Oxblood gallery wall, antique mouldings + linen mats, museum wall labels.
+   Every painting renders `width: 100%; height: auto` via salon-frame__img —
+   never cropped, never stretched, never grayscale-filtered.
+   ========================================================================== */
+
+.wsl-hero {
+  position: relative;
+  padding: clamp(7rem, 11vw, 9.5rem) 0 clamp(4rem, 7vw, 5.5rem);
+  background-color: #220e15;
+  background-image:
+    radial-gradient(ellipse at 50% 20%, rgba(232, 160, 122, 0.14), transparent 55%),
+    radial-gradient(circle at 15% 50%, rgba(242, 182, 109, 0.06), transparent 45%),
+    radial-gradient(circle at 85% 50%, rgba(242, 182, 109, 0.06), transparent 45%);
+  color: #f7f3ee;
+  overflow: hidden;
+}
+
+.wsl-hero__intro {
+  max-width: 56rem;
+  margin: 0 auto clamp(3rem, 6vw, 4.5rem);
+  text-align: center;
+}
+
+.wsl-hero .yw-eyebrow {
+  color: #f2b66d;
+  letter-spacing: 0.22em;
+}
+
+.wsl-hero__title {
+  margin: 0 0 1.3rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4.2rem, 11vw, 9rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: #f7f3ee;
+}
+
+.wsl-hero__body {
+  margin: 0 auto 2rem;
+  max-width: 40rem;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  line-height: 1.7;
+  color: rgba(247, 243, 238, 0.84);
+}
+
+.wsl-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.wsl-hero__hang {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.14fr) minmax(0, 0.88fr);
+  gap: clamp(1.5rem, 4vw, 3.8rem);
+  align-items: start;
+  max-width: 1080px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.wsl-hero__piece {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: #f7f3ee;
+  padding-top: 2.5rem;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(242, 182, 109, 0.14), transparent 72%);
+}
+
+.wsl-hero__piece--2 {
+  padding-top: 0;
+}
+
+.wsl-hero__frame-wrap {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wsl-hero__piece:hover .wsl-hero__frame-wrap {
+  transform: translateY(-5px);
+}
+
+.wsl-hero__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 1.15rem;
+  text-align: center;
+}
+
+.wsl-hero__label-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: #f7f3ee;
+}
+
+.wsl-hero__label-meta {
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: rgba(247, 243, 238, 0.66);
+}
+
+.wsl-hero__fineprint {
+  margin: 3rem 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: rgba(247, 243, 238, 0.56);
+}
+
+/* ---- The Salon Wall ---- */
+
+.wsl-wall {
+  padding: 0 0 clamp(5rem, 9vw, 8rem) !important;
+  background-color: #f3eee5 !important;
+  color: #0d0d0f !important;
+  overflow-x: clip;
+}
+
+.wsl-wall__rail {
+  height: 16px;
+  margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  background: linear-gradient(180deg, #5e3d24 0%, #3b2414 55%, #22140a 100%);
+  box-shadow: 0 4px 12px rgba(35, 20, 10, 0.22);
+}
+
+.wsl-wall .yw-eyebrow {
+  color: #722834;
+}
+.wsl-wall .yw-title {
+  color: #251017;
+}
+.wsl-wall .yw-section-lead {
+  color: rgba(37, 16, 23, 0.78);
+}
+
+.wsl-wall__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.2rem 2rem;
+  padding-bottom: 2rem;
+  margin-bottom: clamp(2.6rem, 5vw, 4rem);
+  border-bottom: 1px solid rgba(37, 16, 23, 0.16);
+}
+
+.wsl-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.wsl-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.05rem;
+  background-color: #faf7f1;
+  color: #251017;
+  border: 1px solid rgba(37, 16, 23, 0.22);
+  border-radius: 2px;
+  font-family: var(--font-extended);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.wsl-filter__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background-color: rgba(37, 16, 23, 0.1);
+  font-size: 0.65rem;
+}
+
+.wsl-filter.is-active {
+  background-color: #3a141e;
+  color: #f7f3ee;
+  border-color: #3a141e;
+}
+.wsl-filter.is-active .wsl-filter__count {
+  background-color: rgba(242, 182, 109, 0.26);
+  color: #f2b66d;
+}
+.wsl-filter:focus-visible {
+  outline: 2px solid #722834;
+  outline-offset: 3px;
+}
+
+.wsl-wall__count {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: rgba(37, 16, 23, 0.74);
+}
+
+.wsl-wall__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2.8rem, 5vw, 4.5rem) clamp(1.6rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.wsl-work {
+  display: flex;
+  flex-direction: column;
+}
+
+.wsl-work__open {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  margin: 0 0 1.4rem;
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
+  text-align: center;
+}
+
+.wsl-work__frame-holder {
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wsl-work__open:hover .wsl-work__frame-holder,
+.wsl-work__open:focus-visible .wsl-work__frame-holder {
+  transform: translateY(-4px);
+}
+
+.wsl-work__open:focus-visible {
+  outline: 2px solid #722834;
+  outline-offset: 2px;
+}
+
+.wsl-label {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.3rem 1.35rem;
+  background-color: #fbf8f2;
+  border: 1px solid rgba(37, 16, 23, 0.12);
+  box-shadow: 0 8px 24px rgba(37, 16, 23, 0.05);
+  color: #0d0d0f;
+}
+
+.wsl-label__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.55rem;
+}
+
+.wsl-label__tag {
+  font-family: var(--font-extended);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #722834;
+}
+
+.wsl-label__year {
+  font-family: var(--font-extended);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: rgba(37, 16, 23, 0.58);
+}
+
+.wsl-label__title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.85rem;
+  line-height: 1.08;
+  color: #251017;
+}
+
+.wsl-label__medium {
+  margin: 0 0 0.25rem;
+  font-size: 0.88rem;
+  font-style: italic;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  color: rgba(37, 16, 23, 0.76);
+}
+
+.wsl-label__dims {
+  margin: 0 0 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #251017;
+}
+
+.wsl-label__unit {
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: rgba(37, 16, 23, 0.6);
+}
+
+.wsl-label__lead {
+  margin: 0 0 0.7rem;
+  font-size: 0.8rem;
+  color: rgba(37, 16, 23, 0.7);
+}
+
+.wsl-label__price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid rgba(37, 16, 23, 0.1);
+}
+
+.wsl-label__price-note {
+  font-family: var(--font-extended);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(37, 16, 23, 0.68);
+}
+
+.wsl-label__price {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #251017;
+}
+
+.wsl-label__story {
+  margin: 0 0 1.15rem;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: rgba(37, 16, 23, 0.8);
+}
+
+.wsl-label__actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: auto;
+}
+
+.wsl-work__qv,
+.wsl-work__enquire {
+  flex: 1 1 0;
+  min-height: 2.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.7rem;
+  font-family: var(--font-extended);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 2px;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wsl-work__qv {
+  background-color: transparent;
+  color: #251017 !important;
+  border: 1px solid rgba(37, 16, 23, 0.34);
+}
+.wsl-work__qv:hover {
+  background-color: rgba(37, 16, 23, 0.07);
+}
+
+.wsl-work__enquire {
+  background-color: #3a141e;
+  color: #f7f3ee !important;
+  border: 1px solid #3a141e;
+}
+.wsl-work__enquire:hover {
+  background-color: #6a2432;
+  border-color: #6a2432;
+}
+
+@media (min-width: 1100px) {
+  .wsl-wall__grid .wsl-work:nth-child(3n + 2) {
+    margin-top: 2.5rem;
+  }
+}
+
+/* ---- Commission section (#commission) ---- */
+
+.wcb {
+  padding: clamp(5rem, 9vw, 8rem) 0;
+  background-color: #1a0f14;
+  color: #f7f3ee;
+}
+
+.wcb .yw-eyebrow {
+  color: #f2b66d;
+}
+
+.wcb__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.8rem, 4vw, 4rem);
+  align-items: end;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.wcb__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  line-height: 1;
+  color: #f7f3ee;
+}
+
+.wcb__lead {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.7;
+  color: rgba(247, 243, 238, 0.84);
+}
+
+.wcb-steps {
+  list-style: none;
+  margin: 0 0 clamp(3rem, 6vw, 4.5rem);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.wcb-step {
+  padding: 1.6rem;
+  background-color: #26151c;
+  border: 1px solid rgba(242, 182, 109, 0.22);
+}
+
+.wcb-step__num {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  font-family: var(--font-extended);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  color: #f2b66d;
+}
+
+.wcb-step__title {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.65rem;
+  color: #f7f3ee;
+}
+
+.wcb-step__copy {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(247, 243, 238, 0.8);
+}
+
+.wcb-builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.wcb-group {
+  margin-bottom: 2rem;
+}
+
+.wcb-group__label {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: #f7f3ee;
+}
+
+.wcb-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.wcb-pill {
+  padding: 0.78rem 1.1rem;
+  background-color: transparent;
+  color: #f7f3ee !important;
+  border: 1px solid rgba(247, 243, 238, 0.3);
+  border-radius: 2px;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.wcb-pill:hover {
+  border-color: rgba(242, 182, 109, 0.75);
+}
+
+.wcb-pill.is-active {
+  background-color: #f2b66d;
+  color: #1a0f14 !important;
+  border-color: #f2b66d;
+  font-weight: 600;
+}
+
+.wcb-disclaimer {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  background-color: rgba(242, 182, 109, 0.08);
+  border-left: 2px solid #f2b66d;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: rgba(247, 243, 238, 0.82);
+}
+
+.wcb-preview {
+  padding: clamp(1.5rem, 3vw, 2.2rem);
+  background-color: #f3ede2;
+  color: #0d0d0f;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.32);
+}
+
+.wcb-preview__wall {
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background-color: #cbbba5;
+  background-image: radial-gradient(ellipse at 50% 10%, rgba(255, 248, 230, 0.45), transparent 70%);
+}
+
+.wcb-preview__frame .salon-frame {
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.wcb-preview__ref-note {
+  margin: 1rem 0 0.75rem;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: rgba(13, 13, 15, 0.68);
+  font-style: italic;
+}
+
+.wcb-preview__title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: #1a0f14;
+}
+
+.wcb-sum {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.45rem 0.8rem;
+  margin: 0 0 1.2rem;
+  font-size: 0.88rem;
+}
+
+.wcb-sum dt {
+  font-family: var(--font-extended);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(13, 13, 15, 0.6);
+  padding-top: 0.14rem;
+}
+
+.wcb-sum dd {
+  margin: 0;
+  color: #0d0d0f;
+}
+
+.wcb-sum__price {
+  display: block;
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: #1a0f14;
+}
+
+.wcb-sum__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.85rem 1rem;
+  background-color: #3a141e;
+  color: #f7f3ee !important;
+  border: 1px solid #3a141e;
+  font-family: var(--font-extended);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+}
+
+.wcb-sum__btn:hover {
+  background-color: #6a2432;
+}
+
+.wcb-preview__whats {
+  margin: 0.9rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: rgba(13, 13, 15, 0.76);
+}
+
+.wcb-preview__whats a {
+  color: #6a1f30 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Studio story ---- */
+
+.wsl-studio {
+  padding: clamp(4.5rem, 8vw, 7rem) 0 !important;
+  background-color: #f6f2ea !important;
+  color: #0d0d0f !important;
+}
+.wsl-studio .yw-eyebrow {
+  color: #722834;
+}
+.wsl-studio__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+.wsl-studio__media {
+  margin: 0;
+}
+.wsl-studio__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.wsl-studio__copy h3 {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  color: #251017;
+}
+.wsl-studio__copy p {
+  margin: 0 0 1.4rem;
+  line-height: 1.7;
+  color: rgba(37, 16, 23, 0.84);
+}
+.wsl-studio__list {
+  margin: 0 0 1.8rem;
+  padding-left: 1.2rem;
+  line-height: 1.7;
+  color: rgba(37, 16, 23, 0.85);
+}
+.wsl-studio__list li {
+  margin-bottom: 0.8rem;
+}
+
+@media (max-width: 1024px) {
+  .wcb__intro,
+  .wcb-builder,
+  .wsl-studio__grid {
+    grid-template-columns: 1fr;
+  }
+  .wcb-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .wsl-wall__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.4rem 1.4rem;
+  }
+  .wsl-hero__hang {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .wsl-hero__piece {
+    padding-top: 1rem;
+  }
+  .wsl-hero__label-title {
+    font-size: 1rem;
+  }
+  .wsl-hero__label-meta {
+    font-size: 0.64rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .wsl-wall__grid {
+    grid-template-columns: 1fr;
+    gap: 2.8rem;
+  }
+  .wsl-hero__hang {
+    grid-template-columns: 1fr;
+    max-width: 330px;
+    gap: 2rem;
+  }
+  .wsl-hero__piece {
+    padding-top: 0;
+  }
+  .wsl-hero__label-title {
+    font-size: 1.3rem;
+  }
+  .wsl-label__actions {
+    flex-direction: column;
+  }
+}
+
+
+/* ==========================================================================
+   Salon Framing in Gallery Archive, Lightbox & Shared Footer Strip
+   ========================================================================== */
+
+.yfg-plate__trigger--art {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  background-color: #241018 !important;
+  background-image: radial-gradient(ellipse at 50% 25%, rgba(242, 182, 109, 0.17), transparent 72%) !important;
+  overflow: hidden;
+}
+
+.yfg-plate__trigger--art .salon-frame {
+  max-width: 300px;
+  margin: 0 auto;
+  transition: transform 0.4s ease;
+}
+
+.yfg-plate__trigger--art:hover .salon-frame,
+.yfg-plate__trigger--art:focus-visible .salon-frame {
+  transform: translateY(-4px);
+}
+
+.yfg-plate--art .yfg-plate__mat {
+  color: rgba(13, 13, 15, 0.7);
+}
+
+/* Overlay (fixed viewport height) — fit any aspect ratio with margin to spare */
+.yfg-ov__media--art {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(4.5rem, 9vh, 6rem) clamp(3rem, 6vw, 5rem) clamp(3rem, 6vh, 4.5rem);
+  background-color: #241018 !important;
+  background-image: radial-gradient(ellipse at 50% 30%, rgba(242, 182, 109, 0.16), transparent 75%) !important;
+}
+
+.yfg-ov__media--art .yfg-ov__art-holder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.yfg-ov__art-holder[hidden] {
+  display: none !important;
+}
+
+.yfg-ov__art-holder .salon-frame {
+  width: fit-content !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 0 auto;
+}
+
+.yfg-ov__media--art .yfg-ov__art-holder .salon-frame__img {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100%;
+  max-height: 68vh;
+  object-fit: contain !important;
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  .yfg-ov__media--art {
+    padding: 3.6rem 1.4rem 1.4rem;
+  }
+  .yfg-ov__media--art .yfg-ov__art-holder .salon-frame__img {
+    max-height: 46vh;
+  }
+}
+
+/* Footer 5-tile strip: Paintings hangs as a framed original, never cover-cropped */
+.yff-tile--art {
+  background-color: #241018 !important;
+}
+
+.yff-tile--art .yff-tile__img--art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto;
+  width: auto;
+  height: 74%;
+  max-width: 62%;
+  object-fit: contain !important;
+  filter: none !important;
+  border: 0;
+  box-shadow: 0 0 0 6px #6b4424, 0 0 0 8px #d6ad5d, 0 14px 32px rgba(0, 0, 0, 0.5);
+}
+
+.yff-tile--art .yff-tile__tint {
+  background-color: rgba(13, 13, 15, 0.06) !important;
+}
+
+.yff-tile--art .yff-tile__label {
+  position: absolute;
+  left: 50%;
+  bottom: 0.7rem;
+  transform: translateX(-50%);
+  padding: 0.32rem 0.75rem !important;
+  background-color: rgba(13, 13, 15, 0.9);
+  font-size: clamp(0.75rem, 1vw, 0.95rem) !important;
+  letter-spacing: 0.14em !important;
+  white-space: nowrap;
+}
+
+.yff-tile--art .yff-tile__label-inner {
+  transform: none !important;
+}
+
+
+.wsl-filter__label {
+  line-height: 1;
+}
+.wsl-studio__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+}
+
+
+.wsl-label__price,
+.wcb-sum__price,
+.wcb-preview__price {
+  font-family: var(--font-body) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums lining-nums;
+}

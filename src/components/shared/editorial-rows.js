@@ -6,7 +6,7 @@
  */
 
 import { createElement } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
+import { roomImg } from '@components/collection-worlds/shared.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 
@@ -29,15 +29,7 @@ export function mountEditorialRows(parent, config) {
   const rowEls = config.rows.map((row, index) => {
     const children = [
       createElement('div', { class: 'yf-row__media' }, [
-        createElement('img', {
-          src: row.image,
-          srcset: unsplashSrcset(row.image),
-          sizes: '100vw',
-          alt: row.alt,
-          class: 'yf-row__img',
-          loading: 'lazy',
-          decoding: 'async',
-        }),
+        roomImg(row.image, row.alt, 'yf-row__img', { sizes: '100vw' }),
       ]),
       createElement('div', { class: 'yf-row__text' }, [
         createElement('p', { class: 'yf-eyebrow' }, [row.label]),

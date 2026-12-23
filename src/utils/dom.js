@@ -13,6 +13,30 @@ export function qs(selector, scope = document) {
 }
 
 /**
+ * Returns the active page container (the Barba container that is currently
+ * visible in the DOM). Queries for the LAST container — Barba's staggered
+ * swap leaves the outgoing container behind, and we must resolve the one
+ * that actually holds the incoming page.
+ * @param {ParentNode} [scope=document]
+ * @returns {Element | null}
+ */
+export function getActiveContainer(scope = document) {
+  const containers = Array.from(scope.querySelectorAll('[data-barba="container"]'));
+  return containers.length ? containers[containers.length - 1] : null;
+}
+
+/**
+ * Returns the active page container (the element holding the page content).
+ * Replaces the legacy getElementById('main-content') / qs('#main-content')
+ * pattern, which breaks when two containers coexist during a Barba swap —
+ * getElementById returns the FIRST match (the outgoing container).
+ * @returns {Element | null}
+ */
+export function getActiveMain() {
+  return getActiveContainer();
+}
+
+/**
  * Queries all matching elements as an Array.
  * @param {string} selector
  * @param {ParentNode} [scope=document]
