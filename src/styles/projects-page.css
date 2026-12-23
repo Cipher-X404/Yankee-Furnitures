@@ -1,10 +1,255 @@
+﻿/**
+ * Yankee Furniture — Completed Projects Page Styles
+ * Incoming: register entries (.yf-register__*) and essay (.yf-essay__*)
+ * Legacy: monograph styles (.yfr-*) and cinema modal (.yfm-*)
+ */
 /**
- * Yankee Furniture — Completed Projects ("The Screening Monograph")
+ * Yankee Furniture ΓÇö Completed Projects Page Styles (12 ΓÇö "The Residents")
+ * A residency register: voices first, photography second, parallax only where
+ * it reads as light moving across a wall.
+ */
+
+/* S2 register entries */
+.yf-register__list {
+  display: grid;
+  gap: clamp(3.5rem, 7vw, 6rem);
+  margin-top: 1.5rem;
+}
+
+.yf-register__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3.25rem);
+  align-items: center;
+}
+
+.yf-register__entry--register {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+}
+
+.yf-register__entry--register .yf-register__media {
+  order: 2;
+}
+
+.yf-register__media {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-register__img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  filter: none;
+}
+
+.yf-register__summary {
+  margin: 0 0 1.35rem;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+.yf-register__thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.35rem;
+}
+
+.yf-register__thumb {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  filter: none !important;
+  background-color: #17171a;
+}
+
+.yf-register__text .yf-ensemble__link {
+  margin-right: 1.75rem;
+}
+
+/* S3 the essay */
+.yf-essay {
+  border-top: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-essay__brief {
+  margin: 1.25rem 0 1.75rem;
+  max-width: 62ch;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-silver);
+}
+
+.yf-essay__notes {
+  list-style: none;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 52rem;
+}
+
+.yf-essay__note {
+  display: flex;
+  gap: 0.85rem;
+  align-items: baseline;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-silver);
+}
+
+.yf-essay__note-num {
+  color: var(--color-copper);
+  font-weight: 500;
+}
+
+.yf-essay__frames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--border-width-hairline);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  background-color: var(--border-color-subtle);
+}
+
+.yf-essay__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.yf-essay__frame {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  position: relative;
+  margin: 0;
+  background-color: #17171a;
+}
+
+.yf-essay__frame--art {
+  aspect-ratio: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+.yf-essay__art-wall {
+  padding: clamp(1.25rem, 2.6vw, 2.2rem);
+  background-color: #241018;
+}
+
+.yf-essay__art-frame {
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.yf-essay__img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  filter: none;
+}
+
+.yf-essay__pieces {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 clamp(2rem, 4vw, 3rem);
+  max-width: 56rem;
+}
+
+.yf-essay__piece {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto auto;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding-bottom: 1rem;
+  border-bottom: var(--border-width-hairline) solid var(--border-color-subtle);
+}
+
+.yf-essay__piece-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-off-white);
+}
+
+.yf-essay__piece-material {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-silver);
+}
+
+.yf-essay__piece-price {
+  font-family: var(--font-extended);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--color-copper);
+  white-space: nowrap;
+}
+
+.yf-essay__voice {
+  max-width: 48rem;
+}
+
+@media (max-width: 63.99rem) {
+  .yf-register__entry,
+  .yf-register__entry--register {
+    grid-template-columns: 1fr;
+  }
+
+  .yf-register__entry--register .yf-register__media {
+    order: 0;
+  }
+
+  .yf-essay__frames {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .yf-essay__piece {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+}
+
+.yf-register__thumbs {
+  align-items: start;
+}
+.yf-register__thumbs .yf-register__thumb-art {
+  background-color: #241018;
+  padding: 0.5rem;
+}
+@media (max-width: 47.99rem) {
+  .yf-essay__frames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    background-color: transparent;
+  }
+}
+
+/**
+ * Yankee Furniture ΓÇö Completed Projects ("The Screening Monograph")
  * Plus shared .yfm-cinema fullscreen video lightbox styles.
  * Scoped with .yfr- (Completed Projects) and .yfm- (Cinema Modal).
  */
 
-/* ── Shared Typography & Controls ────────────────────────────────────────── */
+/* ΓöÇΓöÇ Shared Typography & Controls ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .yfr-kicker {
   margin: 0 0 0.85rem;
   font-family: var(--font-extended);
@@ -78,7 +323,7 @@
   color: var(--color-copper);
 }
 
-/* ── S1: Widescreen Cinema Opening ───────────────────────────────────────── */
+/* ΓöÇΓöÇ S1: Widescreen Cinema Opening ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .yfr-hero {
   position: relative;
   width: 100%;
@@ -235,7 +480,7 @@
   color: var(--color-silver);
 }
 
-/* ── S2: Screening Room (Warm Paper) ─────────────────────────────────────── */
+/* ΓöÇΓöÇ S2: Screening Room (Warm Paper) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .yfr-screen {
   scroll-margin-top: 5.5rem;
 }
@@ -485,7 +730,7 @@
   opacity: 0.72;
 }
 
-/* ── S3: Residency Monograph Chapters ────────────────────────────────────── */
+/* ΓöÇΓöÇ S3: Residency Monograph Chapters ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .yfr-chapters__head {
   margin-bottom: clamp(3rem, 6vw, 5.5rem);
 }
@@ -713,7 +958,7 @@
   color: var(--color-silver);
 }
 
-/* ── S4: Horizontal Process Filmstrip ────────────────────────────────────── */
+/* ΓöÇΓöÇ S4: Horizontal Process Filmstrip ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .yfr-strip {
   position: relative;
   width: 100%;
@@ -833,7 +1078,7 @@
   color: var(--color-silver);
 }
 
-/* ── S5: Client Voices Stage (Warm Paper) ────────────────────────────────── */
+/* ΓöÇΓöÇ S5: Client Voices Stage (Warm Paper) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .yfr-voices__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
@@ -901,7 +1146,7 @@
   display: block;
 }
 
-/* ── S6: Closing Commission Spread ───────────────────────────────────────── */
+/* ΓöÇΓöÇ S6: Closing Commission Spread ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .yfr-close__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
@@ -958,7 +1203,7 @@
   color: var(--color-off-white);
 }
 
-/* ── Shared Fullscreen Cinema Video Modal (.yfm-cinema) ──────────────────── */
+/* ΓöÇΓöÇ Shared Fullscreen Cinema Video Modal (.yfm-cinema) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .yfm-cinema {
   position: fixed;
   inset: 0;
@@ -1060,7 +1305,7 @@
   max-width: 68ch;
 }
 
-/* ── Responsive Breakpoints ──────────────────────────────────────────────── */
+/* ΓöÇΓöÇ Responsive Breakpoints ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 @media (max-width: 63.99rem) {
   .yfr-hero__inner,
   .yfr-screen__head,

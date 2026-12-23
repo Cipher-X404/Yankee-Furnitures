@@ -76,25 +76,41 @@ function createVideoScrubber(videoEl) {
     markVideoReady();
   }
 
-  // Single-fetch preload of the all-intra MP4 into RAM as a Blob URL so seeking is instant O(1) with zero double download
+  // Defer the all-intra scrub film until the visitor actually scrolls or interacts.
+  // Arrival stays fast and poster-first (~220 KB poster), and keyboard/touch/wheel
+  // visitors get the smooth scrub film on demand. Initial poster frames stay crisp.
   const sourceUrl = resolvePublicAsset(HERO_MEDIA.videoPath);
-  fetch(sourceUrl, { signal: abortController.signal })
-    .then((response) => {
-      if (!response.ok) throw new Error(`Video preload failed: ${response.status}`);
-      return response.blob();
-    })
-    .then((blob) => {
-      if (isDestroyed) return;
-      blobUrl = URL.createObjectURL(blob);
-      videoEl.src = blobUrl;
-      videoEl.load();
-    })
-    .catch((err) => {
-      if (isDestroyed || err?.name === 'AbortError') return;
-      // Fallback: stream directly if fetch fails
-      videoEl.src = sourceUrl;
-      videoEl.load();
-    });
+  let loadStarted = false;
+  const triggerEvents = ['wheel', 'touchstart', 'pointerdown', 'scroll'];
+  const removeTriggers = () => {
+    triggerEvents.forEach((evt) => window.removeEventListener(evt, onTrigger));
+  };
+  const loadVideo = () => {
+    if (loadStarted || isDestroyed) return;
+    loadStarted = true;
+    removeTriggers();
+    fetch(sourceUrl, { signal: abortController.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Video preload failed: ${response.status}`);
+        return response.blob();
+      })
+      .then((blob) => {
+        if (isDestroyed) return;
+        blobUrl = URL.createObjectURL(blob);
+        videoEl.src = blobUrl;
+        videoEl.load();
+      })
+      .catch((err) => {
+        if (isDestroyed || err?.name === 'AbortError') return;
+        videoEl.src = sourceUrl;
+        videoEl.load();
+      });
+  };
+  const onTrigger = (event) => {
+    if (event.type === 'scroll' && window.scrollY < 24) return;
+    loadVideo();
+  };
+  triggerEvents.forEach((evt) => window.addEventListener(evt, onTrigger, { passive: true }));
 
   // Single unified GSAP ticker callback (no competing rAF loop)
   const tick = () => {
@@ -123,6 +139,7 @@ function createVideoScrubber(videoEl) {
     destroy() {
       isDestroyed = true;
       abortController.abort();
+      removeTriggers();
       gsap.ticker.remove(tick);
       videoEl.removeEventListener('loadedmetadata', onLoadedMetadata);
       videoEl.removeEventListener('canplay', onCanPlay);

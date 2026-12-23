@@ -10,20 +10,22 @@
  */
 
 import { createElement, on } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
+import { roomImg, asset } from '@components/collection-worlds/shared.js';
+import { mediaSize } from '@data/media-dims.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { HOME_DEPARTMENTS } from '@data/home-store.js';
+import { roomPriceHint } from '@utils/price-hints.js';
 
 export function initRoomDirectory(parent) {
   const eyebrowEl = createElement('p', { class: 'yfh-eyebrow' }, [
-    '03 / Browse by Room & Discipline',
+    '04 / Browse by Room & Discipline',
   ]);
 
   const titleEl = createElement('h2', { class: 'yfh-directory__title' }, [
     createElement('span', { class: 'yfh-line-mask' }, [
-      createElement('span', { class: 'yfh-line' }, ['Every room,']),
+      createElement('span', { class: 'yfh-line' }, ['Every room, ']),
     ]),
     createElement('span', { class: 'yfh-line-mask' }, [
       createElement('span', { class: 'yfh-line' }, ['priced & composed.']),
@@ -31,14 +33,8 @@ export function initRoomDirectory(parent) {
   ]);
 
   const initialRoom = HOME_DEPARTMENTS[0];
-  const previewImg = createElement('img', {
-    src: initialRoom.image,
-    srcset: unsplashSrcset(initialRoom.image),
+  const previewImg = roomImg(initialRoom.image, initialRoom.alt, 'yfh-directory__preview-img', {
     sizes: '(max-width: 1023px) 100vw, 38vw',
-    alt: initialRoom.alt,
-    class: 'yfh-directory__preview-img',
-    loading: 'lazy',
-    decoding: 'async',
   });
   const previewCountEl = createElement('span', { class: 'yfh-directory__preview-count' }, [
     initialRoom.count,
@@ -75,7 +71,10 @@ export function initRoomDirectory(parent) {
             createElement('span', { class: 'yfh-dir-row__name' }, [room.name]),
             createElement('span', { class: 'yfh-dir-row__sub' }, [room.subtitle]),
           ]),
-          createElement('span', { class: 'yfh-dir-row__count' }, [room.count]),
+          createElement('div', { class: 'yfh-dir-row__count-wrap' }, [
+            createElement('span', { class: 'yfh-dir-row__count' }, [room.count]),
+            createElement('span', { class: 'yfh-dir-row__price' }, [roomPriceHint(room.id)]),
+          ]),
           createElement('i', { class: 'ri-arrow-right-up-line yfh-dir-row__arrow', 'aria-hidden': 'true' }),
         ]
       ),
@@ -89,7 +88,7 @@ export function initRoomDirectory(parent) {
     {
       class: 'yf-room yfh-directory',
       id: 'rooms',
-      'aria-label': 'Shop furniture by room',
+      'aria-label': 'Browse all seven offerings by room and discipline',
     },
     [
       createElement('div', { class: 'container-shell' }, [
@@ -116,6 +115,23 @@ export function initRoomDirectory(parent) {
 
     previewNameEl.textContent = room.name;
     previewCountEl.textContent = room.count;
+    previewFrame.classList.toggle('is-art-preview', room.id === 'paintings');
+
+    const applyRoomSrc = () => {
+      const dims = mediaSize(room.image);
+      const fullW = dims?.width || 1200;
+      const fullH = dims?.height || 900;
+      const thumbPath = room.image.startsWith('/images/art/')
+        ? `/images/art/thumbs/${room.image.split('/').pop()}`
+        : `/images/rooms/thumbs/${room.image.split('/').pop()}`;
+      const thumbDims = mediaSize(thumbPath);
+      previewImg.src = asset(room.image);
+      previewImg.width = fullW;
+      previewImg.height = fullH;
+      previewImg.srcset = thumbDims ? `${asset(thumbPath)} ${thumbDims.width}w, ${asset(room.image)} ${fullW}w` : asset(room.image);
+      previewImg.sizes = '(max-width: 1023px) 100vw, 38vw';
+      previewImg.alt = room.alt;
+    };
 
     withMotionGuard(
       () => {
@@ -125,17 +141,13 @@ export function initRoomDirectory(parent) {
           duration: 0.16,
           ease: 'power2.in',
           onComplete: () => {
-            previewImg.src = room.image;
-            previewImg.removeAttribute('srcset');
-            previewImg.alt = room.alt;
+            applyRoomSrc();
             gsap.to(previewImg, { opacity: 1, duration: 0.34, ease: 'power2.out' });
           },
         });
       },
       () => {
-        previewImg.src = room.image;
-        previewImg.removeAttribute('srcset');
-        previewImg.alt = room.alt;
+        applyRoomSrc();
       }
     );
   };
@@ -149,27 +161,15 @@ export function initRoomDirectory(parent) {
 
   withMotionGuard(
     () => {
-      const lines = titleEl.querySelectorAll('.yfh-line');
-      gsap.set(eyebrowEl, { opacity: 0, letterSpacing: '0.28em' });
-      gsap.set(lines, { yPercent: 112 });
-      gsap.set(rows, { autoAlpha: 0, y: 20 });
-      gsap.set(previewFrame, { clipPath: 'inset(100% 0% 0% 0%)' });
-
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 88%',
-            toggleActions: 'play none none reset',
-            onEnter: () => previewFrame.classList.add('is-color'),
-            onEnterBack: () => previewFrame.classList.add('is-color'),
-            onLeaveBack: () => previewFrame.classList.remove('is-color'),
-          },
-        })
-        .to(eyebrowEl, { opacity: 1, letterSpacing: '0.16em', duration: 0.7, ease: 'power3.out' }, 0)
-        .to(lines, { yPercent: 0, duration: 0.85, stagger: 0.1, ease: 'power3.out' }, 0.08)
-        .to(rows, { autoAlpha: 1, y: 0, duration: 0.65, stagger: 0.06, ease: 'power3.out' }, 0.18)
-        .to(previewFrame, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.95, ease: 'power3.out' }, 0.22);
+      previewFrame.classList.add('is-color');
+      gsap.from(rows, {
+        y: 16,
+        duration: 0.5,
+        stagger: 0.04,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: { trigger: section, start: 'top 92%', once: true },
+      });
     },
     () => {
       previewFrame.classList.add('is-color');

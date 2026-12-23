@@ -1,111 +1,119 @@
 /**
- * Yankee Furniture — SEO head upsert (run: node scripts/apply-seo-heads.mjs)
+ * Yankee Furnitures — SEO head upsert (run: node scripts/apply-seo-heads.mjs)
  * Injects per-page <title>, meta description, canonical, theme-color,
- * Open Graph / Twitter card tags, favicon and Organization JSON-LD into each
- * page shell. Idempotent: re-running replaces the previous injected block.
+ * Open Graph / Twitter card tags, favicon and JSON-LD into all 14 page shells.
+ * Idempotent: re-running replaces the previous injected block.
  *
- * NOTE: the site domain is a documented placeholder (matches the placeholder
- * contact email) until the real domain is confirmed — swap SITE here and in
- * public/robots.txt + public/sitemap.xml.
+ * Note: domain (`yankeefurnitures.ng`) and contact details are documented
+ * placeholders until confirmed (matches SITE_CONFIG.siteUrl and contact block).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { ARTWORKS } from '../src/data/artworks.js';
 
 const SITE = 'https://yankeefurnitures.ng';
 const OG_IMAGE = `${SITE}/images/og-yankee.jpg`;
-const OG_ALT = 'A warm room at dusk lit by copper lamplight — Yankee Furnitures & Design';
+const OG_ALT = 'Warm room at dusk with velvet furniture and framed artwork — Yankee Furnitures & Design';
 
 const PAGES = [
   {
     file: 'src/pages/index.html',
     route: '/',
-    title: 'Yankee Furnitures & Design — Luxury Furniture & Interiors, Owerri',
+    title: 'Yankee Furnitures & Design — Furniture, Paintings & Interiors, Owerri',
     description:
-      'Furniture with presence. Rooms with warmth — luxury furniture and bespoke interior design, made by hand in Owerri, Nigeria. Walk the house.',
+      'Furniture, lighting, objects and original paintings — plus portraits painted to order and interior design, made by hand in Owerri, Nigeria. Browse all seven offerings.',
   },
   {
     file: 'src/pages/collections/index.html',
     route: '/collections/',
-    title: 'Collections — Six Rooms. One House. | Yankee Furnitures & Design',
+    title: 'Collections — Seven Offerings. One House. | Yankee Furnitures & Design',
     description:
-      'Walk the Yankee floor plan: living room, dining, accent chairs, lighting, decor and interior design — six rooms under one roof in Owerri.',
+      'Browse seven Yankee offerings: living room, dining, accent chairs, lighting, decor, Paintings & Portraits in The Salon, and interior design in Owerri.',
   },
   {
     file: 'src/pages/collections/living-room/index.html',
     route: '/collections/living-room/',
-    title: 'Living Room Furniture — Sit Down. Stay a While. | Yankee Furnitures',
+    title: 'Living Room Furniture — Sofas, Stone & Timber | Yankee Furnitures',
     description:
-      'The Living Alcove — sofas, chairs and comfort designed to hold a whole family. Made to order in Owerri, delivered across Nigeria.',
+      'Shop the Living Room collection in Owerri: The Owerri Sofa, travertine coffee tables, side chairs, rugs and consoles — with indicative prices, dimensions and lead times.',
   },
   {
     file: 'src/pages/collections/dining/index.html',
     route: '/collections/dining/',
-    title: 'Dining Tables & Chairs — Gather Around. | Yankee Furnitures',
+    title: 'Dining Tables, Chairs & Settings | Yankee Furnitures Owerri',
     description:
-      'The Gathering Table — dining tables that extend from everyday dinners to fourteen at Christmas. Made to order in Owerri, delivered nationwide.',
+      'Dining tables extending from 240 to 360 cm and complete Everyday, Ceremony and Feast settings. Indicative NGN pricing, dimensions and lead times.',
   },
   {
     file: 'src/pages/collections/accent-chairs/index.html',
     route: '/collections/accent-chairs/',
-    title: 'Accent Chairs — Every Chair Has a Character. | Yankee Furnitures',
+    title: 'Accent Chairs — Four Distinct Silhouettes | Yankee Furnitures',
     description:
-      'The Soloists — lounge, dining and occasional chairs, each with a voice of its own. Velvet, linen and wood, made in Owerri.',
+      'The Reader, The Host, The Window and The Quiet One — four accent chairs in leather, bouclé, rattan and velvet. Prices, dimensions and Quick View.',
   },
   {
     file: 'src/pages/collections/lighting/index.html',
     route: '/collections/lighting/',
-    title: 'Lighting — The Room After Dark. | Yankee Furnitures & Design',
+    title: 'Lighting — Pendants, Floor & Table Lamps | Yankee Furnitures',
     description:
-      'The Light Rooms — pendants, chandeliers, floor and table lamps that shape a room twice: once by day, once by lamplight.',
+      'Pendants, chandeliers, floor lamps, table lamps and sconces in brass and opal glass. Try the dimmer room and shop with clear prices and lead times.',
   },
   {
     file: 'src/pages/collections/decor/index.html',
     route: '/collections/decor/',
-    title: 'Decor Objects — Small Things. Whole Rooms. | Yankee Furnitures',
+    title: 'Decor & Objects — Nine Specimens for the Shelf | Yankee Furnitures',
     description:
-      'The Vignette Shelf — trays, bowls, mirrors, candle holders and votives: the small things that finish whole rooms. Shop the look.',
+      'Brass trays, stoneware vases, mirrors, candle holders, bowls, sculpture and linen — shop nine objects for your shelves with clear prices and dimensions.',
+  },
+  {
+    file: 'src/pages/collections/paintings/index.html',
+    route: '/collections/paintings/',
+    title: 'Paintings & Portraits — The Salon | Yankee Furnitures, Owerri',
+    description:
+      'Original oil paintings and portraits painted from your photographs. All 11 works in The Salon, with dimensions and prices, and portrait commissions from your own photographs.',
+    ld: 'salon',
   },
   {
     file: 'src/pages/collections/interior-design/index.html',
     route: '/collections/interior-design/',
-    title: 'Interior Design — Rooms Drawn Around Your Life. | Yankee Furnitures',
+    title: 'Interior Design — Rooms Drawn Around You | Yankee Furnitures',
     description:
-      'Whole rooms, from the first sketch to the last lamp. Interior design in Owerri and beyond — one team, one house, start to finish.',
+      'Interior design in Owerri and nationwide: floor plans, custom furniture, lighting and original art delivered by one studio. Build your room brief.',
   },
   {
     file: 'src/pages/gallery/index.html',
     route: '/gallery/',
-    title: 'Gallery — Every Frame Is a Room. | Yankee Furnitures & Design',
+    title: 'Gallery — Furniture, Rooms & Original Paintings | Yankee Furnitures',
     description:
-      'The contact sheet of the house — pieces, rooms and the light between them, photographed in and around Owerri.',
+      'Browse Yankee furniture, lighting, decor, original paintings and design schemes in our filterable gallery — plus visit the showroom.',
   },
   {
     file: 'src/pages/gallery/showroom/index.html',
     route: '/gallery/showroom/',
-    title: 'Visit the Showroom — The Door Is Open. | Yankee Furnitures, Owerri',
+    title: 'Visit the Showroom — 24 Egbu Road, Owerri | Yankee Furnitures',
     description:
-      'The Yankee showroom on Egbu Road, Owerri — Mon–Sat, 9am–6pm. Sit in everything; nothing here is precious. Walk in or book a visit.',
+      'Visit Yankee at 24 Egbu Road, Owerri — Mon–Sat, 9am–6pm. Sit furniture, see lighting and view original oil paintings and portraits in person.',
   },
   {
     file: 'src/pages/gallery/completed-projects/index.html',
     route: '/gallery/completed-projects/',
-    title: 'Completed Projects — Every Room Was Once Empty. | Yankee Furnitures',
+    title: 'Completed Projects & Design Schemes | Yankee Furnitures, Owerri',
     description:
-      'Residencies — whole rooms drawn around real lives in Owerri. Read the client voices behind the furniture, from first sketch to placement.',
+      'Interior design directions and styling studies from Yankee Furnitures in Owerri — room schemes combining furniture, lighting and original paintings, and how we work on yours.',
   },
   {
     file: 'src/pages/about/index.html',
     route: '/about/',
-    title: 'About the Workshop — The Hands Behind the House. | Yankee Furnitures',
+    title: 'About the Workshop — Made by Hand in Owerri | Yankee Furnitures',
     description:
-      'Yankee Furnitures & Design Ltd, founded 2016 in Owerri. Furniture made by hand from timber, brass, stone and cloth — and made to be repaired.',
+      'Yankee Furnitures & Design Ltd — furniture made by hand from timber, brass and cloth, alongside original paintings, portraits painted to order and interior design in Owerri, Nigeria.',
   },
   {
     file: 'src/pages/contact/index.html',
     route: '/contact/',
-    title: 'Contact — Leave a Note at the Desk. | Yankee Furnitures & Design',
+    title: 'Contact — The Switchboard & Desk | Yankee Furnitures, Owerri',
     description:
-      'Enquiries about pieces, whole rooms and showroom visits. A real person reads every note — usually the designer who would draw your room.',
+      'Reach the Yankee Furnitures desk by phone, WhatsApp, email or in person at 24 Egbu Road, Owerri (Mon–Sat 9am–6pm), or leave a pre-filled note at the console.',
   },
 ];
 
@@ -113,6 +121,42 @@ const BLOCK_MARKER_START = '<!-- SEO:START -->';
 const BLOCK_MARKER_END = '<!-- SEO:END -->';
 
 function jsonLd(page) {
+  if (page.ld === 'salon') {
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: page.title,
+          description: page.description,
+          url: `${SITE}${page.route}`,
+        },
+        {
+          '@type': 'ItemList',
+          name: 'The Salon — Paintings & Portraits',
+          numberOfItems: ARTWORKS.length,
+          itemListElement: ARTWORKS.map((art, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            item: {
+              '@type': 'VisualArtwork',
+              name: art.title,
+              artMedium: art.medium,
+              artform: art.tagLabel,
+              image: `${SITE}${art.image}`,
+              width: `${art.widthCm} cm`,
+              height: `${art.heightCm} cm`,
+              creator: {
+                '@type': 'Organization',
+                name: 'Yankee Furnitures & Design Ltd',
+              },
+            },
+          })),
+        },
+      ],
+    });
+  }
+
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': ['Organization', 'FurnitureStore'],
@@ -162,22 +206,17 @@ function seoBlock(page) {
 for (const page of PAGES) {
   let html = readFileSync(resolve(page.file), 'utf8');
 
-  // Strip any previous injected block (idempotent re-runs)
   html = html.replace(
     new RegExp(`\\s*${BLOCK_MARKER_START}[\\s\\S]*?${BLOCK_MARKER_END}`),
     ''
   );
 
-  // Unique title
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${page.title}</title>`);
-
-  // Unique description (single-line meta, replaces any existing description tag)
   html = html.replace(
     /<meta\s+name="description"[\s\S]*?\/>/,
     `<meta name="description" content="${page.description}" />`
   );
 
-  // Inject the SEO block right after the description
   html = html.replace(
     /(<meta name="description"[^>]*\/>)/,
     `$1\n    ${seoBlock(page)}`

@@ -15,7 +15,6 @@
 import { createElement } from '@utils/dom.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
-import { splitWordsToMasks } from '@utils/text.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 import { COLLECTION_ROOMS, GALLERY_ROUTES } from '@data/rooms.js';
 import { aboutSection } from './matter.js';
@@ -26,9 +25,9 @@ import { aboutSection } from './matter.js';
  */
 function planRow(entry) {
   const attrs = {
-    class: `yfa-plan__row${entry.isRoute ? ' yfa-plan__row--route' : ''}`,
+    class: entry.isRoute ? 'yfa-plan__route yfa-plan__route--route' : 'yfa-plan__row',
     href: resolveRoute(entry.href),
-    'data-threshold-link': 'true',
+   
   };
   if (entry.preview) {
     attrs['data-cursor-preview'] = entry.preview;
@@ -63,7 +62,7 @@ export function initHouse(parent) {
     ),
     ...GALLERY_ROUTES.map((route, index) =>
       planRow({
-        coord: `R.0${index + 1}`,
+        coord: index === 0 ? 'Showroom' : 'Schemes',
         name: route.roomName,
         concept: route.name,
         href: route.url,
@@ -83,7 +82,7 @@ export function initHouse(parent) {
     },
     [
       createElement('div', { class: 'container-shell' }, [
-        createElement('p', { class: 'yf-eyebrow' }, ['05 · THE PLAN · THE HOUSE, ROOM BY ROOM']),
+        createElement('p', { class: 'yf-eyebrow' }, ['The plan · Rooms and routes']),
         createElement('p', { class: 'yfa-plan__copy' }, [
           'This site is a house. Every collection is a room, every piece has a provenance, and ' +
             'every route ends at the front desk. Walk it in any order.',
@@ -99,7 +98,7 @@ export function initHouse(parent) {
     'See where it’s made.',
   ]);
   const colophonMeta = aboutSection('colophon');
-  const colophonStrip = ['DRAWN & BUILT IN OWERRI, NIGERIA', 'EST. 2016', 'REV. 2026', 'SHEET 01 / 01'].map(
+  const colophonStrip = ['DRAWN & BUILT IN OWERRI, NIGERIA', 'FURNITURE & LIGHTING', 'ORIGINAL PAINTINGS', 'INTERIOR DESIGN'].map(
     (line) => createElement('span', { class: 'yfa-colophon__strip-item' }, [line])
   );
 
@@ -124,11 +123,11 @@ export function initHouse(parent) {
             {
               href: resolveRoute('/gallery/showroom/'),
               class: 'yfa-colophon__primary',
-              'data-threshold-link': 'true',
+             
               'data-cursor-magnetic': 'true',
               'data-magnetic-strength': '0.3',
             },
-            ['Visit the showroom →']
+            ['Visit the showroom']
           ),
           createElement(
             'a',
@@ -148,47 +147,14 @@ export function initHouse(parent) {
   /* ---------- Motion ---------- */
   withMotionGuard(
     () => {
-      gsap.set(rows, { autoAlpha: 0, y: 16 });
-      gsap.from(planSection.querySelector('.yfa-plan__copy'), {
-        autoAlpha: 0,
-        y: 18,
-        duration: 0.8,
+      gsap.from(rows, {
+        y: 14,
+        duration: 0.5,
+        stagger: 0.04,
         ease: 'power3.out',
-        scrollTrigger: {
-          trigger: planSection,
-          start: 'top 80%',
-          toggleActions: 'play none none reset',
-        },
+        clearProps: 'all',
+        scrollTrigger: { trigger: planSection, start: 'top 90%', once: true },
       });
-      gsap.to(rows, {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        stagger: 0.06,
-        scrollTrigger: {
-          trigger: planSection,
-          start: 'top 74%',
-          toggleActions: 'play none none reset',
-        },
-      });
-
-      const inviteWords = splitWordsToMasks(inviteTitle);
-      const colophonLine = colophonSection.querySelector('.yfa-colophon__line');
-      gsap.set(inviteWords, { yPercent: 112 });
-      gsap.set([...colophonStrip, colophonLine], { autoAlpha: 0, y: 16 });
-
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: colophonSection,
-            start: 'top 76%',
-            toggleActions: 'play none none reset',
-          },
-        })
-        .to(inviteWords, { yPercent: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0)
-        .to(colophonLine, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.6')
-        .to(colophonStrip, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.06 }, 0.5);
     },
     () => {}
   );

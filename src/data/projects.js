@@ -1,56 +1,41 @@
 /**
- * Yankee Furniture — Projects Data Schema (12-completed-projects.md)
- * Illustrative seed data — replace with real residency records before launch
- * (open decision 2). `brief` uses the one-sentence commission format.
- *
- * The Completed Projects page is built as a BEFORE · AFTER sheet: every
- * residency carries the empty room it started as (`before`) alongside the
- * finished one (`image`), plus the handover note, the scope of works, the
- * lead time and the direction the transformation is drawn in (`split`).
+ * Yankee Furniture — Interior Design Directions & Styling Studies
+ * Honest reference schemes that demonstrate how Yankee collections combine.
+ * Photography depicts concept settings / styling studies and studio portraits,
+ * not named private client homes; each brief invites a room commission.
  */
 
 export const PROJECTS = [
   {
-    id: 'residency-02',
-    slug: 'residency-02',
-    index: '02',
-    title: 'Residency 02 — The Okafor Living Room',
-    short: 'The Okafor Living Room',
-    client: 'THE OKAFORS',
-    location: 'OWERRI',
-    year: '2024',
-    span: '11 WEEKS',
-    quote: 'We asked for a living room. We got the place everyone now sits.',
+    id: 'scheme-salon-lounge',
+    slug: 'scheme-salon-lounge',
+    title: 'Scheme 01 — The Art-Led Living Room',
+    client: 'Design Direction · Living & Salon',
+    location: 'OWERRI · STYLING STUDY',
+    year: '2026',
+    quote: 'One painting holds the room; every fabric around it follows its lead.',
     brief:
-      'A living room for a family of five, built around an oversized window and a love of ' +
-      'long evenings. The brief was one sentence: “Everyone should fit, nobody should perch.”',
-    handover:
-      'Handed over as a bare shell — screed floor, two sockets, one window nobody had ' +
-      'decided what to do with.',
-    scope: [
-      'Full room architecture · seating plan',
-      'Three-piece seating group · 42cm seat heights',
-      'Lighting drawn for the evening, not the ceiling',
-    ],
+      'A living-room direction built around original colour rather than timid neutrals — deep velvet, ' +
+      'honest plaster, low honed stone, and portraiture with enough presence to start a conversation.',
     summary:
-      'The Owerri Sofa, The Orbit Coffee Table and The Pool Floor Lamp, placed around a ' +
-      'window we refused to cover.',
-    image:
-      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80',
-    alt: 'The Okafor living room in warm afternoon light',
-    before:
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80',
-    beforeAlt: 'The Okafor living room as it was handed over — an empty, unfurnished shell',
+      'The Owerri Sofa in deep velvet, The Orbit Coffee Table in honed stone, warm floor lamps and an original Salon portrait as the anchor.',
+    label: 'Concept setting · styling study',
+    image: '/images/rooms/living-emerald.webp',
+    alt: 'Deep emerald velvet corner sofa with dark glass coffee tables in a bright double-height living room',
     thumbs: [
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80',
+      '/images/art/portrait-heirloom.webp',
+      '/images/rooms/living-coffee-table.webp',
+      '/images/rooms/lamp-floor.webp',
     ],
-    thumbAlts: ['Orbit Coffee Table detail', 'Pool Floor Lamp in the corner', 'Tide Bowl on the table'],
+    thumbAlts: [
+      'Oil portrait Heirloom in Ivory in an ivory wrap and walnut frame',
+      'Low honed stone coffee table on a wool rug',
+      'Warm floor lamp washing light across framed art',
+    ],
     pieces: [
-      { name: 'The Owerri Sofa', room: 'Living Room', url: '/collections/living-room/', material: 'Rust velvet · Iroko plinth' },
-      { name: 'The Orbit Coffee Table', room: 'Living Room', url: '/collections/living-room/', material: 'Carrara marble · Brushed brass' },
-      { name: 'The Pool Floor Lamp', room: 'Lighting', url: '/collections/lighting/', material: 'Brushed brass · Opal glass' },
+      { name: 'The Owerri Sofa', room: 'Living Room', url: '/collections/living-room/', material: 'Velvet · Hardwood frame · 5–7 weeks' },
+      { name: 'The Orbit Coffee Table', room: 'Living Room', url: '/collections/living-room/', material: 'Honed travertine · 3–4 weeks' },
+      { name: 'Original Paintings', room: 'Paintings & Portraits', url: '/collections/paintings/', material: 'Oil on canvas · Framed to order' },
     ],
     treatment: 'featured',
     split: 'ltr',
@@ -67,45 +52,35 @@ export const PROJECTS = [
     },
   },
   {
-    id: 'residency-03',
-    slug: 'residency-03',
-    index: '03',
-    title: 'Residency 03 — The Nwosu Dining Room',
-    short: 'The Nwosu Dining Room',
-    client: 'THE NWOSUS',
-    location: 'OWERRI',
-    year: '2023',
-    span: '9 WEEKS',
-    quote: 'They drew the room around our evenings, not a mood board.',
+    id: 'scheme-dining-light',
+    slug: 'scheme-dining-light',
+    title: 'Scheme 02 — The Long Evening Dining Room',
+    client: 'Design Direction · Dining',
+    location: 'OWERRI · STYLING STUDY',
+    year: '2026',
+    quote: 'Room for twelve on Saturday, easy for two on Tuesday.',
     brief:
-      'A dining room that could hold fourteen at Christmas and two on a Tuesday — without ' +
-      'ever looking empty.',
-    handover:
-      'A long, narrow room with a pressed-tin ceiling, a single pendant drop and no ' +
-      'ceremony whatsoever.',
-    scope: [
-      'Extending table study · 240 to 360cm',
-      'Pendant drop re-drawn on the axis of the table',
-      'Sideboard ceremony wall · mirror + storage',
-    ],
+      'A dining-room direction that stays warm at eight guests and never looks bare at two — solid oiled ' +
+      'timber, sculpted seats, brushed brass light hung low, and a quiet sideboard wall.',
     summary:
-      'The Gathering Table extends 240 to 360cm; ceremony lives in the sideboard.',
-    image:
-      'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1600&q=80',
-    alt: 'The Nwosu dining room set for an evening',
-    before:
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80',
-    beforeAlt: 'The Nwosu dining room before the commission — an empty room with a bare drop',
+      'The Gathering Table extended to 360cm, upholstered dining chairs, warm brass pendants and a timber console sideboard.',
+    label: 'Concept setting · styling study',
+    image: '/images/rooms/dining-ceremony.webp',
+    alt: 'Round walnut dining table dressed with white flowers and olive upholstered chairs by tall windows',
     thumbs: [
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80',
+      '/images/rooms/dining-everyday.webp',
+      '/images/rooms/lamp-pendant-room.webp',
+      '/images/rooms/dining-credenza.webp',
     ],
-    thumbAlts: ['Table detail with linen', 'Sideboard with the Arc Mirror', 'Solstice Pendant over the table'],
+    thumbAlts: [
+      'Light oak dining table with benches and chairs in daylight',
+      'Warm brass pendants hung over the dining setting',
+      'Dark fluted timber sideboard with warm timber fronts',
+    ],
     pieces: [
-      { name: 'The Gathering Table', room: 'Dining', url: '/collections/dining/', material: 'Iroko · Hand-rubbed oil' },
-      { name: 'The Solstice Pendant', room: 'Lighting', url: '/collections/lighting/', material: 'Brushed brass · Linen diffuser' },
-      { name: 'The Arc Mirror', room: 'Decor', url: '/collections/decor/', material: 'Antique brass · Fluted oak' },
+      { name: 'The Gathering Table', room: 'Dining', url: '/collections/dining/', material: 'Solid oak or walnut · 5–7 weeks' },
+      { name: 'Solstice & Dining Lighting', room: 'Lighting', url: '/collections/lighting/', material: 'Brushed brass · Warm 2700K' },
+      { name: 'The Long Console', room: 'Living & Storage', url: '/collections/living-room/', material: 'Solid timber · 4–5 weeks' },
     ],
     treatment: 'register',
     split: 'rtl',
@@ -122,39 +97,35 @@ export const PROJECTS = [
     },
   },
   {
-    id: 'residency-04',
-    slug: 'residency-04',
-    index: '04',
-    title: 'Residency 04 — The Adeyemi Reading Corner',
-    short: 'The Adeyemi Reading Corner',
-    client: 'THE ADEYEMIS',
-    location: 'OWERRI',
-    year: '2023',
-    span: '6 WEEKS',
-    quote: 'It is the corner everyone in the house negotiates over.',
-    brief: 'One corner, one chair, one lamp — and a reason to fight over it.',
-    handover:
-      'A dead corner behind a door swing. Everybody walked past it; nobody sat in it.',
-    scope: [
-      'Corner claimed from the door swing',
-      'One chair, one bowl, one lamp aimed at pages',
-      'A shelf drawn within arm’s reach of the seat',
-    ],
-    summary: 'The Reader, The Tide Bowl, and a floor lamp aimed at a page, not a room.',
-    image:
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1600&q=80',
-    alt: 'The Adeyemi reading corner with chair and lamp',
-    before:
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80',
-    beforeAlt: 'The Adeyemi corner before the commission — a bare wall behind the door swing',
+    id: 'scheme-portrait-study',
+    slug: 'scheme-portrait-study',
+    title: 'Scheme 03 — The Portrait Commission Study',
+    client: 'Design Direction · Paintings & Portraits',
+    location: 'OWERRI, NIGERIA',
+    year: '2026',
+    quote: 'Three clear photographs become an oil portrait made to last.',
+    brief:
+      'How a family photograph becomes a framed oil heirloom — selected colour ground, charcoal drawing, ' +
+      'layered oil glazes, traditional framing with or without a linen mat, and protective crating.',
+    summary:
+      'Oil portraits painted to order from your photographs, alongside original paintings available directly from The Salon.',
+    label: 'Oil on canvas · painted to order',
+    image: '/images/art/portrait-couple.webp',
+    alt: 'Oil portrait Two Become One of a couple in navy and terracotta traditional dress',
     thumbs: [
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80',
+      '/images/art/portrait-mother-child.webp',
+      '/images/rooms/portrait-sitting.webp',
+      '/images/art/painting-terra-echoes.webp',
     ],
-    thumbAlts: ['The Reader chair detail', 'The Tide Bowl on a side table'],
+    thumbAlts: [
+      'Original oil portrait of a mother and child in warm ochre light',
+      'Portrait painting session at an easel in a studio',
+      'Earth-toned abstract oil painting in ochre and umber',
+    ],
     pieces: [
-      { name: 'The Reader', room: 'Accent Chairs', url: '/collections/accent-chairs/', material: 'Forest velvet · Walnut' },
-      { name: 'The Tide Bowl', room: 'Decor', url: '/collections/decor/', material: 'Carved marble' },
+      { name: 'Portrait Commissions', room: 'Paintings & Portraits', url: '/collections/paintings/', material: 'Oil on canvas · Portrait sizes & custom' },
+      { name: 'Original Salon Works', room: 'Paintings & Portraits', url: '/collections/paintings/#salon-wall', material: '11 works · Ready to hang' },
+      { name: 'Framing & Wall Placement', room: 'Interior Design', url: '/collections/interior-design/', material: 'Mouldings · Matting · Hanging advice' },
     ],
     treatment: 'register',
     split: 'btt',
@@ -173,7 +144,7 @@ export const PROJECTS = [
 ];
 
 /**
- * S3 — “The File”: the annotated plan of Residency 02.
+ * S3 — "The File": the annotated plan of Residency 02.
  * `callout` is the number that ties a mark on the drawing to the note list.
  * The plan geometry itself lives in the drawing component.
  */

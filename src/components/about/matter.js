@@ -14,10 +14,8 @@
  */
 
 import { createElement, on, qsa } from '@utils/dom.js';
-import { unsplashSrcset } from '@utils/image.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { initGSAP, gsap, ScrollTrigger } from '@animations/gsap-config.js';
-import { splitWordsToMasks } from '@utils/text.js';
 import { getLenis } from '@animations/scroll-animations.js';
 import { prefersReducedMotion } from '@utils/device.js';
 
@@ -57,126 +55,154 @@ export const ABOUT_SECTIONS = [
 /** Looks up one entry of the drawing-set index. */
 export const aboutSection = (key) => ABOUT_SECTIONS.find((entry) => entry.key === key);
 
-const COVER_IMAGE =
-  'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1800&q=80';
-
-/** The geometry of the workshop floor plan, drawn on a 640 × 480 sheet. */
-const PLAN = {
-  w: 640,
-  h: 480,
-  x0: 60,
-  y0: 60,
-  x1: 580,
-  y1: 420,
-  spineX: 320,
-  leftY: 260,
-  rightY: 200,
-  entry: { from: 250, to: 330 },
-  spineDoor: { from: 300, to: 360 },
-  leftDoor: { from: 150, to: 210 },
-  /** The finishing room — the one room that holds the photograph. */
-  photo: { x: 320, y: 200, w: 260, h: 220 },
-};
-
+/** The drawing sheet's title block — plain facts about the house and this sheet. */
 const TITLE_BLOCK = [
   ['PROJECT', 'Yankee Furnitures & Design Ltd'],
-  ['SHEET', 'The Workshop — in person'],
-  ['DRAWN BY', 'Twelve pairs of hands'],
-  ['SCALE', '1 : 1 · life size'],
-  ['ORIGIN', '24 Egbu Road, Owerri, NG'],
-  ['REVISION', '2016 — present'],
+  ['SHEET', 'Room plan in the house'],
+  ['STUDIO', 'Yankee furniture & Salon'],
+  ['ORIGIN', '24 Egbu Road, Owerri'],
+  ['METHOD', 'Measured, drawn, made'],
+  ['EDITION', 'Owerri studio sheet'],
 ];
 
 /**
- * Builds the workshop floor plan as a hairline SVG that can be drawn on scroll.
+ * A metric furniture-and-art layout drawn on one common scale (64 SVG units = 1 m).
+ * Footprints use real Yankee dimensions: Owerri Sofa 280 × 104 cm, Orbit Coffee Table
+ * Ø 115 cm, Gathering Table 240 × 105 cm and accent chairs 74 × 82 cm. Copper bars
+ * along the lower wall mark where paintings from The Salon hang.
  * @returns {SVGElement}
  */
 function buildFloorPlan() {
-  const { w, h, x0, y0, x1, y1, spineX, leftY, rightY, entry, spineDoor, leftDoor } = PLAN;
-
-  const outer = [
-    `M${x0} ${y0} H${x1}`,
-    `M${x1} ${y0} V${y1}`,
-    `M${x1} ${y1} H${entry.to}`,
-    `M${entry.from} ${y1} H${x0}`,
-    `M${x0} ${y1} V${y0}`,
-  ];
-
-  const inner = [
-    `M${spineX} ${y0} V${spineDoor.from}`,
-    `M${spineX} ${spineDoor.to} V${y1}`,
-    `M${x0} ${leftY} H${leftDoor.from}`,
-    `M${leftDoor.to} ${leftY} H${spineX}`,
-    `M${spineX} ${rightY} H${x1}`,
-  ];
-
-  const doors = [
-    `M${entry.to} ${y1} V${y1 - 80}`,
-    `M${entry.to} ${y1 - 80} A80 80 0 0 0 ${entry.from} ${y1}`,
-    `M${spineX} ${spineDoor.from} H${spineX + 60}`,
-    `M${spineX + 60} ${spineDoor.from} A60 60 0 0 1 ${spineX} ${spineDoor.to}`,
-    `M${leftDoor.to} ${leftY} V${leftY - 60}`,
-    `M${leftDoor.to} ${leftY - 60} A60 60 0 0 0 ${leftDoor.from} ${leftY}`,
-  ];
-
-  const dimensions = [
-    `M${x0} 22 H${x1}`,
-    `M${x0} 16 V28`,
-    `M${x1} 16 V28`,
-    `M22 ${y0} V${y1}`,
-    `M16 ${y0} H28`,
-    `M16 ${y1} H28`,
-  ];
+  const ox = 64;
+  const oy = 64;
+  const ow = 512; // 8.0 m wide
+  const oh = 336; // 5.25 m deep
+  const x1 = ox + ow;
+  const y1 = oy + oh;
 
   const defs = svgEl('defs', {}, [
     svgEl(
       'pattern',
-      {
-        id: 'yfa-draft-grid',
-        width: 8,
-        height: 8,
-        patternUnits: 'userSpaceOnUse',
-      },
-      [svgEl('path', { d: 'M8 0 L0 0 0 8', class: 'yfa-draft__grid-line' })]
+      { id: 'yfa-draft-grid', width: 32, height: 32, patternUnits: 'userSpaceOnUse' },
+      [svgEl('path', { d: 'M32 0 L0 0 0 32', class: 'yfa-draft__grid-line' })]
     ),
   ]);
 
   const grid = svgEl('rect', {
-    x: 0,
-    y: 0,
-    width: w,
-    height: h,
-    class: 'yfa-draft__grid',
-    fill: 'url(#yfa-draft-grid)',
+    x: 0, y: 0, width: 640, height: 480,
+    class: 'yfa-draft__grid', fill: 'url(#yfa-draft-grid)',
   });
 
-  const drawn = [
-    ...outer.map((d) => svgEl('path', { class: 'yfa-draft__wall', d, 'data-draw': 'outer' })),
-    ...inner.map((d) => svgEl('path', { class: 'yfa-draft__wall yfa-draft__wall--inner', d, 'data-draw': 'inner' })),
-    ...doors.map((d) => svgEl('path', { class: 'yfa-draft__door', d, 'data-draw': 'door' })),
-    ...dimensions.map((d) => svgEl('path', { class: 'yfa-draft__dim', d, 'data-draw': 'dim' })),
+  // Outer walls (door opening on lower wall between x=350 and x=410; window bay on top wall)
+  const outer = [
+    svgEl('path', { class: 'yfa-draft__wall yfa-draft__wall--outer', d: `M${ox} ${oy} H300 M420 ${oy} H${x1}`, 'data-draw': 'outer' }),
+    svgEl('path', { class: 'yfa-draft__wall yfa-draft__wall--outer', d: `M${x1} ${oy} V${y1} M${x1} ${y1} H410 M350 ${y1} H${ox} V${oy}`, 'data-draw': 'outer' }),
+    // Inner wall faces (double wall line detail)
+    svgEl('path', { class: 'yfa-draft__wall yfa-draft__wall--inner', d: `M${ox + 8} ${oy + 8} H${x1 - 8} V${y1 - 8} H${x1 - 8}`, 'data-draw': 'inner' }),
   ];
 
-  const labels = [
-    svgText(190, 152, 'BENCH HALL', { class: 'yfa-draft__label', 'data-plan-label': 'true' }),
-    svgText(190, 352, 'OFFICE', { class: 'yfa-draft__label', 'data-plan-label': 'true' }),
-    svgText(450, 118, 'STORES', { class: 'yfa-draft__label', 'data-plan-label': 'true' }),
-    svgText((x0 + x1) / 2, 12, '18 400', {
-      class: 'yfa-draft__label yfa-draft__label--dim',
-      'data-plan-label': 'true',
-    }),
+  // Zone floor boundary line (living / dining) — thin dash line across open floor
+  const inner = [
+    svgEl('path', { class: 'yfa-draft__dim yfa-draft__zone-line', d: 'M344 84 V312', 'data-draw': 'inner' }),
   ];
+
+  // Windows on top wall (x=300..420) and doors with swing arcs
+  const windows = [
+    svgEl('path', { class: 'yfa-draft__window', d: 'M300 62 H420 M300 66 H420 M300 64 V68 M420 64 V68 M340 62 V68 M380 62 V68' }),
+  ];
+  const doors = [
+    // Main room doorway on lower wall
+    svgEl('path', { class: 'yfa-draft__door', d: 'M350 400 V340 M410 400 A60 60 0 0 0 350 340', 'data-draw': 'door' }),
+  ];
+
+  // Rug under living grouping
+  const rug = svgEl('rect', {
+    x: 84, y: 72, width: 212, height: 262, rx: 2,
+    class: 'yfa-draft__rug',
+  });
+
+  // Living furniture footprints (metric scale: 64 units = 1 m)
+  const furniture = svgEl('g', { class: 'yfa-draft__furn-group' }, [
+    rug,
+    // Owerri Sofa 280 × 104 cm -> 179 × 67 units
+    svgEl('rect', { x: 96, y: 78, width: 178, height: 66, rx: 4, class: 'yfa-draft__furn', 'data-draw': 'furn' }),
+    svgEl('rect', { x: 100, y: 80, width: 170, height: 13, class: 'yfa-draft__furn-thin' }),
+    svgEl('path', { class: 'yfa-draft__furn-thin', d: 'M110 95 V142 M153 95 V142 M196 95 V142 M239 95 V142 M110 142 H239' }),
+    // Orbit Coffee Table Ø 115 cm -> Ø 74 units (r=37)
+    svgEl('circle', { cx: 185, cy: 204, r: 37, class: 'yfa-draft__furn', 'data-draw': 'furn' }),
+    svgEl('circle', { cx: 185, cy: 204, r: 31, class: 'yfa-draft__furn-thin' }),
+    // Two accent chairs 74 × 82 cm -> 47 × 52 units
+    svgEl('rect', { x: 102, y: 262, width: 46, height: 50, rx: 5, class: 'yfa-draft__furn' }),
+    svgEl('line', { x1: 106, y1: 309, x2: 144, y2: 309, class: 'yfa-draft__furn' }),
+    svgEl('rect', { x: 168, y: 262, width: 46, height: 50, rx: 5, class: 'yfa-draft__furn' }),
+    svgEl('line', { x1: 172, y1: 309, x2: 210, y2: 309, class: 'yfa-draft__furn' }),
+    // Gathering Table 240 × 105 cm -> 154 × 67 units
+    svgEl('rect', { x: 380, y: 188, width: 154, height: 67, class: 'yfa-draft__furn', 'data-draw': 'furn' }),
+    // Pendant symbol over table centre
+    svgEl('circle', { cx: 457, cy: 221, r: 22, class: 'yfa-draft__furn-light' }),
+  ]);
+
+  // Six dining chairs around the 240 cm table (3 above, 3 below)
+  const chairs = svgEl('g', {}, [362, 410, 458].flatMap((cx) => [
+    svgEl('rect', { x: cx, y: 134, width: 42, height: 42, rx: 4, class: 'yfa-draft__furn' }),
+    svgEl('line', { x1: cx + 2, y1: 139, x2: cx + 40, y2: 139, class: 'yfa-draft__furn-thin' }),
+    svgEl('rect', { x: cx, y: 267, width: 42, height: 42, rx: 4, class: 'yfa-draft__furn' }),
+    svgEl('line', { x1: cx + 2, y1: 304, x2: cx + 40, y2: 304, class: 'yfa-draft__furn-thin' }),
+  ]));
+
+  // Sideboard 200 × 45 cm along bottom right (below chairs, clear of door swing)
+  const sideboard = svgEl('rect', {
+    x: 420, y: 364, width: 124, height: 28, class: 'yfa-draft__furn',
+  });
+
+  // Salon painting positions on lower wall (copper bars on inner wall face) and right wall
+  const artMarks = svgEl('g', { class: 'yfa-draft__artmarks' }, [
+    svgEl('rect', { x: 98, y: 389, width: 46, height: 5, rx: 1, class: 'yfa-draft__art' }),
+    svgEl('rect', { x: 158, y: 389, width: 46, height: 5, rx: 1, class: 'yfa-draft__art' }),
+    svgEl('rect', { x: 218, y: 389, width: 46, height: 5, rx: 1, class: 'yfa-draft__art' }),
+  ]);
+
+  // Dimension lines and scale bar (1 m = 64 units)
+  const dims = [
+    svgEl('path', { class: 'yfa-draft__dim', d: 'M64 30 H576 M64 23 V66 M576 23 V66 M60 34 L68 26 M572 34 L580 26', 'data-draw': 'dim' }),
+    svgEl('path', { class: 'yfa-draft__dim', d: 'M30 64 V400 M23 64 H66 M23 400 H66 M26 68 L34 60 M26 404 L34 396', 'data-draw': 'dim' }),
+  ];
+  const scaleBar = svgEl('g', { class: 'yfa-draft__scalebar' }, [
+    svgEl('path', { d: 'M436 450 H564 M436 444 V456 M500 444 V456 M564 444 V456', class: 'yfa-draft__scalebar-line' }),
+    svgEl('rect', { x: 436, y: 448, width: 64, height: 4, class: 'yfa-draft__scalebar-fill' }),
+  ]);
+
+  const labels = [
+    svgText(320, 22, '8.0 m', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true' }),
+    svgText(18, 232, '5.25 m', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true', transform: 'rotate(-90 18 232)' }),
+    svgText(178, 352, 'LIVING', { class: 'yfa-draft__label', 'data-plan-label': 'true' }),
+    svgText(456, 338, 'DINING', { class: 'yfa-draft__label', 'data-plan-label': 'true' }),
+    svgText(444, 102, 'WINDOW', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true' }),
+    svgText(468, 428, '1 m', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true' }),
+    svgText(564, 428, '2 m', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true' }),
+    svgText(416, 440, '0', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true', style: 'text-anchor:end' }),
+  ];
+  // Adjust scale bar tick labels to exact 0 / 1 m / 2 m positions (436 / 500 / 564)
+  labels[5] = svgText(500, 440, '1 m', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true' });
+  labels[6] = svgText(564, 440, '2 m', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true' });
+  labels[7] = svgText(436, 440, '0', { class: 'yfa-draft__label yfa-draft__label--dim', 'data-plan-label': 'true' });
 
   return svgEl(
     'svg',
     {
       class: 'yfa-draft__svg',
-      viewBox: `0 0 ${w} ${h}`,
+      viewBox: '0 0 640 480',
       preserveAspectRatio: 'xMidYMid meet',
-      'aria-hidden': 'true',
+      role: 'img',
+      'aria-label': 'Scale architectural plan of the Yankee Furnitures Owerri workshop — living zone with sofa, rug and coffee table, dining zone with table and chairs, sideboard and wall-art faces',
+      'data-diagram': 'floor-plan',
       focusable: 'false',
     },
-    [defs, grid, ...drawn, ...labels]
+    [
+      svgEl('title', {}, [document.createTextNode('Scale plan of the workshop floor — living and dining zones')]),
+      svgEl('desc', {}, [document.createTextNode('Diagram of the Owerri workshop at 64 units per metre: lounge grouping on the left, dining table with six chairs on the right, sideboard along the bottom wall and wall-art positions.')]),
+      defs, grid, ...outer, ...inner, ...windows, ...doors, furniture, chairs, sideboard, artMarks, ...dims, scaleBar, ...labels,
+    ]
   );
 }
 
@@ -214,7 +240,7 @@ export function mountMatter(parent) {
   );
 
   const designation = createElement('p', { class: 'yf-eyebrow yfa-cover__designation' }, [
-    '09 · ABOUT · SHEET 01 / 01',
+    'About · Workshop sheet',
   ]);
 
   const headline = createElement('h1', { class: 'yfa-cover__headline' }, [
@@ -222,41 +248,23 @@ export function mountMatter(parent) {
   ]);
 
   const body = createElement('p', { class: 'yfa-cover__body' }, [
-    'Yankee Furnitures & Design Ltd began in Owerri in 2016 with a stubborn conviction: ' +
-      'a room is not furnished, it is composed — by hands that know the material, for lives ' +
-      'that will use it every day. What follows is the drawing set: how we make, what we ' +
-      'believe, and who does the work.',
+    'Yankee Furnitures & Design Ltd works from Owerri with one conviction: a room is composed, ' +
+      'not simply filled. We build furniture from solid timber and cloth, frame original oil ' +
+      'paintings in The Salon, and draw whole interiors around how people live. This sheet ' +
+      'sets out how we work, the materials we use, and where each offering belongs.',
   ]);
 
-  /* ---------- the plan — a drawing that draws itself ---------- */
-  const planImg = createElement('img', {
-    class: 'yfa-draft__img',
-    src: COVER_IMAGE,
-    srcset: unsplashSrcset(COVER_IMAGE),
-    sizes: '(min-width: 64rem) 46vw, 92vw',
-    alt: 'A cabinetmaker reading the grain of a board at the Yankee bench in Owerri',
-    decoding: 'async',
-  });
-
-  const planPhoto = createElement('figure', { class: 'yfa-draft__photo' }, [planImg]);
-  const { photo, w: planW, h: planH } = PLAN;
-  planPhoto.style.left = `${((photo.x / planW) * 100).toFixed(4)}%`;
-  planPhoto.style.top = `${((photo.y / planH) * 100).toFixed(4)}%`;
-  planPhoto.style.width = `${((photo.w / planW) * 100).toFixed(4)}%`;
-  planPhoto.style.height = `${((photo.h / planH) * 100).toFixed(4)}%`;
-
-  const planSheet = createElement('div', { class: 'yfa-draft__sheet' }, [
-    planPhoto,
-    buildFloorPlan(),
-  ]);
+  /* ---------- the plan — a measured floor-plan drawing ---------- */
+  const planSheet = createElement('div', { class: 'yfa-draft__sheet' }, [buildFloorPlan()]);
 
   const plan = createElement('figure', { class: 'yfa-draft' }, [
-    createElement('figcaption', { class: 'yfa-draft__key' }, [
-      'FIG. 00 · WORKSHOP FLOOR PLAN · SCALE 1 : 50',
+    createElement('p', { class: 'yfa-draft__key' }, [
+      'Typical living and dining layout · scale bar in metres',
     ]),
     planSheet,
     createElement('p', { class: 'yfa-draft__caption' }, [
-      'PLATE 00 · THE FINISHING ROOM, OWERRI, NG',
+      'Drawn with footprints of our 280 cm Owerri Sofa, Ø 115 cm Orbit table, 240 cm Gathering ' +
+        'Table and 74 cm chairs on one scale. Copper bars mark where Salon paintings hang.',
     ]),
   ]);
 
@@ -292,55 +300,47 @@ export function mountMatter(parent) {
   );
   parent.appendChild(section);
 
-  withMotionGuard(() => {
-    const words = splitWordsToMasks(headline);
+  withMotionGuard(
+    () => {
+      const drawnPaths = qsa('[data-draw]', section).filter(
+        (p) => typeof p.getTotalLength === 'function'
+      );
+      drawnPaths.forEach((path) => {
+        const length = path.getTotalLength();
+        gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+      });
+      const planGrid = qsa('.yfa-draft__grid', section);
+      gsap.set(planGrid, { autoAlpha: 0 });
 
-    const drawnPaths = qsa('[data-draw]', section);
-    drawnPaths.forEach((path) => {
-      const length = path.getTotalLength();
-      gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
-    });
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 95%',
+            once: true,
+          },
+        })
+        .to(planGrid, { autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, 0)
+        .to(qsa('[data-draw="outer"]', section), { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, 0.05)
+        .to(qsa('[data-draw="inner"]', section), { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 0.45)
+        .to(qsa('[data-draw="door"]', section), { strokeDashoffset: 0, duration: 0.5, ease: 'power2.out' }, 0.7)
+        .to(qsa('[data-draw="dim"]', section), { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 0.8)
+        .to(qsa('[data-draw="furn"]', section), { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out' }, 0.6);
+    },
+    () => {
+      qsa('[data-draw]', section).forEach((path) => {
+        if (typeof path.getTotalLength === 'function') {
+          path.style.strokeDasharray = 'none';
+          path.style.strokeDashoffset = '0';
+        }
+      });
+      section.querySelectorAll('.yfa-draft__grid').forEach((g) => {
+        g.style.opacity = '1';
+        g.style.visibility = 'visible';
+      });
+    }
+  );
 
-    const outerWalls = qsa('[data-draw="outer"]', section);
-    const innerWalls = qsa('[data-draw="inner"]', section);
-    const doors = qsa('[data-draw="door"]', section);
-    const dims = qsa('[data-draw="dim"]', section);
-    const planLabels = qsa('[data-plan-label]', section);
-    const planGrid = qsa('.yfa-draft__grid', section);
-
-    gsap.set(words, { yPercent: 112 });
-    gsap.set([designation, body], { autoAlpha: 0 });
-    gsap.set(body, { y: 18 });
-    gsap.set(planLabels, { autoAlpha: 0 });
-    gsap.set(planPhoto, { clipPath: 'inset(0 0 100% 0)' });
-    gsap.set(planImg, { filter: 'grayscale(1)', scale: 1.06 });
-    gsap.set([...titleCells, ...indexLinks, ...ticks], { autoAlpha: 0, y: 14 });
-    gsap.set(planGrid, { autoAlpha: 0 });
-
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 82%',
-          toggleActions: 'play none none reset',
-        },
-      })
-      .from(designation, { letterSpacing: '0.9em', duration: 1.1, ease: 'power3.out' }, 0)
-      .to(designation, { autoAlpha: 1, duration: 0.4 }, 0.05)
-      .to(planGrid, { autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, 0.1)
-      .to(outerWalls, { strokeDashoffset: 0, duration: 0.9, ease: 'none', stagger: 0.1 }, 0.15)
-      .to(innerWalls, { strokeDashoffset: 0, duration: 0.8, ease: 'none', stagger: 0.1 }, 0.6)
-      .to(doors, { strokeDashoffset: 0, duration: 0.5, ease: 'none', stagger: 0.07 }, 1.05)
-      .to(dims, { strokeDashoffset: 0, duration: 0.6, ease: 'none', stagger: 0.06 }, 1.15)
-      .to(planLabels, { autoAlpha: 1, duration: 0.6, stagger: 0.07 }, 1.3)
-      .to(words, { yPercent: 0, duration: 1.05, ease: 'power3.out', stagger: 0.08 }, 0.3)
-      .to(body, { autoAlpha: 1, y: 0, duration: 0.85, ease: 'power3.out' }, 0.8)
-      .to(planPhoto, { clipPath: 'inset(0 0 0% 0)', duration: 1.1, ease: 'power3.inOut' }, 0.9)
-      .to(planImg, { filter: 'grayscale(0)', scale: 1, duration: 1.4, ease: 'power2.out' }, 1.05)
-      .to(ticks, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.06 }, 1.2)
-      .to(indexLinks, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.05 }, 1.35)
-      .to(titleCells, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.06 }, 1.45);
-  });
 }
 
 /**

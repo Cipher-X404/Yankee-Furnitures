@@ -5,6 +5,7 @@
 
 import { initGSAP, gsap } from './gsap-config.js';
 import { prefersReducedMotion } from '@utils/device.js';
+import { mediaSize } from '@data/media-dims.js';
 
 /**
  * Sets initial static font states (COLLECTIONS and ABOUT in serif; others in sans).
@@ -97,13 +98,40 @@ export function animateDropdown(wrapEl, expand) {
  * @param {string} nextSrc
  * @param {string} nextAlt
  */
+export function swapNavPreview(imgEl, nextSrc, nextAlt) {
+  const dims = mediaSize(nextSrc);
+  const isArt = nextSrc.startsWith('/images/art/');
+  const isRoom = nextSrc.startsWith('/images/rooms/');
+  const thumbPath = isArt
+    ? `/images/art/thumbs/${nextSrc.split('/').pop()}`
+    : isRoom
+      ? `/images/rooms/thumbs/${nextSrc.split('/').pop()}`
+      : null;
+  const thumbDims = thumbPath ? mediaSize(thumbPath) : null;
+  imgEl.src = nextSrc;
+  if (nextAlt) imgEl.alt = nextAlt;
+  if (dims) {
+    imgEl.width = dims.width;
+    imgEl.height = dims.height;
+  } else {
+    imgEl.removeAttribute('width');
+    imgEl.removeAttribute('height');
+  }
+  if (thumbDims && dims) {
+    imgEl.srcset = `${thumbPath} ${thumbDims.width}w, ${nextSrc} ${dims.width}w`;
+    imgEl.sizes = '(min-width: 48rem) 26vw, 100vw';
+  } else {
+    imgEl.removeAttribute('srcset');
+    imgEl.removeAttribute('sizes');
+  }
+}
+
 export function animatePreviewImage(imgEl, nextSrc, nextAlt) {
   if (!imgEl || !nextSrc || imgEl.dataset.activeSrc === nextSrc) return;
   imgEl.dataset.activeSrc = nextSrc;
 
   if (prefersReducedMotion()) {
-    imgEl.src = nextSrc;
-    if (nextAlt) imgEl.alt = nextAlt;
+    swapNavPreview(imgEl, nextSrc, nextAlt);
     return;
   }
 
@@ -114,8 +142,7 @@ export function animatePreviewImage(imgEl, nextSrc, nextAlt) {
     duration: 0.16,
     ease: 'power2.in',
     onComplete: () => {
-      imgEl.src = nextSrc;
-      if (nextAlt) imgEl.alt = nextAlt;
+      swapNavPreview(imgEl, nextSrc, nextAlt);
       gsap.to(imgEl, {
         opacity: 1,
         scale: 1,

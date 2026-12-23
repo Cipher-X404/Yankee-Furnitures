@@ -8,18 +8,18 @@
 
 import { initPage } from '@scripts/main.js';
 import { createScopedAnimation, refreshScrollTriggers } from '@animations/animation-utils.js';
-import { initSmoothScroll } from '@animations/scroll-animations.js';
 import { initMagneticTargets } from '@components/shared/custom-cursor.js';
 import { mountEdgeBlurMarqueeHero } from '@components/gallery/edge-blur-marquee-hero.js';
 import { initGalleryArchive } from '@components/gallery/contact-sheet.js';
 import { mountGalleryMotionReels } from '@components/gallery/motion-reels.js';
 import { GALLERY_MARQUEE_ROWS } from '@data/gallery.js';
-import { qs } from '@utils/dom.js';
+import { getActiveMain } from '@utils/dom.js';
 
-initPage({
+export function mount() {
+  initPage({
   pageId: 'gallery',
   onInit: () => {
-    const mainEl = qs('#main-content');
+    const mainEl = getActiveMain();
     const cleanups = [];
 
     // S1: WebGL Edge Blur Marquee Hero (adapted to Yankee Furniture's Vanilla JS stack)
@@ -72,10 +72,6 @@ initPage({
     });
 
     refreshScrollTriggers();
-    initSmoothScroll({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    });
 
     return () => {
       cleanups.forEach((fn) => fn());
@@ -83,3 +79,5 @@ initPage({
     };
   },
 });
+}
+

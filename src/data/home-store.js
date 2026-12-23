@@ -1,7 +1,7 @@
 /**
  * Yankee Furniture — Index Page Commerce & Editorial Data
- * Single source of truth for the rebuilt homepage below the hero.
- * Indicative seed prices (NGN) and lead times — replace with live catalogue records.
+ * Single source of truth for the homepage below the mansion hero.
+ * Indicative prices in NGN; all imagery is bundled locally in /images.
  */
 
 export const HOME_CRAFT_LEDGER = [
@@ -20,11 +20,17 @@ export const HOME_CRAFT_LEDGER = [
   {
     index: '03',
     title: 'Objects & Decor',
-    meta: 'Carved marble, brushed brass, stoneware & linen',
+    meta: 'Carved stone, brushed brass, stoneware & linen',
     href: '/collections/decor/',
   },
   {
     index: '04',
+    title: 'Paintings & Portraits',
+    meta: 'Original oil paintings & portraits painted from your photos',
+    href: '/collections/paintings/',
+  },
+  {
+    index: '05',
     title: 'Interior Commissions',
     meta: 'Floor plans, custom millwork & full room styling',
     href: '/collections/interior-design/',
@@ -33,14 +39,14 @@ export const HOME_CRAFT_LEDGER = [
 
 export const HOME_OPENING_MEDIA = {
   primary: {
-    url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80',
-    alt: 'Warm contemporary living room anchored by a tailored low-profile sofa and sculptural side tables',
-    caption: 'Plate 01 — The Living Alcove, Owerri Showroom',
+    url: '/images/rooms/living-boucle.webp',
+    alt: 'Curved cream bouclé sofa and matching rounded accent chair on a pale rug in a sunlit room',
+    caption: 'Cream bouclé sofa and rounded accent chair on a woven rug',
   },
   secondary: {
-    url: 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=1000&q=80',
-    alt: 'Sculpted lounge armchair crafted with curved upholstery and solid timber base',
-    caption: 'Plate 02 — Hand-finished joinery & silhouette study',
+    url: '/images/rooms/chair-window.webp',
+    alt: 'Hand-woven rattan accent chair with a cream cushion in a bright bay window',
+    caption: 'Woven cane chair in afternoon window light',
   },
 };
 
@@ -51,6 +57,7 @@ export const HOME_EDITION_FILTERS = [
   { id: 'accent-chairs', label: 'Accent Chairs' },
   { id: 'lighting', label: 'Lighting' },
   { id: 'decor', label: 'Objects' },
+  { id: 'paintings', label: 'Paintings' },
 ];
 
 export const HOME_EDITIONS = [
@@ -61,16 +68,15 @@ export const HOME_EDITIONS = [
     categoryLabel: 'Living Room',
     price: 3850000,
     priceNote: 'From',
-    availability: 'In Showroom',
-    leadTime: 'Ready to deliver',
-    material: 'Performance Velvet · Brushed Brass · Kiln-Dried Iroko',
+    availability: 'Made to Order',
+    leadTime: '5–7 weeks',
+    material: 'Performance Velvet · Brushed Brass · Kiln-Dried Hardwood',
     dimensions: 'W 280 × D 104 × H 74 cm',
     story: 'Deep feather-wrapped seating cut and stitched by hand in Owerri for slow evenings.',
     featured: true,
     route: '/collections/living-room/',
-    image:
-      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1600&q=80',
-    alt: 'Deep upholstered luxury sofa framed in a softly lit room',
+    image: '/images/rooms/living-emerald.webp',
+    alt: 'Deep emerald velvet sectional sofa in a double-height architectural living room',
   },
   {
     id: 'gathering-table',
@@ -80,15 +86,14 @@ export const HOME_EDITIONS = [
     price: 2950000,
     priceNote: 'From',
     availability: 'Made to Order',
-    leadTime: '4–6 weeks',
-    material: 'Solid Oiled Oak · Concealed Steel Spine',
+    leadTime: '5–7 weeks',
+    material: 'Solid Oiled Oak or Walnut · Extension Leaves',
     dimensions: 'L 240–360 × W 105 × H 76 cm',
-    story: 'Extends smoothly from six seats to twelve without disturbing the balance of the room.',
+    story: 'Extends smoothly for everyday dinners or twelve at Christmas without losing balance.',
     featured: false,
     route: '/collections/dining/',
-    image:
-      'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Long solid timber dining table arranged with sculptural chairs',
+    image: '/images/rooms/dining-table.webp',
+    alt: 'Solid walnut dining table with upholstered dining chairs beside tall windows',
   },
   {
     id: 'the-reader',
@@ -99,14 +104,13 @@ export const HOME_EDITIONS = [
     priceNote: 'Each',
     availability: 'In Showroom',
     leadTime: 'Ready to deliver',
-    material: 'Tailored Bouclé · Solid Walnut Legs',
-    dimensions: 'W 72 × D 76 × H 79 cm',
+    material: 'Cognac Leather · Solid Timber Legs',
+    dimensions: 'W 74 × D 82 × H 88 cm',
     story: 'Low-slung pitch tuned for lamplight, quiet corners, and hours without shifting.',
     featured: false,
     route: '/collections/accent-chairs/',
-    image:
-      'https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Sculptural single lounge chair in warm studio light',
+    image: '/images/rooms/chair-reader.webp',
+    alt: 'Cognac leather lounge armchair beside a bright window with framed prints',
   },
   {
     id: 'solstice-pendant',
@@ -117,14 +121,13 @@ export const HOME_EDITIONS = [
     priceNote: 'Each',
     availability: 'In Showroom',
     leadTime: 'Ready to deliver',
-    material: 'Powder-Coated Aluminum · Warm Opal Diffuser · 2700K',
-    dimensions: 'Ø 52 × H 38 cm · Drop adjustable',
+    material: 'Brushed Brass · Warm 2700K Diffuser',
+    dimensions: 'Ø 52 cm · Adjustable drop',
     story: 'Casts warm downward pools over dining tables and quiet foyers, wired for smooth dimming.',
     featured: false,
     route: '/collections/lighting/',
-    image:
-      'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Minimalist warm brass pendant lamp casting soft evening light',
+    image: '/images/rooms/lamp-pendant.webp',
+    alt: 'Saucer-shaped brushed brass pendant lamp glowing against a dark charcoal wall',
   },
   {
     id: 'orbit-coffee-table',
@@ -135,32 +138,30 @@ export const HOME_EDITIONS = [
     priceNote: 'From',
     availability: 'Made to Order',
     leadTime: '3–4 weeks',
-    material: 'Honed Travertine · Dark Oak Plinth',
+    material: 'Honed Travertine',
     dimensions: 'Ø 115 × H 34 cm',
     story: 'Low stone mass that anchors soft seating without visually crowding the floor.',
     featured: false,
     route: '/collections/living-room/',
-    image:
-      'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Architectural low coffee table in a minimalist living room',
+    image: '/images/rooms/living-coffee-table.webp',
+    alt: 'Sculptural stacked-ledge travertine coffee table in a quiet stone-grey room',
   },
   {
     id: 'still-vase-set',
-    name: 'The Still Vessel Trio',
+    name: 'The Still Vase',
     category: 'decor',
     categoryLabel: 'Objects',
-    price: 215000,
-    priceNote: 'Set of 3',
+    price: 145000,
+    priceNote: 'Each',
     availability: 'In Showroom',
     leadTime: 'Same-day pickup',
-    material: 'Matte Stoneware · Raw Mineral Glaze',
-    dimensions: 'H 18 / 26 / 34 cm',
-    story: 'Wheel-thrown vessels finished quiet enough to sit beside stone, brass, or bare oak.',
+    material: 'Matte Stoneware · Mineral Glaze',
+    dimensions: 'H 32 × W 22 cm',
+    story: 'Sculptural arch form finished quiet enough to sit beside stone, brass, or bare oak.',
     featured: false,
     route: '/collections/decor/',
-    image:
-      'https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Minimal stoneware vase and sculptural decor objects on a warm surface',
+    image: '/images/rooms/decor-vase.webp',
+    alt: 'Arch-shaped matte stoneware vase with a delicate pink blossom branch',
   },
   {
     id: 'pool-floor-lamp',
@@ -171,14 +172,47 @@ export const HOME_EDITIONS = [
     priceNote: 'Each',
     availability: 'In Showroom',
     leadTime: 'Ready to deliver',
-    material: 'Satin Brass · Heavy Marble Base · Linen Shade',
-    dimensions: 'H 168 × Ø 40 cm',
+    material: 'Blackened Steel · Warm LED',
+    dimensions: 'H 168 cm',
     story: 'Turns a dark corner into a room of its own the moment dusk settles.',
     featured: false,
     route: '/collections/lighting/',
-    image:
-      'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Architectural floor lamp casting a warm directional cone of light',
+    image: '/images/rooms/lamp-floor.webp',
+    alt: 'Slender floor lamp casting a warm golden wash over framed art on a dark wall',
+  },
+  {
+    id: 'art-mother-child',
+    name: 'Where I Begin',
+    category: 'paintings',
+    categoryLabel: 'Original Painting',
+    price: 2200000,
+    priceNote: 'Original · 1 of 1',
+    availability: 'In Showroom',
+    leadTime: 'Ready to hang',
+    material: 'Oil on Canvas · Solid Oak Frame with Linen Mat',
+    dimensions: '100 × 125 cm',
+    story: 'A mother and child painted in warm ochre light — an heirloom original, or the spirit of your own family commission.',
+    featured: false,
+    route: '/collections/paintings/#salon-wall',
+    image: '/images/art/portrait-mother-child.webp',
+    alt: 'Oil portrait of a mother in rust-patterned headwrap holding her smiling child',
+  },
+  {
+    id: 'art-couple-portrait',
+    name: 'Two Become One',
+    category: 'paintings',
+    categoryLabel: 'Original Painting',
+    price: 2400000,
+    priceNote: 'Original · 1 of 1',
+    availability: 'In Showroom',
+    leadTime: 'Ready to hang',
+    material: 'Oil on Canvas · Antique Gold Frame',
+    dimensions: '96 × 120 cm',
+    story: 'Navy embroidery, coral beads and terracotta lace in an oil portrait, or a new portrait painted from your photographs.',
+    featured: false,
+    route: '/collections/paintings/#salon-wall',
+    image: '/images/art/portrait-couple.webp',
+    alt: 'Oil portrait of a couple in navy agbada and terracotta traditional wedding attire',
   },
 ];
 
@@ -187,130 +221,132 @@ export const HOME_DEPARTMENTS = [
     id: 'living-room',
     index: '01',
     name: 'Living Room',
-    subtitle: 'Modular sofas, coffee tables, consoles & woven rugs',
-    count: '12 Pieces',
+    subtitle: 'Tailored sofas, travertine tables, consoles & woven rugs',
+    count: '5 Pieces',
     url: '/collections/living-room/',
-    image:
-      'https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Structured luxury sofa in a calm living room setting',
+    image: '/images/rooms/living-alcove-portrait.webp',
+    alt: 'Emerald velvet sofa in a warm plaster room with arched niches',
   },
   {
     id: 'dining',
     index: '02',
     name: 'Dining',
-    subtitle: 'Extension tables, upholstered seating & credenzas',
-    count: '09 Pieces',
+    subtitle: 'Extension tables, upholstered seating & complete settings',
+    count: '4 Settings & Tables',
     url: '/collections/dining/',
-    image:
-      'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Warm dining room featuring a long solid oak table',
+    image: '/images/rooms/dining-hero.webp',
+    alt: 'Round walnut dining table with cream upholstered chairs in bright garden light',
   },
   {
     id: 'accent-chairs',
     index: '03',
     name: 'Accent Chairs',
-    subtitle: 'Standalone silhouettes shaped for quiet corners',
-    count: '08 Pieces',
+    subtitle: 'Standalone silhouettes shaped for quiet corners and conversation',
+    count: '4 Chairs',
     url: '/collections/accent-chairs/',
-    image:
-      'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Standalone upholstered accent chair in crisp side light',
+    image: '/images/rooms/chair-window.webp',
+    alt: 'Hand-woven rattan accent chair with linen cushion in a sunlit bay window',
   },
   {
     id: 'lighting',
     index: '04',
     name: 'Lighting',
     subtitle: 'Pendants, chandeliers, wall sconces & floor lamps',
-    count: '10 Pieces',
+    count: '5 Fixtures',
     url: '/collections/lighting/',
-    image:
-      'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Suspended warm brass pendant lighting fixture',
+    image: '/images/rooms/lamp-floor.webp',
+    alt: 'Warm brass-toned floor lamp lighting framed prints in a dark room',
   },
   {
     id: 'decor',
     index: '05',
     name: 'Decor & Objects',
-    subtitle: 'Vessels, carved marble bowls, mirrors & textiles',
-    count: '14 Objects',
+    subtitle: 'Vessels, carved stone bowls, brass trays, mirrors & frames',
+    count: '9 Objects',
     url: '/collections/decor/',
-    image:
-      'https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Styled interior shelf with sculptural objects and warm light',
+    image: '/images/rooms/shelf-styled.webp',
+    alt: 'Timber shelves styled with ceramics, framed prints and woven baskets',
+  },
+  {
+    id: 'paintings',
+    index: '06',
+    name: 'Paintings & Portraits',
+    subtitle: 'Original oil paintings & portraits painted from your photos',
+    count: 'Originals & Commissions',
+    url: '/collections/paintings/',
+    image: '/images/art/portrait-regal.webp',
+    alt: 'Oil portrait of a woman wearing a rust-orange gele headwrap',
   },
   {
     id: 'interior-design',
-    index: '06',
+    index: '07',
     name: 'Interior Design',
-    subtitle: 'End-to-end room architecture, sourcing & installation',
+    subtitle: 'End-to-end room architecture, custom furniture & styling',
     count: 'Full Service',
     url: '/collections/interior-design/',
-    image:
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Complete bespoke luxury living interior curated by Yankee Furniture',
+    image: '/images/rooms/material-swatches.webp',
+    alt: 'Design studio moodboard of fabric weaves, stone and timber samples',
   },
 ];
 
 export const HOME_RESIDENCY = {
-  eyebrow: '04 / Featured Commission · Owerri',
-  title: 'The Okafor Living Room',
-  quote: '“We asked for a living room. We got the one room where everyone stays until midnight.”',
+  eyebrow: '05 / Styling Study · Concept Setting',
+  title: 'The Art-Led Living Room',
+  quote:
+    'Built around tall daylight and original colour, combining deep seating, low stone tables and warm evening light for rooms people do not rush to leave.',
   brief:
-    'Built around floor-to-ceiling daylight for a family of five—combining deep tailored seating, low honed stone, and warm evening illumination so nobody ever perches.',
-  location: 'New Owerri · Completed 2024',
+    'A studio styling study showing how our collections sit together: leather or velvet seating, low tables, warm 2700K lamps and original paintings from The Salon. Pieces are sold individually or planned together.',
+  location: 'Concept setting · styling study',
   primaryImage: {
-    url: 'https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=1400&q=80',
-    alt: 'Complete Okafor residence living space styled with tailored seating and natural light',
+    url: '/images/rooms/living-cognac.webp',
+    alt: 'Concept setting with cognac leather sofa beside tall windows in a sunlit lounge',
   },
   detailImages: [
     {
-      url: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=900&q=80',
-      alt: 'Sculpted lounge corner detail inside the Okafor residence',
-      caption: 'Corner Study',
+      url: '/images/art/portrait-mother-child.webp',
+      alt: 'Original oil portrait of a mother and child in warm ochre light from The Salon',
+      caption: 'From The Salon · Original Oil',
     },
     {
-      url: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80',
-      alt: 'Evening lighting atmosphere across the seating zone',
+      url: '/images/rooms/lamp-floor.webp',
+      alt: 'Warm floor lamp casting amber light across framed art and dark timber panelling',
       caption: '2700K Lighting Plan',
     },
   ],
-  pieceIds: ['owerri-sofa', 'orbit-coffee-table', 'pool-floor-lamp'],
+  pieceIds: ['owerri-sofa', 'orbit-coffee-table', 'art-mother-child'],
 };
 
 export const HOME_MATERIALS = [
   {
     index: 'M.01',
     name: 'Natural Timber & Woven Cane',
-    origin: 'Timber Workshop · Owerri',
-    note: 'Kiln-dried hardwoods paired with breathable hand-woven cane and warm linen drapery.',
-    image:
-      'https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1100&q=80',
-    alt: 'Warm natural timber bed frame, woven pendant light, and layered linen textiles',
+    origin: 'Timber & Weaving Bench · Owerri',
+    note: 'Kiln-dried hardwoods paired with breathable hand-woven cane and warm linen cushions.',
+    image: '/images/rooms/chair-window.webp',
+    alt: 'Hand-woven rattan chair with linen cushion in bright natural daylight',
   },
   {
     index: 'M.02',
-    name: 'Matte Steel & Brass Fittings',
-    origin: 'Architectural Hardware',
-    note: 'Weighted bases, clean powder-coated shades, and solid metal joints built for decades of daily switching.',
-    image:
-      'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1100&q=80',
-    alt: 'Architectural matte steel floor lamp photographed against a pale wall',
+    name: 'Brushed Brass & Metalwork',
+    origin: 'Metal Finishing · Owerri',
+    note: 'Spun brass pendants and warm metallic shades brushed until they glow without harshness.',
+    image: '/images/rooms/lamp-pendant.webp',
+    alt: 'Brushed brass saucer pendant lamp photographed against a dark background',
   },
   {
     index: 'M.03',
     name: 'Oiled Oak & Tailored Seating',
     origin: 'Dining & Upholstery Atelier',
     note: 'Solid wood tables oiled to soften with use, paired with dense upholstery chosen for family life.',
-    image:
-      'https://images.unsplash.com/photo-1544457070-4cd773b4d71e?auto=format&fit=crop&w=1100&q=80',
-    alt: 'Solid oak round dining table surrounded by tailored upholstered chairs',
+    image: '/images/rooms/dining-everyday.webp',
+    alt: 'Solid oak dining table with wooden benches and chairs in daylight',
   },
 ];
 
 export const HOME_ASSURANCES = [
   {
     index: '01',
-    title: 'White-Glove Delivery',
+    title: 'Delivery & placement',
     detail:
       'Scheduled delivery, room placement, full assembly, and packaging removal across Owerri and nationwide.',
   },
@@ -318,27 +354,26 @@ export const HOME_ASSURANCES = [
     index: '02',
     title: 'Custom Dimensions',
     detail:
-      'Adjust sofa spans, dining lengths, stone tops, and upholstery shades to suit your exact floor plan.',
+      'Adjust sofa spans, dining lengths, stone tops, frame finishes and canvas sizes to suit your exact wall or floor plan.',
   },
   {
     index: '03',
     title: 'Private Showroom Visit',
     detail:
-      'Inspect grain, sit every frame, and test lighting warmth at 24 Egbu Road before committing to an order.',
+      'Inspect grain, sit every frame, and see original paintings in natural daylight at 24 Egbu Road before committing.',
   },
   {
     index: '04',
-    title: 'Trade & Architects',
+    title: 'Art & Corporate Commissions',
     detail:
-      'Dedicated specification sheets, finish samples, and realistic build schedules for residential studios.',
+      'Family portraits painted to order, hotel and boardroom art programmes, with reference previews before final painting.',
   },
 ];
 
 export const HOME_SHOWROOM_STAGE = {
-  eyebrow: '24 Egbu Road · Owerri · Mon–Sat, 9AM–6PM',
-  title: 'Sit in it before you decide.',
-  copy: 'Photographs show proportion. Only the showroom reveals how deep a seat feels and how brass warms at dusk.',
-  image:
-    'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=2000&q=80',
-  alt: 'Wide architectural view of the Yankee Furniture showroom interior in warm evening light',
+  eyebrow: '07 / Showroom · 24 Egbu Road · Mon–Sat, 9AM–6PM',
+  title: 'Sit in it in our Owerri showroom.',
+  copy: 'Photographs show proportion. Only the showroom reveals how deep a seat feels, how brass warms at dusk, and how real oil texture catches the light.',
+  image: '/images/rooms/foyer-chandelier.webp',
+  alt: 'Double-height architectural interior with sculptural lighting and tailored seating',
 };
