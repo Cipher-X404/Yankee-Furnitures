@@ -34,6 +34,7 @@ export function initGlobalRuntime({ pageId } = {}) {
   initScrollAnimations();
   initCustomCursor();
   initWishlistCounter();
+  stopPaintingTilt = initPaintingTilt();
 
   window.addEventListener('pagehide', cleanupGlobalRuntime, { once: true });
   isGlobalInitialized = true;

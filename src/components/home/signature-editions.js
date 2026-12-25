@@ -249,6 +249,11 @@ export function initSignatureEditions(parent) {
   };
 
   const revealPlates = (plates, immediate = false) => {
+    // This section stages its own plate reveal — keep the site-wide
+    // Measured Reveal from double-animating the same works.
+    plates.forEach((plate) => {
+      plate.dataset.yfHandled = '1';
+    });
     withMotionGuard(
       () => {
         const frames = plates.map((p) => p.querySelector('.yfh-edition__frame'));

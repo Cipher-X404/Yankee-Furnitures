@@ -119,21 +119,8 @@ export function initHomePaintings(parent) {
 
   parent.appendChild(section);
 
-  if (!prefersReducedMotion()) {
-    gsap.from(workList.length ? wallRow.querySelectorAll('.yhp__piece') : [], {
-      y: 30,
-      autoAlpha: 0,
-      duration: 0.9,
-      stagger: 0.12,
-      ease: 'power3.out',
-      clearProps: 'all',
-      scrollTrigger: {
-        trigger: section,
-        start: 'top 82%',
-        once: true,
-      },
-    });
-  }
+  // Entrance is staged by the site-wide Measured Reveal cascade
+  // (scroll-reveal.js) on every page — no local generic fade here.
 
   return () => {};
 }

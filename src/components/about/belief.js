@@ -3,22 +3,22 @@
  *
  * S2 The Belief — the workshop manifesto written as measured specification
  * clauses; a hairline measure draws beside each one as it is read.
- * S3 The Hands — the makers as a kinetic station register. On a fine pointer
- * the register behaves like a drawn schedule: hovering a station lights it,
- * dims the rest, and floats that station's plate to the cursor. Below the
- * desktop breakpoint (or when motion is reduced) the same register becomes a
- * tap-to-open accordion, so the plates are never lost.
+ * S3 The Hands — THE PEOPLE of the house: named offices (the House Manager,
+ * two Salon Artists, the Interior Designer, the Client Coordinator). This
+ * register is about people, not benches — nobody is labelled by a tool or
+ * a making trade. On a fine pointer, hovering a person floats their
+ * portrait plate to the cursor; clicking opens their card on any device.
  * S4 Specimen — the schedule of materials and the workshop record, on paper.
  *
  * Animations (ANIMATIONS.md):
- *   - §1  Magnetic-free cursor-tracked Image Preview — the station plate
+ *   - §1  Magnetic-free cursor-tracked Image Preview — the portrait plate
  *   - §3.1 Clip-Path Image Reveal — the plate opens like a drawing
- *   - §4.2 Masked Text Reveal — clause statements, register title & maker voices
+ *   - §4.2 Masked Text Reveal — clause statements, register title & voices
  *   - §4.5 Letter Spacing — clause numerals settle into place
  */
 
 import { createElement, on } from '@utils/dom.js';
-import { roomImg } from '@components/collection-worlds/shared.js';
+import { roomImg, localImg } from '@components/collection-worlds/shared.js';
 import { withMotionGuard } from '@animations/animation-utils.js';
 import { gsap } from '@animations/gsap-config.js';
 import { debounce, hasFinePointer, prefersReducedMotion } from '@utils/device.js';
@@ -48,65 +48,84 @@ const CLAUSES = [
 ];
 
 /**
- * Four craft stations of the house — described by the work done at each bench and
- * easel, never by invented personal biographies or unverified founding dates.
+ * The people behind the house — named, with the office each person holds.
+ * Portraits are studio placeholders for the house team photography.
  */
-const MAKERS = [
+const PEOPLE = [
   {
-    code: 'ST-01',
-    name: 'Cabinetmaking and joinery',
-    role: 'TIMBER BENCH',
-    tenure: 'Oak · walnut · hardwood',
-    line: 'Sofa frames, tables, sideboards and joinery cut to size.',
+    code: '01',
+    name: 'Adaeze Okonkwo',
+    role: 'HOUSE MANAGER',
+    office: 'House Manager',
+    line: 'Visits, the diary and deliveries — the run of the house.',
+    duties: ['Showroom visits', 'The house diary', 'Delivery schedule'],
     bio:
-      'Hardwood frames and solid timber tops are dimensioned from drawings, jointed with mortise ' +
-      'and tenon or dowels, and dry-fitted on the bench before glue-up. Edges are sanded smooth by ' +
-      'hand so oiled finishes settle evenly into the grain.',
-    voice: 'Grain direction decides where a joint belongs and how a board stays flat.',
-    image: '/images/rooms/dining-everyday.webp',
-    alt: 'Solid light oak dining table and matching sideboard in daylight',
+      'Adaeze runs the house day to day: the showroom diary, who is on the desk, and the delivery ' +
+      'schedule into your home. If a plan changes, she is the person who makes the new date real — ' +
+      'and the first name the desk gives you when you need an answer fast.',
+    voice: 'A house runs well when the diary, the desk and the van all say the same thing.',
+    image: '/images/team/adaeze-manager.webp',
+    alt: 'Studio portrait of Adaeze Okonkwo, House Manager at Yankee Furnitures',
   },
   {
-    code: 'ST-02',
-    name: 'Upholstery and cloth',
-    role: 'UPHOLSTERY BENCH',
-    tenure: 'Velvet · bouclé · linen',
-    line: 'Foam wrapped, cloth cut and seams stitched by hand.',
+    code: '02',
+    name: 'Chiamaka Eze',
+    role: 'ARTIST · PORTRAITS',
+    office: 'Artist — Portraits',
+    line: 'Portrait commissions painted from your photographs.',
+    duties: ['Portrait commissions', 'Sketch approvals', 'Family photographs'],
     bio:
-      'Seat cushions are cut to firmness for everyday sitting and wrapped so corners hold their ' +
-      'shape. Velvet, bouclé and woven fabrics are matched at the seams, pulled evenly over the ' +
-      'frame and finished with neat piping and hidden fixings.',
-    voice: 'A seat should hold its shape after the tenth person has got up from it.',
-    image: '/images/rooms/living-boucle.webp',
-    alt: 'Curved cream bouclé sofa and rounded bouclé armchair showing woven texture',
+      'Chiamaka paints the house’s portrait commissions in oil — anniversaries, parents, grandparents, ' +
+      'children — from the photographs you send. Every commission begins as a drawn sketch for your ' +
+      'approval, so the likeness is agreed before paint touches canvas.',
+    voice: 'Likeness is proportion and light long before it is detail.',
+    image: '/images/team/chiamaka-artist.webp',
+    alt: 'Studio portrait of Chiamaka Eze, portrait artist at Yankee Furnitures',
   },
   {
-    code: 'ST-03',
-    name: 'Timber finish and brass',
-    role: 'FINISHING BENCH',
-    tenure: 'Oiled timber · brushed brass',
-    line: 'Oil finishes, brass hardware and final inspection.',
+    code: '03',
+    name: 'Ibrahim Musa',
+    role: 'ARTIST · PAINTINGS',
+    office: 'Artist — Paintings',
+    line: 'Original Salon paintings, and framing chosen to suit the work.',
+    duties: ['Salon originals', 'Framing choices', 'Hanging advice'],
     bio:
-      'Timber surfaces are finished with oil rather than a thick plastic-looking film, keeping ' +
-      'the feel of the wood under the hand. Brass pendants, legs and handles are brushed to an ' +
-      'even sheen and checked with every hinge, runner and fixing before wrapping.',
-    voice: 'Open-grain timber and brushed brass get better the more they are lived with.',
-    image: '/images/rooms/living-console.webp',
-    alt: 'Warm oak sideboard with slatted doors and styled objects on top',
+      'Ibrahim paints the original works on the Salon wall and advises on size, moulding and placement ' +
+      'once a painting has found its room. His landscapes and still lifes are built in slow oil layers ' +
+      'for Nigerian light — made to be lived with for generations, not seasons.',
+    voice: 'A painting should hold a wall the way daylight holds a room.',
+    image: '/images/team/ibrahim-artist.webp',
+    alt: 'Studio portrait of Ibrahim Musa, painter at Yankee Furnitures',
   },
   {
-    code: 'ST-04',
-    name: 'Oil painting and framing',
-    role: 'PAINTING STUDIO',
-    tenure: 'Oil on canvas · mouldings',
-    line: 'Salon paintings, portraits and framing to order.',
+    code: '04',
+    name: 'Ngozi Obi',
+    role: 'INTERIOR DESIGNER',
+    office: 'Interior Designer',
+    line: 'Rooms drawn around how you actually live in them.',
+    duties: ['Room layouts', 'Material choices', 'Placement'],
     bio:
-      'For The Salon we work in oil on primed, stretched canvas, building colour in layers and ' +
-      'allowing drying time between glazes. Commission portraits begin with a drawn composition ' +
-      'from your photographs for your approval before paint goes down.',
-    voice: 'Likeness comes from proportion and light long before small details are added.',
-    image: '/images/rooms/artist-brush.webp',
-    alt: 'Paintbrush applying warm oil paint onto canvas texture',
+      'Ngozi leads the interior design studio: measuring the room, drawing the layout and placing each ' +
+      'piece where the light and the walk through the door say it belongs. She works with the two ' +
+      'artists when a room needs one true focal painting.',
+    voice: 'We measure before we draw, and we draw before we cut.',
+    image: '/images/team/ngozi-designer.webp',
+    alt: 'Studio portrait of Ngozi Obi, Interior Designer at Yankee Furnitures',
+  },
+  {
+    code: '05',
+    name: 'Emeka Nwosu',
+    role: 'CLIENT COORDINATOR',
+    office: 'Client Coordinator',
+    line: 'The WhatsApp desk, visit bookings and delivery updates.',
+    duties: ['WhatsApp enquiries', 'Visit bookings', 'Delivery updates'],
+    bio:
+      'Emeka is the friendly first voice of the house: he answers the WhatsApp line, books your showroom ' +
+      'visit, collects your photographs and room sizes, and keeps you posted while a piece is being ' +
+      'finished and on its way to you.',
+    voice: 'Send the photographs and the doorway sizes — we will take it from there.',
+    image: '/images/team/emeka-coordinator.webp',
+    alt: 'Studio portrait of Emeka Nwosu, Client Coordinator at Yankee Furnitures',
   },
 ];
 
@@ -120,7 +139,7 @@ const RECORD = [
 ];
 
 /**
- * Mounts S2 (belief), S3 (the hands), S4 (specimen).
+ * Mounts S2 (belief), S3 (the hands — the people), S4 (specimen).
  * @param {HTMLElement} parent
  * @returns {() => void} Cleanup callback
  */
@@ -159,26 +178,32 @@ export function initBelief(parent) {
   );
   parent.appendChild(beliefSection);
 
-  /* ---------- S3 — the hands, as a kinetic station register ---------- */
-  const makerEntries = MAKERS.map((maker, index) => {
-    const panelId = `yfa-maker-panel-${index}`;
+  /* ---------- S3 — the hands: the people, as a named register ---------- */
+  const personEntries = PEOPLE.map((person, index) => {
+    const panelId = `yfa-person-panel-${index}`;
 
     const panel = createElement('div', { class: 'yfa-maker__panel', id: panelId, 'aria-hidden': 'true' }, [
       createElement('div', { class: 'yfa-maker__panel-inner' }, [
         createElement('figure', { class: 'yfa-maker__figure' }, [
-          roomImg(maker.image, maker.alt, 'yfa-maker__img', {
-            sizes: '(min-width: 48rem) 44vw, 92vw',
+          localImg(person.image, person.alt, 'yfa-maker__img', {
+            sizes: '(min-width: 48rem) 40vw, 92vw',
+            style: 'width:100%;height:100%;object-fit:cover;object-position:center top;display:block;',
           }),
         ]),
         createElement('div', { class: 'yfa-maker__detail' }, [
           createElement('p', { class: 'yfa-maker__detail-meta' }, [
-            createElement('span', { class: 'yfa-maker__detail-code' }, [maker.code]),
-            createElement('span', { class: 'yfa-maker__detail-tenure' }, [maker.tenure]),
+            createElement('span', { class: 'yfa-maker__detail-code' }, [person.code]),
+            createElement('span', { class: 'yfa-maker__detail-tenure' }, [person.role]),
           ]),
-          createElement('h3', { class: 'yfa-maker__detail-name' }, [maker.name]),
-          createElement('p', { class: 'yfa-maker__detail-role' }, [maker.role]),
-          createElement('p', { class: 'yfa-maker__detail-bio' }, [maker.bio]),
-          createElement('p', { class: 'yfa-maker__voice' }, [maker.voice]),
+          createElement('h3', { class: 'yfa-maker__detail-name' }, [person.name]),
+          createElement('p', { class: 'yfa-maker__detail-role' }, [person.office]),
+          createElement('p', { class: 'yfa-maker__detail-bio' }, [person.bio]),
+          createElement(
+            'ul',
+            { class: 'yfa-maker__duties', 'aria-label': `${person.name} — at the desk for` },
+            person.duties.map((duty) => createElement('li', { class: 'yfa-maker__duty' }, [duty]))
+          ),
+          createElement('p', { class: 'yfa-maker__voice' }, [`“${person.voice}”`]),
         ]),
       ]),
     ]);
@@ -190,11 +215,15 @@ export function initBelief(parent) {
         type: 'button',
         'aria-expanded': 'false',
         'aria-controls': panelId,
+        'aria-label': `${person.name}, ${person.office} — open profile`,
       },
       [
-        createElement('span', { class: 'yfa-maker__code' }, [maker.code]),
-        createElement('span', { class: 'yfa-maker__role' }, [maker.role]),
-        createElement('span', { class: 'yfa-maker__scope' }, [maker.line]),
+        createElement('span', { class: 'yfa-maker__code' }, [person.code]),
+        createElement('span', { class: 'yfa-maker__role' }, [person.name]),
+        createElement('span', { class: 'yfa-maker__scope' }, [
+          createElement('span', { class: 'yfa-maker__office' }, [person.office]),
+          createElement('span', { class: 'yfa-maker__focus' }, [person.line]),
+        ]),
         createElement('span', { class: 'yfa-maker__glyph', 'aria-hidden': 'true' }, [
           createElement('i', { class: 'ri-add-line yfa-maker__glyph-plus' }),
           createElement('i', { class: 'ri-subtract-line yfa-maker__glyph-minus' }),
@@ -203,13 +232,13 @@ export function initBelief(parent) {
     );
 
     const item = createElement('li', { class: 'yfa-maker' }, [row, panel]);
-    return { maker, item, row, panel };
+    return { person, item, row, panel };
   });
 
   const registerList = createElement(
     'ul',
     { class: 'yfa-makers__list' },
-    makerEntries.map((entry) => entry.item)
+    personEntries.map((entry) => entry.item)
   );
 
   const makersTitle = createElement('h2', { class: 'yfa-makers__title' }, [
@@ -223,22 +252,22 @@ export function initBelief(parent) {
       id: handsMeta.id,
       'data-about-section': handsMeta.key,
       class: 'yf-room yfa-makers',
-      'aria-label': 'The hands — the makers',
+      'aria-label': 'The hands — the people of the house',
     },
     [
       createElement('div', { class: 'container-shell' }, [
         createElement('header', { class: 'yfa-makers__intro' }, [
-          createElement('p', { class: 'yf-eyebrow' }, ['The bench · Four stations']),
+          createElement('p', { class: 'yf-eyebrow' }, ['The people · Five offices']),
           createElement('div', { class: 'yfa-makers__intro-row' }, [
             makersTitle,
             createElement('span', { class: 'yfa-makers__rule', 'aria-hidden': 'true' }),
-            createElement('p', { class: 'yfa-makers__note' }, ['Workshop · Owerri, NG']),
+            createElement('p', { class: 'yfa-makers__note' }, ['Named people · Owerri, NG']),
           ]),
         ]),
         createElement('div', { class: 'yfa-makers__head', 'aria-hidden': 'true' }, [
-          createElement('span', {}, ['STATION']),
-          createElement('span', {}, ['ROLE']),
-          createElement('span', {}, ['SCOPE']),
+          createElement('span', {}, ['NO.']),
+          createElement('span', {}, ['PERSON']),
+          createElement('span', {}, ['OFFICE']),
           createElement('span'),
         ]),
         registerList,
@@ -247,7 +276,7 @@ export function initBelief(parent) {
   );
   parent.appendChild(makersSection);
 
-  /* ---------- S3 — the floating plate ---------- */
+  /* ---------- S3 — the floating portrait plate ---------- */
   const plateCode = createElement('span', { class: 'yfa-maker__plate-code' });
   const plateRole = createElement('span', { class: 'yfa-maker__plate-role' });
   const plateImg = createElement('img', {
@@ -314,7 +343,7 @@ export function initBelief(parent) {
   );
   parent.appendChild(specimenSection);
 
-  /* ---------- S3 interactions — register, plate & accordion ---------- */
+  /* ---------- S3 interactions — register, portrait plate & accordion ---------- */
   const localCleanups = [];
   const desktopQuery = window.matchMedia('(min-width: 48rem)');
   const plateAvailable = () =>
@@ -328,8 +357,8 @@ export function initBelief(parent) {
   const measurePlate = () => {
     if (plateW) return;
     const rect = plate.getBoundingClientRect();
-    plateW = rect.width || 336;
-    plateH = rect.height || 252;
+    plateW = rect.width || 280;
+    plateH = rect.height || 350;
   };
 
   const placePlate = (clientX, clientY, immediate) => {
@@ -356,13 +385,13 @@ export function initBelief(parent) {
     if (!desktopQuery.matches || !plateAvailable()) return;
     if (document.body.dataset.navState === 'open') return;
 
-    const entry = makerEntries[index];
-    plateCode.textContent = entry.maker.code;
-    plateRole.textContent = entry.maker.role;
+    const entry = personEntries[index];
+    plateCode.textContent = entry.person.role;
+    plateRole.textContent = entry.person.name;
 
-    if (plateImg.dataset.src !== entry.maker.image) {
-      plateImg.dataset.src = entry.maker.image;
-      plateImg.src = entry.maker.image;
+    if (plateImg.dataset.src !== entry.person.image) {
+      plateImg.dataset.src = entry.person.image;
+      plateImg.src = entry.person.image;
     }
 
     if (!plate.classList.contains('is-visible')) {
@@ -408,7 +437,7 @@ export function initBelief(parent) {
     }
   };
 
-  makerEntries.forEach((entry, index) => {
+  personEntries.forEach((entry, index) => {
     localCleanups.push(
       on(entry.item, 'pointerenter', (event) => {
         activatePlate(index, event.clientX, event.clientY);
@@ -417,11 +446,11 @@ export function initBelief(parent) {
 
     localCleanups.push(
       on(entry.row, 'click', () => {
-        // Clicking a station opens that maker's card — who they are, their role
-        // and their work — on every device. The plate is only a hover preview.
+        // Clicking a person opens their card — who they are, their office
+        // and what the desk comes to them for — on every device.
         const willOpen = !entry.item.classList.contains('is-open');
         if (willOpen) {
-          makerEntries.forEach((other) => {
+          personEntries.forEach((other) => {
             if (other !== entry && other.item.classList.contains('is-open')) {
               setPanelOpen(other, false);
             }
@@ -452,9 +481,6 @@ export function initBelief(parent) {
   );
 
   const syncRegisterMode = () => {
-    // The register is always a working accordion; the floating plate is only a
-    // hover preview on a fine pointer. A resize just re-measures the plate, so
-    // an open maker card is never forced shut.
     plateW = 0;
     deactivatePlate();
   };
@@ -492,7 +518,7 @@ export function initBelief(parent) {
   return () => {
     localCleanups.forEach((fn) => fn());
     gsap.killTweensOf(plate);
-    makerEntries.forEach(({ panel }) => gsap.killTweensOf(panel));
+    personEntries.forEach(({ panel }) => gsap.killTweensOf(panel));
     plate.remove();
   };
 }

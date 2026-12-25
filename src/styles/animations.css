@@ -25,6 +25,29 @@ html.lenis body {
   pointer-events: none;
 }
 
+/* ---- The Measured Reveal: masked words (scroll-reveal.js) ---- */
+.yf-rv-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* breathing room so Cormorant descenders/italics are never clipped */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  padding-right: 0.04em;
+  margin-right: -0.04em;
+}
+
+.yf-rv-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yf-rv-word {
+    transform: none !important;
+  }
+}
+
 /* Respect user reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
