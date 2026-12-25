@@ -4,6 +4,26 @@
  */
 
 export const MEDIA_DIMS = {
+  "/images/team/adaeze-manager.webp": {
+    "width": 900,
+    "height": 1350
+  },
+  "/images/team/chiamaka-artist.webp": {
+    "width": 900,
+    "height": 1350
+  },
+  "/images/team/emeka-coordinator.webp": {
+    "width": 900,
+    "height": 1350
+  },
+  "/images/team/ibrahim-artist.webp": {
+    "width": 900,
+    "height": 1350
+  },
+  "/images/team/ngozi-designer.webp": {
+    "width": 900,
+    "height": 1350
+  },
   "/images/art/portrait-heirloom.webp": {
     "width": 1050,
     "height": 1400

@@ -562,3 +562,41 @@ html body .yf-topbar .yf-nav-bar__logo {
     line-height: 1.15 !important;
   }
 }
+
+/* ==========================================================================
+   Painting-card tilt — "lift the frame off the wall" (tilt-cards.js)
+   The frame leans in 3D under a fine pointer; the label stays on the wall.
+   ========================================================================== */
+.yf-tilt-card {
+  perspective: 1100px;
+}
+
+.yf-tilt-target {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  /* JS drives the transform every frame; CSS must not lag behind it */
+  transition: none !important;
+}
+
+.yf-tilt-glare {
+  position: absolute;
+  inset: -12%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 46% 38% at 50% 50%,
+    rgba(255, 236, 214, 0.34) 0%,
+    rgba(255, 236, 214, 0.1) 46%,
+    transparent 72%
+  );
+  mix-blend-mode: soft-light;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yf-tilt-glare {
+    display: none;
+  }
+}

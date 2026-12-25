@@ -18,6 +18,8 @@
 import { initGlobalRuntime } from './global.js';
 import { applyPageShell } from '@components/layout/page-layout.js';
 import { cleanupPageContexts } from '@animations/gsap-config.js';
+import { initScrollReveals } from '@animations/scroll-reveal.js';
+import { getActiveMain } from '@utils/dom.js';
 
 let pageTeardown = null;
 

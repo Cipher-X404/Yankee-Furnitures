@@ -469,17 +469,25 @@ export function mountNextWorld(parent, currentSlug) {
 }
 
 /**
- * Gentle entrance animation with reduced-motion safety; elements are visible in CSS by default.
+ * Card-cascade entrance in the house reveal grammar: works hinge up from
+ * the baseline like pieces being hung, then release all inline state.
+ * Targets are marked data-yf-handled so the site-wide Measured Reveal
+ * (scroll-reveal.js) never double-animates them. Visible by default in CSS.
  */
 export function gentleReveal(section, selector, options = {}) {
   if (prefersReducedMotion()) return;
   try {
     const targets = Array.from(section.querySelectorAll(selector));
     if (!targets.length) return;
+    targets.forEach((el) => {
+      el.dataset.yfHandled = '1';
+    });
     gsap.from(targets, {
-      y: options.y ?? 26,
+      y: options.y ?? 32,
       autoAlpha: 0,
-      duration: options.duration ?? 0.85,
+      rotationX: 6,
+      transformOrigin: '50% 100%',
+      duration: options.duration ?? 1.05,
       stagger: options.stagger ?? 0.08,
       ease: 'power3.out',
       clearProps: 'all',

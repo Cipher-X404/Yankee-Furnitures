@@ -43,11 +43,10 @@
 @import "./projects-page.css";
 @import "./contact-page.css";
 
-/* 2026 Collection Worlds, Hub, Home Salon & Contact Desk — loaded last */
+/* 2026 Collection Worlds, Hub, Home Salon & Contact — loaded last */
 @import "./worlds-core.css";
 @import "./worlds-rooms.css";
 @import "./worlds-salon.css";
 @import "./collections-hub-v2.css";
 @import "./home-paintings.css";
-@import "./contact-hero-v2.css";
 @import "./polish.css";
