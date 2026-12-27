@@ -18,8 +18,10 @@ import {
 import { initPreloader, destroyPreloader } from '@components/shared/preloader.js';
 import { initCustomCursor, destroyCustomCursor } from '@components/shared/custom-cursor.js';
 import { initWishlistCounter } from '@components/shared/wishlist-counter.js';
+import { initPaintingTilt } from '@animations/tilt-cards.js';
 
 let isGlobalInitialized = false;
+let stopPaintingTilt = null;
 
 /**
  * Bootstraps global application services idempotently.
@@ -47,6 +49,11 @@ export function initGlobalRuntime({ pageId } = {}) {
  */
 export function cleanupGlobalRuntime() {
   if (!isGlobalInitialized) return;
+
+  if (stopPaintingTilt) {
+    stopPaintingTilt();
+    stopPaintingTilt = null;
+  }
 
   destroyPreloader();
   destroyCustomCursor();
