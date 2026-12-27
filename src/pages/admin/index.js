@@ -13,9 +13,12 @@ import { mountAdminDesk } from '@components/admin/admin-shell.js';
 
 initGSAP();
 
-const session = requireSession();
-if (session) {
+async function boot() {
+  const session = await requireSession();
+  if (!session) return;
   document.body.classList.add('yf-admin-body');
   mountAdminDesk(document.getElementById('admin-root'), session);
   initSmoothScroll();
 }
+
+boot();

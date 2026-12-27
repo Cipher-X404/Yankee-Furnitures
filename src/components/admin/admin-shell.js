@@ -1,18 +1,19 @@
 /**
  * Yankee Furniture — The Desk · Shell
- * The admin frame: two corner marks (brand + live Owerri status, session +
- * sign-out), the console-and-stage instrument in the middle, and the
- * activity strip at the foot. Corners, never bars — no sidebar, no top bar.
+ * The admin frame: two corner marks (brand + live Owerri status, and the
+ * public-site door), the console-and-stage instrument in the middle, and
+ * the activity strip at the foot. Corners, never bars — no sidebar, no top
+ * bar.
  */
 
 import { gsap } from '@animations/gsap-config.js';
 import { prefersReducedMotion } from '@utils/device.js';
 import { resolveRoute } from '@utils/path-resolver.js';
-import { ADMIN_VIEWS, setInventoryFilter } from './admin-views.js';
+import { ADMIN_VIEWS, setInventoryFilter, revokeDeskKey } from './admin-views.js';
 import { createConsole } from './admin-console.js';
 import { createActivityStrip } from './admin-activity.js';
 import { advanceOrder, replyEnquiry, orderPieceName } from '@data/admin-data.js';
-import { logout, goToLogin } from './admin-auth.js';
+import { logout, goToLogin, roleCan } from './admin-auth.js';
 import { arrowSVG } from './marks.js';
 
 const OWERRI_TIME = new Intl.DateTimeFormat('en-NG', {
@@ -50,6 +51,8 @@ function deskStatus() {
 }
 
 export function mountAdminDesk(rootEl, session) {
+  const role = session.role;
+
   rootEl.innerHTML = `
     <div class="yf-desk">
       <div class="yf-desk__corner yf-desk__corner--brand" data-reveal-corner>
@@ -95,7 +98,13 @@ export function mountAdminDesk(rootEl, session) {
     session,
     onSignOut: handleSignOut,
     onAction(action, dataset, api) {
+      // Every mutating action re-checks the permission it needs, so a role
+      // without it cannot act even if it reaches the button.
       if (action === 'advance-order') {
+        if (!roleCan(role, 'orders.advance')) {
+          api.echo(`advance ${dataset.id}`, 'your role may not advance orders', true);
+          return;
+        }
         const order = advanceOrder(dataset.id);
         if (order) {
           api.prependActivity({
@@ -108,7 +117,12 @@ export function mountAdminDesk(rootEl, session) {
         }
         return;
       }
+
       if (action === 'reply-enquiry') {
+        if (!roleCan(role, 'enquiries.reply')) {
+          api.echo(`reply ${dataset.id}`, 'your role may not reply', true);
+          return;
+        }
         const enquiry = replyEnquiry(dataset.id);
         if (enquiry) {
           api.prependActivity({
@@ -121,9 +135,32 @@ export function mountAdminDesk(rootEl, session) {
         }
         return;
       }
+
       if (action === 'inventory-filter') {
         setInventoryFilter(dataset.filter || 'all');
         api.rerender();
+        return;
+      }
+
+      if (action === 'revoke-key') {
+        if (!roleCan(role, 'keys.manage')) {
+          api.echo(`revoke ${dataset.id}`, 'your role may not manage keys', true);
+          return;
+        }
+        const revoked = revokeDeskKey(dataset.id);
+        api.echo(
+          `revoke ${dataset.id}`,
+          revoked ? 'key revoked on this device' : 'no such key here',
+          !revoked
+        );
+        if (revoked) {
+          api.prependActivity({
+            subject: dataset.id,
+            event: 'Key revoked on this device',
+            time: 'now',
+          });
+          api.rerender();
+        }
       }
     },
   });
@@ -154,13 +191,4 @@ export function mountAdminDesk(rootEl, session) {
   }, { once: true });
 
   return { consoleApi, activity };
-}
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }

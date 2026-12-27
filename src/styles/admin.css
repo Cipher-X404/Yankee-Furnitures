@@ -1295,6 +1295,88 @@ body.yf-admin-body {
 }
 
 /* ------------------------------------------------------------------ */
+/* Keys entry — the key cabinet and the permission matrix             */
+/* ------------------------------------------------------------------ */
+
+.yf-ledger__empty {
+  padding: 2rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-silver);
+}
+
+.yf-ledger__table--matrix th:last-child {
+  white-space: normal;
+}
+
+.yf-ledger__matrix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.9rem;
+}
+
+.yf-ledger__matrix-cell {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid var(--border-color-subtle);
+  border-radius: 50%;
+  font-size: 0.55rem;
+  line-height: 1;
+  color: color-mix(in srgb, var(--color-silver) 55%, transparent);
+}
+
+.yf-ledger__matrix-cell.is-held {
+  border-color: var(--color-copper);
+  color: var(--color-copper);
+}
+
+/* ------------------------------------------------------------------ */
+/* Threshold notices — the desk stating its own limits plainly        */
+/* ------------------------------------------------------------------ */
+
+.yf-auth__notice {
+  margin: 2.25rem 0 0;
+  padding: 0.9rem 1rem;
+  border-left: 2px solid var(--color-copper);
+  max-width: 26rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--color-silver) 82%, transparent);
+}
+
+.yf-auth__notice-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-extended);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-copper);
+}
+
+.yf-console__locked {
+  margin: 0;
+  padding: 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: var(--color-silver);
+}
+
+/* A join code is read aloud character by character — give it room. */
+.yf-auth__field input[name='inviteCode'] {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ */
 /* Focus, motion, responsiveness                                      */
 /* ------------------------------------------------------------------ */
 

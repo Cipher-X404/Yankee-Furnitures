@@ -6,13 +6,18 @@
  * so there is no sidebar and no top bar anywhere in the admin.
  *
  * Commands: overview · inventory · orders · enquiries · customers ·
- * settings · help · sign out (aliases live on each view). Keys: `/` or
- * ⌘K focuses the line, 1–6 jump to an entry, Esc releases the line.
+ * settings · keys · help · sign out (aliases live on each view). Keys: `/`
+ * or ⌘K focuses the line, 1–6 jump to an entry, Esc releases the line.
+ *
+ * The index only lists entries the keeper's role holds. That gate is
+ * advisory — the browser is the only thing enforcing it — so the desk
+ * states the limitation plainly rather than pretending otherwise.
  */
 
 import { gsap } from '@animations/gsap-config.js';
 import { prefersReducedMotion } from '@utils/device.js';
 import { findViewByCommand } from './admin-views.js';
+import { roleCan } from './admin-auth.js';
 
 const SIGN_OUT_COMMANDS = ['sign out', 'sign-out', 'logout', 'log out', 'exit'];
 
@@ -26,8 +31,35 @@ function escapeHtml(value) {
 }
 
 export function createConsole({ consoleEl, stageEl, views, session, onAction, onSignOut }) {
+  const role = session?.role || 'Showroom';
+  const allowedViews = views.filter((view) => roleCan(role, view.permission));
+
   let activeViewId = null;
   let destroyed = false;
+
+  if (allowedViews.length === 0) {
+    consoleEl.innerHTML = `
+      <div class="yf-console" role="region" aria-label="Desk console">
+        <header class="yf-console__head">
+          <span class="yf-console__title">Console</span>
+          <span class="yf-console__hint">no entries held</span>
+        </header>
+        <p class="yf-console__locked">
+          Your role holds no desk entries. Ask the owner for a code with more.
+        </p>
+      </div>`;
+    stageEl.innerHTML = `
+      <section class="yf-ledger" aria-label="No access">
+        <header class="yf-ledger__head">
+          <p class="yf-ledger__kicker">Entry — The desk is closed</p>
+          <h2 class="yf-ledger__title">Nothing <em>isn't yours to open.</em></h2>
+        </header>
+        <footer class="yf-ledger__footnotes">
+          <p><sup>1</sup> Your role holds no ledger entries. The owner can issue a code that carries more.</p>
+        </footer>
+      </section>`;
+    return { goTo: () => {}, echo: () => {}, setActivityPrepend: () => {}, destroy: () => {} };
+  }
 
   consoleEl.innerHTML = `
     <div class="yf-console" role="region" aria-label="Desk console">
@@ -52,7 +84,7 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
       </form>
 
       <ol class="yf-console__index" aria-label="Desk entries">
-        ${views
+        ${allowedViews
           .map(
             (view) => `
           <li>
@@ -77,7 +109,7 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
       <footer class="yf-console__keeper">
         <p class="yf-console__keeper-name">
           ${escapeHtml(session?.name || 'Desk Keeper')}
-          <span class="yf-console__keeper-role">${escapeHtml(session?.role || 'Keeper')}</span>
+          <span class="yf-console__keeper-role">${escapeHtml(role)}</span>
         </p>
         <button type="button" class="yf-console__signout" data-desk-signout>Sign out</button>
       </footer>
@@ -90,7 +122,13 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
 
   /* ------------------------------ echo ------------------------------ */
 
-  function echo(command, output, isError = false) {
+  /**
+   * @param {string} command
+   * @param {string} output
+   * @param {{isError?: boolean, html?: boolean}} [options]
+   */
+  function echo(command, output, options = {}) {
+    const { isError = false, html = false } = options;
     echoEl.classList.toggle('is-error', isError);
     echoEl.innerHTML = '';
     const cmd = document.createElement('span');
@@ -98,7 +136,11 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
     cmd.textContent = `› ${command}`;
     const out = document.createElement('span');
     out.className = 'yf-console__echo-out';
-    out.textContent = output;
+    if (html) {
+      out.innerHTML = output;
+    } else {
+      out.textContent = output;
+    }
     echoEl.append(cmd, out);
 
     if (!prefersReducedMotion()) {
@@ -124,7 +166,7 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
   }
 
   function goTo(viewId, { via = 'index' } = {}) {
-    const view = views.find((entry) => entry.id === viewId);
+    const view = allowedViews.find((entry) => entry.id === viewId);
     if (!view) return;
 
     activeViewId = view.id;
@@ -142,7 +184,9 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
     if (typeof view.mount === 'function') view.mount(stageEl, api);
 
     animateStageIn();
-    echo(`open ${view.command}`, view.summary());
+    echo(`open ${view.command}`, view.summaryHTML ? view.summaryHTML() : view.summary(), {
+      html: Boolean(view.summaryHTML),
+    });
     if (via === 'index') input.blur();
   }
 
@@ -161,18 +205,23 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
     if (command === 'help' || command === '?') {
       echo(
         command,
-        views.map((view) => view.command).join(' · ') + ' · help · sign out'
+        allowedViews.map((view) => view.command).join(' · ') + ' · help · sign out'
       );
       return;
     }
 
     const view = findViewByCommand(command);
-    if (view) {
+    if (view && allowedViews.some((allowed) => allowed.id === view.id)) {
       goTo(view.id, { via: 'command' });
       return;
     }
 
-    echo(command, 'unknown command — try "help" or 1–6', true);
+    if (view) {
+      echo(command, `your role holds no "${view.command}" entry`, true);
+      return;
+    }
+
+    echo(command, 'unknown command — try "help" or 1–7', true);
   }
 
   form.addEventListener('submit', (event) => {
@@ -186,7 +235,7 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
   input.addEventListener('input', () => {
     const needle = input.value.trim().toLowerCase();
     entryButtons.forEach((button) => {
-      const view = views.find((entry) => entry.id === button.dataset.view);
+      const view = allowedViews.find((entry) => entry.id === button.dataset.view);
       const matches =
         !needle ||
         view.command.startsWith(needle) ||
@@ -243,8 +292,8 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
     }
 
     const num = Number.parseInt(event.key, 10);
-    if (num >= 1 && num <= views.length) {
-      goTo(views[num - 1].id, { via: 'key' });
+    if (num >= 1 && num <= allowedViews.length) {
+      goTo(allowedViews[num - 1].id, { via: 'key' });
     }
   }
 
@@ -252,7 +301,7 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
 
   /* ------------------------------ start ------------------------------ */
 
-  goTo(views[0].id, { via: 'init' });
+  goTo(allowedViews[0].id, { via: 'init' });
 
   return {
     goTo,

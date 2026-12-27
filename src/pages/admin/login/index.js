@@ -11,9 +11,13 @@ import { mountAuthPage } from '@components/admin/admin-auth-ui.js';
 
 initGSAP();
 
-if (getSession()) {
-  goToDesk();
-} else {
+async function boot() {
+  if (await getSession()) {
+    goToDesk();
+    return;
+  }
   document.body.classList.add('yf-admin-body');
   mountAuthPage(document.getElementById('admin-root'), 'login');
 }
+
+boot();

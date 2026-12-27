@@ -22,6 +22,9 @@ const ROUTE_PATHS = [
   '/gallery/showroom',
   '/gallery/completed-projects',
   '/contact',
+  '/admin',
+  '/admin/login',
+  '/admin/signup',
 ];
 
 const PAGE_ENTRIES = {

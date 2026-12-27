@@ -1,9 +1,13 @@
 /**
- * Yankee Furniture — The Desk · Threshold (sign-in / open-a-key)
+ * Yankee Furniture — The Desk · Threshold (sign-in / redeem a join code)
  * A split specimen: the form as a ruled entry page on one side, the desk's
- * live ledger figures beside a showroom photograph on the other. No centered
+ * live ledger figures beside a showroom photograph on the other. No centred
  * card, no generic auth box — the threshold the site's contact page already
  * speaks of, turned inward for staff.
+ *
+ * There is no open registration. A new keeper arrives with a join code the
+ * owner issued; the code carries their role, so the person at the keyboard
+ * never picks their own authority.
  */
 
 import { gsap } from '@animations/gsap-config.js';
@@ -11,40 +15,60 @@ import { prefersReducedMotion } from '@utils/device.js';
 import { resolveRoute } from '@utils/path-resolver.js';
 import { inventoryCounts, openOrders, newEnquiries, bookedValue } from '@data/admin-data.js';
 import { moneyHTML, arrowSVG } from './marks.js';
-import { login, signup, goToDesk, DEMO_CREDENTIALS } from './admin-auth.js';
+import { login, signup, goToDesk, devCredentials } from './admin-auth.js';
 
 const COPY = {
   login: {
     kicker: 'The Threshold — staff entry',
     title: 'Enter <em>the desk.</em>',
-    lede: 'Sign in with your desk key to open the day\u2019s ledger.',
+    lede: 'Sign in with your desk key to open the day’s ledger.',
     submit: 'Open the desk',
-    switchLabel: 'No key yet?',
-    switchCta: 'Open one',
+    switchLabel: 'Issued a join code?',
+    switchCta: 'Redeem it',
     switchHref: '/admin/signup/',
     documentTitle: 'The Desk — Sign in | Yankee Furnitures',
   },
   signup: {
-    kicker: 'The Threshold — new key',
-    title: 'Open <em>a desk key.</em>',
-    lede: 'One key per keeper. It signs you straight into the desk.',
-    submit: 'Cut the key',
+    kicker: 'The Threshold — join the desk',
+    title: 'Redeem <em>a join code.</em>',
+    lede: 'The owner issues one code per keeper. It carries your role.',
+    submit: 'Redeem the code',
     switchLabel: 'Already keep a key?',
     switchCta: 'Sign in',
     switchHref: '/admin/login/',
-    documentTitle: 'The Desk — Open a key | Yankee Furnitures',
+    documentTitle: 'The Desk — Redeem a join code | Yankee Furnitures',
   },
 };
 
+/**
+ * The standing note on every threshold page: what this is, honestly.
+ */
+const NOTICE = `This desk is a front-end build with no house server behind it yet.
+Keys are held on this device, and every check here is advisory — the real
+guard is the server that comes next.`;
+
 function specimenPanel(mode) {
   const counts = inventoryCounts();
+
+  // The demo credentials exist only in a development build; the bundler
+  // drops this block entirely from production output.
+  const dev = import.meta.env.DEV ? devCredentials() : null;
   const demoKey =
-    mode === 'login'
+    mode === 'login' && dev
       ? `
       <div class="yf-auth__demokey">
-        <p class="yf-auth__demokey-label">Demo key — for this preview</p>
-        <p class="yf-auth__demokey-line"><span>email</span><code>${DEMO_CREDENTIALS.email}</code></p>
-        <p class="yf-auth__demokey-line"><span>password</span><code>${DEMO_CREDENTIALS.password}</code></p>
+        <p class="yf-auth__demokey-label">Demo key — development build only</p>
+        <p class="yf-auth__demokey-line"><span>email</span><code>${dev.email}</code></p>
+        <p class="yf-auth__demokey-line"><span>password</span><code>${dev.password}</code></p>
+      </div>`
+      : '';
+  const demoCode =
+    mode === 'signup' && import.meta.env.DEV
+      ? `
+      <div class="yf-auth__demokey">
+        <p class="yf-auth__demokey-label">Demo join code — development build only</p>
+        <p class="yf-auth__demokey-line"><span>code</span><code>DESK-DEMO-2026</code></p>
+        <p class="yf-auth__demokey-line"><span>role</span><code>Owner</code></p>
       </div>`
       : '';
 
@@ -69,54 +93,45 @@ function specimenPanel(mode) {
         “Built to be repaired, not replaced.”
       </blockquote>
       ${demoKey}
+      ${demoCode}
     </div>
   </aside>`;
 }
 
 function fieldsFor(mode) {
-  const nameField =
-    mode === 'signup'
-      ? `
-      <label class="yf-auth__field" data-reveal-field>
-        <span class="yf-auth__field-label"><i>01</i> Full name</span>
-        <input type="text" name="name" autocomplete="name" required minlength="2" placeholder="Adaeze Okonkwo" />
-      </label>`
-      : '';
-
-  const roleField =
-    mode === 'signup'
-      ? `
-      <label class="yf-auth__field yf-auth__field--select" data-reveal-field>
-        <span class="yf-auth__field-label"><i>02</i> Keeper role</span>
-        <select name="role">
-          <option>Owner</option>
-          <option selected>Workshop</option>
-          <option>Showroom</option>
-        </select>
-      </label>`
-      : '';
-
-  const confirmField =
-    mode === 'signup'
-      ? `
-      <label class="yf-auth__field" data-reveal-field>
-        <span class="yf-auth__field-label"><i>05</i> Confirm the key</span>
-        <input type="password" name="confirm" autocomplete="new-password" required placeholder="Once more, slowly" />
-      </label>`
-      : '';
-
-  return `
-    ${nameField}
-    ${roleField}
+  if (mode === 'signup') {
+    return `
     <label class="yf-auth__field" data-reveal-field>
-      <span class="yf-auth__field-label"><i>${mode === 'signup' ? '03' : '01'}</i> Email</span>
+      <span class="yf-auth__field-label"><i>01</i> Join code</span>
+      <input type="text" name="inviteCode" required autocomplete="off" spellcheck="false" placeholder="DESK-XXXX-XXXX" />
+    </label>
+    <label class="yf-auth__field" data-reveal-field>
+      <span class="yf-auth__field-label"><i>02</i> Full name</span>
+      <input type="text" name="name" autocomplete="name" required minlength="2" placeholder="Adaeze Okonkwo" />
+    </label>
+    <label class="yf-auth__field" data-reveal-field>
+      <span class="yf-auth__field-label"><i>03</i> Email</span>
       <input type="email" name="email" autocomplete="email" required placeholder="keeper@yankeefurnitures.ng" />
     </label>
     <label class="yf-auth__field" data-reveal-field>
-      <span class="yf-auth__field-label"><i>${mode === 'signup' ? '04' : '02'}</i> Desk key (password)</span>
-      <input type="password" name="password" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" required minlength="8" placeholder="At least 8 characters" />
+      <span class="yf-auth__field-label"><i>04</i> Desk key (password)</span>
+      <input type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" />
     </label>
-    ${confirmField}`;
+    <label class="yf-auth__field" data-reveal-field>
+      <span class="yf-auth__field-label"><i>05</i> Confirm the key</span>
+      <input type="password" name="confirm" autocomplete="new-password" required placeholder="Once more, slowly" />
+    </label>`;
+  }
+
+  return `
+    <label class="yf-auth__field" data-reveal-field>
+      <span class="yf-auth__field-label"><i>01</i> Email</span>
+      <input type="email" name="email" autocomplete="email" required placeholder="keeper@yankeefurnitures.ng" />
+    </label>
+    <label class="yf-auth__field" data-reveal-field>
+      <span class="yf-auth__field-label"><i>02</i> Desk key (password)</span>
+      <input type="password" name="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters" />
+    </label>`;
 }
 
 export function mountAuthPage(rootEl, mode) {
@@ -135,7 +150,7 @@ export function mountAuthPage(rootEl, mode) {
       </p>
 
       <div class="yf-auth__split">
-        <section class="yf-auth__formside" aria-label="${mode === 'login' ? 'Sign in' : 'Open a desk key'}">
+        <section class="yf-auth__formside" aria-label="${mode === 'login' ? 'Sign in' : 'Redeem a join code'}">
           <header class="yf-auth__head">
             <p class="yf-auth__kicker" data-reveal-field>${copy.kicker}</p>
             <h1 class="yf-auth__title" data-reveal-field>${copy.title}</h1>
@@ -148,11 +163,12 @@ export function mountAuthPage(rootEl, mode) {
             <button type="submit" class="yf-auth__submit" data-reveal-field data-auth-submit>
               ${copy.submit} ${arrowSVG()}
             </button>
-            <p class="yf-auth__fineprint" data-reveal-field>
-              Staff only. Keys are kept on this device for the preview — a real
-              sign-in service arrives with the backend.
-            </p>
           </form>
+
+          <p class="yf-auth__notice" data-reveal-field>
+            <span class="yf-auth__notice-label">Demonstration build</span>
+            ${NOTICE.replace(/\n/g, ' ')}
+          </p>
         </section>
 
         ${specimenPanel(mode)}
@@ -182,7 +198,7 @@ export function mountAuthPage(rootEl, mode) {
       name: String(data.get('name') || ''),
       email: String(data.get('email') || ''),
       password: String(data.get('password') || ''),
-      role: String(data.get('role') || 'Workshop'),
+      inviteCode: String(data.get('inviteCode') || ''),
     };
 
     let result;

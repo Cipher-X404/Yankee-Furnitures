@@ -6,6 +6,10 @@
  * generic card grid. Views render HTML strings; interactive bits report
  * through `data-desk-action` attributes handled by the console, or through
  * an optional `mount(stageEl, api)` hook.
+ *
+ * Every entry declares the permission it needs. The console hides entries
+ * the keeper's role does not hold — advisory until a server enforces it,
+ * but it keeps the desk honest about what each role can actually do.
  */
 
 import { formatNaira } from '@utils/format.js';
@@ -25,7 +29,15 @@ import {
   CUSTOMERS,
   LEDGER,
 } from '@data/admin-data.js';
-import { getSettings, saveSettings } from './admin-auth.js';
+import {
+  getSettings,
+  saveSettings,
+  listKeys,
+  revokeKey,
+  ROLE_PERMISSIONS,
+  PERMISSIONS,
+  KNOWN_ROLES,
+} from './admin-auth.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -39,6 +51,16 @@ function escapeHtml(value) {
 function stateChip(state) {
   const meta = INVENTORY_STATES[state] || { short: state };
   return `<span class="yf-ledger__chip" data-state="${escapeHtml(state)}">${escapeHtml(meta.short)}</span>`;
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-NG', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
 }
 
 /* ------------------------------------------------------------------ */
@@ -172,7 +194,7 @@ function renderOrders() {
       <td class="yf-ledger__num">${escapeHtml(order.id)}</td>
       <td>${escapeHtml(order.client)}</td>
       <td>${escapeHtml(orderPieceName(order))}</td>
-      <td class="yf-ledger__num">${formatNaira(order.value)}</td>
+      <td class="yf-ledger__num">${moneyHTML(order.value)}</td>
       <td>${escapeHtml(order.placed)} · ${escapeHtml(order.channel)}</td>
       <td>
         <span class="yf-ledger__state">${escapeHtml(order.state)}</span>
@@ -341,6 +363,76 @@ function mountSettings(stageEl, api) {
 }
 
 /* ------------------------------------------------------------------ */
+/* 07 · Keys — who may open the desk, and what they may do            */
+/* ------------------------------------------------------------------ */
+
+function renderKeys() {
+  const keys = listKeys();
+  const rows = keys.length
+    ? keys
+        .map(
+          (key) => `
+      <tr data-reveal>
+        <td>${escapeHtml(key.name)}<span class="yf-ledger__piece-sub">${escapeHtml(key.email)}</span></td>
+        <td><span class="yf-ledger__chip" data-state="${escapeHtml(key.role.toLowerCase())}">${escapeHtml(key.role)}</span></td>
+        <td class="yf-ledger__num">${formatDate(key.createdAt)}</td>
+        <td>${escapeHtml(key.status === 'revoked' ? 'Revoked' : 'Active')}</td>
+        <td>${
+          key.status === 'revoked'
+            ? ''
+            : `<button type="button" class="yf-ledger__advance" data-desk-action="revoke-key" data-id="${escapeHtml(key.email)}">Revoke</button>`
+        }</td>
+      </tr>`
+        )
+        .join('')
+    : `<tr data-reveal><td colspan="5" class="yf-ledger__empty">No keys on this device yet.</td></tr>`;
+
+  const matrix = KNOWN_ROLES.map((role) => {
+    const held = ROLE_PERMISSIONS[role] || [];
+    const cells = Object.keys(PERMISSIONS).map((permission) => {
+      const yes = held.includes('*') || held.includes(permission);
+      return `<span class="yf-ledger__matrix-cell${yes ? ' is-held' : ''}" title="${escapeHtml(PERMISSIONS[permission])}">${yes ? '●' : '○'}</span>`;
+    }).join('');
+    return `<tr data-reveal><td>${escapeHtml(role)}</td><td class="yf-ledger__matrix">${cells}</td></tr>`;
+  }).join('');
+
+  return `
+  <section class="yf-ledger" aria-label="Desk keys">
+    <header class="yf-ledger__head" data-reveal>
+      <p class="yf-ledger__kicker">Entry 07 — The key cabinet</p>
+      <h2 class="yf-ledger__title">Keys, <em>and what each may do</em></h2>
+    </header>
+
+    <div class="yf-ledger__tablewrap" data-reveal>
+      <table class="yf-ledger__table">
+        <thead>
+          <tr><th scope="col">Keeper</th><th scope="col">Role</th><th scope="col">Joined</th><th scope="col">Standing</th><th scope="col"></th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+
+    <figure class="yf-ledger__figure" data-reveal>
+      <figcaption>What each role holds</figcaption>
+      <div class="yf-ledger__tablewrap">
+        <table class="yf-ledger__table yf-ledger__table--matrix">
+          <thead>
+            <tr><th scope="col">Role</th><th scope="col">${Object.values(PERMISSIONS).join(' · ')}</th></tr>
+          </thead>
+          <tbody>${matrix}</tbody>
+        </table>
+      </div>
+    </figure>
+
+    <footer class="yf-ledger__footnotes">
+      <p><sup>1</sup> Keys are held on this device. Revoking one stops it signing in here — and nowhere else, until a server holds them.</p>
+      <p><sup>2</sup> ● the role holds the permission · ○ it does not. A role is issued by the join code, never chosen at the keyboard.</p>
+      <p><sup>3</sup> Roles gate what is shown here. The server must gate what is allowed — this page does not yet know who is asking.</p>
+    </footer>
+  </section>`;
+}
+
+/* ------------------------------------------------------------------ */
 /* Registry                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -351,6 +443,7 @@ export const ADMIN_VIEWS = [
     label: 'Overview',
     command: 'overview',
     aliases: ['home', 'desk', 'ledger'],
+    permission: 'desk.view',
     summary: () => `${openOrders().length} open orders · ${newEnquiries().length} new enquiries`,
     render: renderOverview,
   },
@@ -360,6 +453,7 @@ export const ADMIN_VIEWS = [
     label: 'Inventory',
     command: 'inventory',
     aliases: ['stock', 'bench', 'pieces'],
+    permission: 'inventory.view',
     summary: () => {
       const counts = inventoryCounts();
       return `${INVENTORY.length} pieces · ${counts.bench} on the bench`;
@@ -372,6 +466,7 @@ export const ADMIN_VIEWS = [
     label: 'Orders',
     command: 'orders',
     aliases: ['sales', 'order-book'],
+    permission: 'orders.view',
     summary: () => `${openOrders().length} open · ${formatNaira(bookedValue())} booked`,
     summaryHTML: () => `${openOrders().length} open · ${moneyHTML(bookedValue())} booked`,
     render: renderOrders,
@@ -382,6 +477,7 @@ export const ADMIN_VIEWS = [
     label: 'Enquiries',
     command: 'enquiries',
     aliases: ['inbox', 'messages'],
+    permission: 'enquiries.view',
     summary: () => `${newEnquiries().length} awaiting a reply`,
     render: renderEnquiries,
   },
@@ -391,6 +487,7 @@ export const ADMIN_VIEWS = [
     label: 'Customers',
     command: 'customers',
     aliases: ['clients', 'client-book'],
+    permission: 'customers.view',
     summary: () => `${CUSTOMERS.length} clients on the book`,
     render: renderCustomers,
   },
@@ -400,9 +497,20 @@ export const ADMIN_VIEWS = [
     label: 'Settings',
     command: 'settings',
     aliases: ['config', 'desk-page'],
+    permission: 'settings.view',
     summary: () => 'hours · contact · switches',
     render: renderSettings,
     mount: mountSettings,
+  },
+  {
+    id: 'keys',
+    index: '07',
+    label: 'Keys',
+    command: 'keys',
+    aliases: ['access', 'roles', 'permissions'],
+    permission: 'keys.manage',
+    summary: () => `${listKeys().length} keys on this desk`,
+    render: renderKeys,
   },
 ];
 
@@ -418,4 +526,13 @@ export function findViewByCommand(command) {
 
 export function setInventoryFilter(filter) {
   inventoryFilter = filter;
+}
+
+/**
+ * Revokes a desk key held on this device.
+ * @param {string} email
+ * @returns {boolean}
+ */
+export function revokeDeskKey(email) {
+  return revokeKey(email);
 }
