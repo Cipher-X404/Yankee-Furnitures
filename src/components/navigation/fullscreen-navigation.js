@@ -403,16 +403,60 @@ export function closeFullscreenNavigation() {
 }
 
 /**
- * Collapses the overlay because the visitor picked a destination in the menu.
- * The session flag keeps the destination page's overlay collapsed on arrival,
- * so the menu closes on its own without the CLOSE button.
+ * Collapses the overlay silently while the WebGL liquid transition holds full
+ * viewport cover. Does NOT unlock scroll or resume Lenis — Barba owns scroll
+ * locking for the remainder of the transition.
  */
-function collapseForNavigation() {
+export function forceCloseNavigationForTransition() {
+  if (!overlayEl || !topBarEl) return;
+  navAnimations?.destroy?.();
+  isAnimating = false;
+  isOpen = false;
+  focusTrap?.deactivate();
+  hideCustomCursor();
+  syncToggleAria(false);
+  document.body.dataset.navState = 'closed';
+  overlayEl.setAttribute('aria-hidden', 'true');
+  overlayEl.hidden = true;
+  topBarEl.hidden = false;
+  topBarEl.classList.toggle('is-scrolled', false);
+  try {
+    sessionStorage.removeItem(NAV_COLLAPSED_KEY);
+  } catch {
+    /* unavailable */
+  }
+}
+
+/**
+ * Collapses the overlay because the visitor picked a destination in the menu.
+ * For Barba-managed intra-site navigations, Barba's liquid distortion melts
+ * the open menu directly into the incoming page and calls
+ * forceCloseNavigationForTransition() once the screen is covered — so we only
+ * fall back to the standalone close tween for external / prevented links.
+ */
+function collapseForNavigation(linkEl) {
   try {
     sessionStorage.setItem(NAV_COLLAPSED_KEY, '1');
   } catch (error) {
-    /* Storage can be unavailable (private mode) — the close below still runs. */
+    /* Storage can be unavailable (private mode) — fallback still works. */
   }
+
+  const href = linkEl?.getAttribute?.('href') || '';
+  const isBarbaManaged =
+    linkEl &&
+    !linkEl.hasAttribute('data-barba-prevent') &&
+    !linkEl.hasAttribute('target') &&
+    href &&
+    !href.startsWith('#') &&
+    !href.startsWith('http') &&
+    !href.startsWith('mailto:') &&
+    !href.startsWith('tel:');
+
+  if (isBarbaManaged) {
+    // Let Barba melt the menu overlay directly into the next page seamlessly.
+    return;
+  }
+
   closeFullscreenNavigation();
 }
 
@@ -490,7 +534,7 @@ export function initFullscreenNavigation(options = {}) {
     cleanupListeners.push(on(linkEl, 'click', () => {
       const href = linkEl.getAttribute('href') || '';
       if (!href || href === '#') return;
-      collapseForNavigation();
+      collapseForNavigation(linkEl);
     }));
   });
 

@@ -2,22 +2,26 @@
  * Yankee Furniture — Central Navigation Manager (Barba.js)
  *
  * Barba is the single navigation authority for the MPA. It owns:
- *   - the signature seven-panel wipe (cover → content swap → reveal)
+ *   - the WebGL liquid distortion transition (cover → molten hold → swap → unwind)
  *   - the mount/cleanup of page-specific content, exactly once per page
  *   - scroll reset on forward navigation, scroll restoration on browser back
- *   - Lenis pause/resume and ScrollTrigger refresh on every navigation
+ *   - Lenis pause/resume/resize and ScrollTrigger refresh on every navigation
  *
  * Global services (nav, footer, cursor, wishlist counter, preloader) persist
  * across navigations — they live in <body>, outside the Barba container.
  *
  * Lifecycle (per navigation, except the initial load):
- *   beforeLeave  → tear down outgoing page, lock scroll, play cover
- *   afterLeave   → history snapshot (handled by Barba)
- *   afterEnter   → mount the incoming page, restore/reset scroll, play the
- *                  reveal + entrance, unlock scroll, refresh ScrollTrigger
+ *   click capture → record click origin for liquid wavefront
+ *   beforeLeave   → lock scroll, melt outgoing view (menu overlay or active page)
+ *                   into living WebGL liquid, THEN tear down outgoing page safely
+ *                   underneath full cover (no mid-frame jumps on pinned heroes)
+ *   afterEnter    → remove stale containers, mount incoming page, restore/reset
+ *                   scroll + resize Lenis, wait 2 rAFs for settled layout,
+ *                   capture incoming texture, unwind liquid into live page,
+ *                   unlock scroll, refresh ScrollTrigger
  *
- * The initial load has no wipe (there is no prior page to cover); the first
- * mount happens via the once-phase of afterEnter, which fires with
+ * The initial load has no transition (there is no prior page to melt); the
+ * first mount happens via the once-phase of afterEnter, which fires with
  * trigger === 'barba'.
  */
 
@@ -26,7 +30,10 @@ import barba from '@barba/core';
 import { initGlobalRuntime } from '@scripts/global.js';
 import { teardownPage } from '@scripts/page-initializer.js';
 import { initGlobalChrome } from '@components/layout/page-layout.js';
-import { closeFullscreenNavigation } from '@components/navigation/fullscreen-navigation.js';
+import {
+  closeFullscreenNavigation,
+  forceCloseNavigationForTransition,
+} from '@components/navigation/fullscreen-navigation.js';
 import { getPageLoader, DEFAULT_PAGE_NAMESPACE } from '@scripts/pages-registry.js';
 import { refreshScrollTriggers } from './animation-utils.js';
 import { setSmoothScrollPaused, getLenis } from './scroll-animations.js';
@@ -34,8 +41,11 @@ import { lockScroll, unlockScroll, getActiveMain } from '@utils/dom.js';
 import {
   playCover,
   playRevealAndEntrance,
+  prepareTransition,
+  recordTransitionClickOrigin,
   resetWipe,
   shouldSkipTransition,
+  warmTransitionEngine,
 } from './transitions.js';
 
 let barbaInitialized = false;
@@ -49,6 +59,15 @@ function currentNamespace() {
 }
 
 /**
+ * Distinguishes browser-history restores from click navigations.
+ * Only back/forward/popstate restore the recorded scroll position.
+ */
+function isHistoryTrigger(data) {
+  const trigger = data?.trigger;
+  return typeof trigger === 'string' && ['back', 'forward', 'popstate'].includes(trigger);
+}
+
+/**
  * Removes stale (old) containers left in the DOM by Barba's staggered
  * container-swap. The new container is the last one in document order; the
  * rest are removed so page-mount queries (#main-content etc.) resolve to the
@@ -57,7 +76,6 @@ function currentNamespace() {
 function removeStaleContainers() {
   const containers = Array.from(document.querySelectorAll('[data-barba="container"]'));
   if (containers.length <= 1) return;
-  const keep = containers[containers.length - 1];
   containers.slice(0, -1).forEach((el) => el.remove());
 }
 
@@ -72,15 +90,8 @@ async function mountPage(namespace) {
   }
 }
 
-/**
- * Distinguishes browser-history restores from click navigations.
- * Only back/forward/popstate restore the recorded scroll position.
- */
 function getSavedScroll(data) {
-  if (!data) return null;
-  const trigger = data.trigger;
-  const isHistory = typeof trigger === 'string' && ['back', 'forward', 'popstate'].includes(trigger);
-  if (!isHistory) return null;
+  if (!isHistoryTrigger(data)) return null;
   try {
     const current = barba?.history?.current;
     const scroll = current?.scroll;
@@ -96,25 +107,40 @@ function resetScroll(saved) {
   window.scrollTo({ top, left: 0, behavior: 'instant' });
   const lenis = getLenis();
   if (lenis) {
-    // Lenis stores its own scroll state — keep it honest.
+    // Lenis stores its own scroll state & cached height — keep both honest.
+    lenis.resize?.();
     lenis.scrollTo(top, { immediate: true, duration: 0 });
   }
 }
 
+function waitFrames(count = 2) {
+  return new Promise((resolve) => {
+    const step = (remaining) => {
+      if (remaining <= 0) {
+        resolve();
+        return;
+      }
+      requestAnimationFrame(() => step(remaining - 1));
+    };
+    step(count);
+  });
+}
+
 function refreshAll() {
   try {
+    getLenis()?.resize?.();
     refreshScrollTriggers();
   } catch {
     /* best effort */
   }
 }
 
-async function runCover() {
+async function runCover(outgoingScope, isHistory) {
   lockScroll();
   setSmoothScrollPaused(true);
+  prepareTransition({ isHistory });
   try {
-    resetWipe();
-    await playCover();
+    await playCover(outgoingScope);
   } catch (error) {
     console.error('[barba] cover failed:', error);
     resetWipe();
@@ -125,6 +151,9 @@ async function runCover() {
 
 async function runReveal(scope) {
   if (shouldSkipTransition() || !scope) {
+    resetWipe();
+    unlockScroll();
+    setSmoothScrollPaused(false);
     refreshAll();
     return;
   }
@@ -138,9 +167,6 @@ async function runReveal(scope) {
 }
 
 /**
- * Barba owns the container swap; the once-phase of the first load fires
- * afterEnter itself, so the initial mount lives there (see below).
- *
  * Creates (and inits) the Barba instance. Idempotent.
  * @returns {typeof barba}
  */
@@ -153,8 +179,55 @@ export function initBarba() {
   initGlobalRuntime({ pageId });
   initGlobalChrome({ pageId });
 
-  /* ---------- beforeLeave: kill page, lock, cover ---------- */
-  barba.hooks.beforeLeave(async () => {
+  // Pre-compile WebGL liquid shader on idle so first navigation has zero stutter
+  warmTransitionEngine();
+
+  /* ---------- click tracking for liquid wavefront origin & same-URL guard ---------- */
+  // Registered in the capture phase so:
+  //   1. We capture the exact click position before Barba starts navigating.
+  //   2. Same-URL links stay on the current page instead of triggering a hard reload.
+  document.addEventListener('click', (event) => {
+    const link = event.target?.closest?.('a[href]');
+    if (!link || link.hasAttribute('data-barba-prevent')) return;
+    if (link.getAttribute('target') === '_blank' || link.hasAttribute('download')) return;
+    if (event.defaultPrevented) return;
+
+    const rawHref = link.getAttribute('href') || '';
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+      return;
+    }
+
+    let target;
+    try {
+      target = new URL(rawHref, window.location.href);
+    } catch {
+      return;
+    }
+    if (target.origin !== window.location.origin) return;
+
+    // Record exact click coordinates for the WebGL liquid distortion origin
+    if (typeof event.clientX === 'number' && typeof event.clientY === 'number') {
+      const rect = link.getBoundingClientRect();
+      const x = event.clientX || (rect.left + rect.width / 2);
+      const y = event.clientY || (rect.top + rect.height / 2);
+      recordTransitionClickOrigin(x, y);
+    }
+
+    if (target.pathname !== window.location.pathname) return;
+
+    // Same-URL click: keep visitor on current page and scroll to top smoothly.
+    event.preventDefault();
+    event.stopPropagation();
+    if (document.body?.dataset?.navState === 'open') {
+      closeFullscreenNavigation();
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(0, { duration: 0.9 });
+  }, true);
+
+  /* ---------- beforeLeave: melt outgoing view → THEN tear down under cover ---------- */
+  barba.hooks.beforeLeave(async (data) => {
     // Record where the visitor left THIS page — browser back/forward must
     // restore that position, not the position the page was first mounted at.
     try {
@@ -163,16 +236,28 @@ export function initBarba() {
       /* best effort */
     }
 
-    // A history navigation (back/forward) never touches the menu, so collapse
-    // an open overlay here — otherwise the new page mounts under a menu that
-    // is still open. The menu-link path already collapses via its own handler.
-    if (document.body?.dataset?.navState === 'open') closeFullscreenNavigation();
+    const navWasOpen = document.body?.dataset?.navState === 'open';
+    const isHistory = isHistoryTrigger(data);
+
+    // If the fullscreen menu is open, snapshot & melt the menu itself directly
+    // into the incoming page so there is zero double-animation or jarring pop.
+    const outgoingScope = navWasOpen
+      ? document.querySelector('[data-component="fullscreen-navigation"]')
+      : getActiveMain();
+
+    await runCover(outgoingScope, isHistory);
+
+    // Now that the molten WebGL surface fully covers the viewport, silently
+    // collapse the menu overlay (if open) and tear down outgoing page animations
+    // without any visible snap or pinned-section jump.
+    if (navWasOpen) {
+      forceCloseNavigationForTransition();
+    }
     try { sessionStorage.removeItem('yf-nav-collapsed'); } catch { /* unavailable */ }
     teardownPage();
-    await runCover();
   });
 
-  /* ---------- afterEnter: mount + restore scroll + reveal ---------- */
+  /* ---------- afterEnter: mount → reset scroll → settle → unwind liquid ---------- */
   barba.hooks.afterEnter(async (data) => {
     // data.next.namespace is the authoritative namespace of the incoming page
     // (it is populated by Barba's page fetch); the DOM may still hold the old
@@ -190,11 +275,8 @@ export function initBarba() {
     if (isInitial) return;
 
     try {
-      // Scroll restore applies to history navigation only (back / forward /
-      // popstate). Forward clicks always start at the top of the new page.
-      const trigger = data?.trigger;
-      const isHistory = typeof trigger === 'string' && ['back', 'forward', 'popstate'].includes(trigger);
-      if (isHistory) {
+      // Restore scroll for history navigations only; forward clicks start at top.
+      if (isHistoryTrigger(data)) {
         const local = savedScrolls.get(namespace);
         const historySaved = getSavedScroll(data);
         const saved = local !== undefined ? local.y : (historySaved ?? 0);
@@ -202,6 +284,11 @@ export function initBarba() {
       } else {
         resetScroll(null);
       }
+
+      // Let newly mounted DOM, fonts, and layout paint cleanly underneath the
+      // flowing molten liquid before capturing the incoming texture & unwinding.
+      refreshAll();
+      await waitFrames(2);
 
       await runReveal(getActiveMain());
     } catch (error) {
@@ -222,33 +309,6 @@ export function initBarba() {
     preventRunning: true,
     cacheFirstPage: false,
   });
-
-  /* ---------- same-URL anchors ---------- */
-  // Barba never intercepts a link whose target is the current page — such a
-  // click falls through to the browser's default, which is a full page load
-  // (fresh mount, nav overlay re-opening, styles flashing). Keep the visitor
-  // on the current page instead. Registered in the capture phase so Barba's
-  // document-level click handler never sees these clicks.
-  document.addEventListener('click', (event) => {
-    const link = event.target?.closest?.('a[href^="/"]');
-    if (!link || link.hasAttribute('data-barba-prevent')) return;
-    if (event.defaultPrevented) return;
-
-    let target;
-    try {
-      target = new URL(link.getAttribute('href'), window.location.href);
-    } catch {
-      return;
-    }
-    if (target.origin !== window.location.origin) return;
-    if (target.pathname !== window.location.pathname) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    const lenis = getLenis();
-    if (lenis) lenis.scrollTo(0, { immediate: true, duration: 0 });
-  }, true);
 
   return barba;
 }

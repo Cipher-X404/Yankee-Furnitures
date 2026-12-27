@@ -1,265 +1,286 @@
 /**
- * Yankee Furniture — Signature Page Transition (Seven-Panel Staggered Wipe)
+ * Yankee Furniture — Continuous Page Transition (WebGL Liquid Distortion)
  *
- * Seven deep-black vertical panels cover the screen sequentially from left to
- * right with a slight stagger; a thin copper accent line flashes briefly in
- * each gap between panels. The page content is swapped under full cover, then
- * the panels exit in alternating directions (even up, odd down), revealing the
- * new page — whose typography and imagery animate into position as the panels
- * lift away. ~1.5s total.
+ * Orchestrates a seamless WebGL displacement melt between pages so visitors
+ * experience one continuous living website rather than separate HTML pages
+ * cut behind black curtains:
+ *   1. Cover  — the liquid shader swells outward from the clicked link,
+ *               capturing and liquefying the outgoing view with organic FBM
+ *               displacement, subtle chromatic refraction, and liquid silver
+ *               meniscus sheen.
+ *   2. Hold   — the molten silver surface flows continuously while
+ *               Barba swaps the DOM, resets scroll, and mounts the next page.
+ *   3. Reveal — the incoming view's texture unwinds out of the liquid swirl
+ *               and dissolves smoothly into the live interactive page with
+ *               gentle GPU settlement (zero opacity-0 flash or pop).
  *
- * Motion is GPU-friendly (transforms/opacity only), never waits for image
- * loads, and honors prefers-reduced-motion. A lightweight simple-fade fallback
- * covers narrow viewports.
- *
- * The overlay lives in <body> (outside the Barba container), so it marks and
- * reveals the page rather than being replaced with it.
+ * Falls back gracefully to a smooth gunmetal-silver veil fade when WebGL is
+ * unavailable, and skips animation completely for prefers-reduced-motion.
  */
 
 import { gsap } from './gsap-config.js';
 import { prefersReducedMotion } from '@utils/device.js';
+import {
+  captureIncoming,
+  captureOutgoing,
+  isWebGLAvailable,
+  resetLiquidRenderer,
+  resetTransitionOrigin,
+  runLiquidCover,
+  runLiquidReveal,
+  setTransitionDirection,
+  setTransitionOrigin,
+  warmLiquidShader,
+} from './liquid-distortion.js';
 
-const PANEL_COUNT = 7;
-const COVER_STAGGER = 0.045; // seconds between consecutive panels
-const COVER_DURATION = 0.42; // per panel
-const REVEAL_STAGGER = 0.06; // seconds between consecutive panels
-const REVEAL_DURATION = 0.46; // per panel
+const COVER_DURATION_MS = 580;
+const REVEAL_DURATION_MS = 740;
+const COVER_DURATION_MOBILE_MS = 460;
+const REVEAL_DURATION_MOBILE_MS = 560;
 
-let overlayEl = null;
-let panels = [];
-let accentLines = [];
+let fallbackEl = null;
+let lastClickOrigin = { x: 0.5, y: 0.72, px: 0, py: 0, set: false };
+let activeCoverUsesFallback = false;
 
 /**
- * Reduced motion gets no animation at all; narrow viewports get a lightweight
- * fade rather than the full-screen pixel-work.
- */
-export function isSimpleTransition() {
-  if (typeof window === 'undefined') return true;
-  if (prefersReducedMotion()) return true;
-  return window.innerWidth <= 767;
-}
-
-/**
- * Reduced motion skips the whole sequence (content swaps instantly).
+ * Reduced motion skips animation completely (instant swap).
  */
 export function shouldSkipTransition() {
   if (typeof window === 'undefined') return true;
   return prefersReducedMotion();
 }
 
-function ensureOverlay() {
-  if (overlayEl && overlayEl.isConnected) return overlayEl;
-
-  const overlay = document.createElement('div');
-  overlay.className = 'yf-wipe';
-  overlay.setAttribute('aria-hidden', 'true');
-  overlay.setAttribute('data-component', 'wipe');
-  overlay.hidden = true;
-
-  const simpleBg = document.createElement('div');
-  simpleBg.className = 'yf-wipe__simple-bg';
-  simpleBg.setAttribute('aria-hidden', 'true');
-  overlay.appendChild(simpleBg);
-
-  panels = [];
-  accentLines = [];
-
-  for (let i = 0; i < PANEL_COUNT; i++) {
-    const panel = document.createElement('div');
-    panel.className = 'yf-wipe__panel';
-    panel.style.left = `${(i * 100) / PANEL_COUNT}%`;
-    panel.style.width = `${100 / PANEL_COUNT}%`;
-    overlay.appendChild(panel);
-    panels.push(panel);
-  }
-
-  for (let i = 0; i < PANEL_COUNT - 1; i++) {
-    const line = document.createElement('div');
-    line.className = 'yf-wipe__accent';
-    line.style.left = `${((i + 1) * 100) / PANEL_COUNT}%`;
-    overlay.appendChild(line);
-    accentLines.push(line);
-  }
-
-  document.body.appendChild(overlay);
-  overlayEl = overlay;
-  return overlay;
-}
-
-function setInitialState() {
-  const overlay = ensureOverlay();
-  const simpleBg = overlay.querySelector('.yf-wipe__simple-bg');
-  overlay.hidden = false;
-  overlay.style.pointerEvents = 'auto';
-  gsap.set(overlay, { autoAlpha: 1 });
-  if (simpleBg) gsap.set(simpleBg, { autoAlpha: 0 });
-  gsap.set(panels, { xPercent: -102, yPercent: 0, autoAlpha: 1 });
-  gsap.set(accentLines, { autoAlpha: 0, scaleY: 0 });
+/**
+ * Kept for backwards compatibility with any caller checking reduced/narrow mode.
+ */
+export function isSimpleTransition() {
+  if (typeof window === 'undefined') return true;
+  return prefersReducedMotion();
 }
 
 /**
- * Cover — panels slide in left → right with a small stagger and accent lines.
- * Total ≈ 0.65s. Resolves when the screen is fully covered.
+ * Pre-compiles the WebGL liquid shader during idle time so the first click
+ * transitions smoothly with zero compilation hitch.
+ */
+export function warmTransitionEngine() {
+  if (shouldSkipTransition()) return;
+  warmLiquidShader();
+}
+
+/**
+ * Records the viewport coordinates of the visitor's click so the liquid wave
+ * originates directly from the link, button, or card they interacted with.
+ * @param {number} clientX
+ * @param {number} clientY
+ */
+export function recordTransitionClickOrigin(clientX, clientY) {
+  if (typeof window === 'undefined') return;
+  const w = Math.max(1, window.innerWidth || 1);
+  const h = Math.max(1, window.innerHeight || 1);
+  lastClickOrigin = {
+    x: Math.min(1, Math.max(0, clientX / w)),
+    y: Math.min(1, Math.max(0, clientY / h)),
+    px: clientX,
+    py: clientY,
+    set: true,
+  };
+  setTransitionOrigin(clientX, clientY);
+}
+
+/**
+ * Configures origin & flow direction before a transition begins.
+ * @param {{ isHistory?: boolean }} [options]
+ */
+export function prepareTransition({ isHistory = false } = {}) {
+  if (isHistory || !lastClickOrigin.set) {
+    resetTransitionOrigin(isHistory);
+    lastClickOrigin.x = 0.5;
+    lastClickOrigin.y = isHistory ? 0.28 : 0.72;
+  } else {
+    setTransitionOrigin(lastClickOrigin.px, lastClickOrigin.py);
+    setTransitionDirection(1);
+  }
+  // Reset one-shot click origin so browser back/forward uses center flow next time
+  lastClickOrigin.set = false;
+}
+
+function ensureFallback() {
+  if (fallbackEl && fallbackEl.isConnected) return fallbackEl;
+  const el = document.createElement('div');
+  el.className = 'yf-liquid-fallback';
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-component', 'liquid-fallback');
+  el.hidden = true;
+  document.body.appendChild(el);
+  fallbackEl = el;
+  return el;
+}
+
+function hideFallback() {
+  if (!fallbackEl) return;
+  gsap.killTweensOf(fallbackEl);
+  gsap.set(fallbackEl, { autoAlpha: 0 });
+  fallbackEl.style.pointerEvents = 'none';
+  fallbackEl.hidden = true;
+}
+
+function playFallbackCover() {
+  const el = ensureFallback();
+  el.style.setProperty('--yf-origin-x', `${(lastClickOrigin.x * 100).toFixed(1)}%`);
+  el.style.setProperty('--yf-origin-y', `${(lastClickOrigin.y * 100).toFixed(1)}%`);
+  el.hidden = false;
+  el.style.pointerEvents = 'auto';
+  gsap.killTweensOf(el);
+  return gsap.fromTo(
+    el,
+    { autoAlpha: 0 },
+    { autoAlpha: 1, duration: 0.34, ease: 'power2.inOut' },
+  ).then(() => {});
+}
+
+function playFallbackReveal() {
+  const el = ensureFallback();
+  gsap.killTweensOf(el);
+  return gsap.to(el, {
+    autoAlpha: 0,
+    duration: 0.44,
+    ease: 'power2.out',
+    onComplete: hideFallback,
+  }).then(() => {});
+}
+
+function getTransitionDurations() {
+  const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 767;
+  return {
+    cover: isNarrow ? COVER_DURATION_MOBILE_MS : COVER_DURATION_MS,
+    reveal: isNarrow ? REVEAL_DURATION_MOBILE_MS : REVEAL_DURATION_MS,
+  };
+}
+
+/**
+ * Outgoing phase — captures the outgoing viewport (menu overlay if open, else
+ * active <main> container) and melts it smoothly into the living WebGL liquid.
+ * @param {Element | null} [outgoingScope]
  * @returns {Promise<void>}
  */
-export function playCover() {
-  const overlay = ensureOverlay();
-  setInitialState();
+export function playCover(outgoingScope = null) {
+  if (shouldSkipTransition()) return Promise.resolve();
 
-  const tl = gsap.timeline();
+  const mainScope = outgoingScope && outgoingScope.isConnected
+    ? outgoingScope
+    : document.querySelector('[data-barba="container"]');
+  const { cover } = getTransitionDurations();
 
-  panels.forEach((panel, i) => {
-    tl.to(panel, {
-      xPercent: 0,
-      duration: COVER_DURATION,
-      ease: 'power3.inOut',
-    }, i * COVER_STAGGER);
-  });
-
-  accentLines.forEach((line, i) => {
-    const t = (i + 1) * COVER_STAGGER + 0.14;
-    tl.to(line, {
-      autoAlpha: 1,
-      scaleY: 1,
-      duration: 0.13,
-      ease: 'power2.out',
-    }, t).to(line, {
-      autoAlpha: 0,
-      scaleY: 0.12,
-      duration: 0.24,
+  // Gentle GPU sink/drift of the live outgoing container underneath the melting wave
+  if (mainScope && !mainScope.matches('[data-component="fullscreen-navigation"]')) {
+    mainScope.classList.add('is-transitioning');
+    gsap.killTweensOf(mainScope);
+    gsap.to(mainScope, {
+      scale: 1.032,
+      y: -14,
+      duration: cover / 1000,
       ease: 'power2.in',
-    }, t + 0.18);
-  });
+      overwrite: 'auto',
+    });
+  }
 
-  return tl.then(() => {
-    gsap.set(accentLines, { autoAlpha: 0 });
-  });
+  if (isWebGLAvailable()) {
+    try {
+      activeCoverUsesFallback = false;
+      captureOutgoing(mainScope);
+      return runLiquidCover({ duration: cover });
+    } catch (error) {
+      console.warn('[transitions] WebGL cover failed, using fallback:', error);
+    }
+  }
+
+  activeCoverUsesFallback = true;
+  return playFallbackCover();
 }
 
 /**
- * Reveal — panels exit staggered, alternating directions (even up, odd down).
- * Total ≈ 0.85s. Resolves once the screen is fully revealed.
- * @returns {Promise<void>}
- */
-export function playReveal() {
-  const overlay = ensureOverlay();
-
-  const tl = gsap.timeline({
-    onComplete: () => {
-      gsap.set(overlay, { autoAlpha: 0 });
-      overlay.style.pointerEvents = 'none';
-      overlay.hidden = true;
-      gsap.set(panels, { clearProps: 'transform,opacity' });
-      gsap.set(accentLines, { clearProps: 'transform,opacity' });
-    },
-  });
-
-  tl.to(accentLines, { autoAlpha: 0, scaleY: 0, duration: 0.12, ease: 'power2.out' }, 0);
-
-  panels.forEach((panel, i) => {
-    const evenUp = i % 2 === 0;
-    tl.to(panel, {
-      yPercent: evenUp ? -104 : 104,
-      duration: REVEAL_DURATION,
-      ease: 'power4.inOut',
-    }, i * REVEAL_STAGGER);
-  });
-
-  return tl.then(() => {});
-}
-
-/**
- * Typography/imagery entrance for the incoming page — sections rise into
- * position as the reveal lifts. Never gated on image loads (it animates the
- * DOM structure and containers only).
- * @param {Element} scope — the #main-content container of the incoming page
- * @returns {gsap.core.Timeline | null}
+ * Subtle GPU settle for the live incoming container as the liquid dissolves.
+ * Keeps opacity at 1 so there is never a dark flash underneath the shader.
+ * @param {Element | null} scope
  */
 export function playEntrance(scope) {
-  if (!scope || isSimpleTransition() || typeof scope.querySelectorAll !== 'function') {
-    return null;
-  }
+  if (!scope || shouldSkipTransition()) return null;
 
-  const isReduced = prefersReducedMotion();
-  if (isReduced) return null;
+  scope.classList.add('is-transitioning');
+  gsap.killTweensOf(scope);
+  const { reveal } = getTransitionDurations();
 
-  const sections = Array.from(scope.children).slice(0, 8);
-  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-  tl.fromTo(scope, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0);
-
-  if (sections.length) {
-    tl.fromTo(
-      sections,
-      { y: 26, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 0.62, stagger: 0.055 },
-      0.1,
-    );
-  }
-
-  return tl;
-}
-
-/**
- * Lightweight fallback for narrow viewports — a single fade rather than the
- * pixel-work. Total ≈ 0.55s.
- * @returns {Promise<void>}
- */
-export function playSimpleWipe() {
-  const overlay = ensureOverlay();
-  const simpleBg = overlay.querySelector('.yf-wipe__simple-bg');
-  overlay.hidden = false;
-  overlay.style.pointerEvents = 'auto';
-  gsap.set(panels, { xPercent: -102, yPercent: 0, autoAlpha: 0 });
-  gsap.set(accentLines, { autoAlpha: 0, scaleY: 0 });
-  gsap.set(simpleBg, { autoAlpha: 0 });
-
-  const tl = gsap.timeline({
-    onComplete: () => {
-      gsap.set(simpleBg, { autoAlpha: 0 });
-      overlay.style.pointerEvents = 'none';
-      overlay.hidden = true;
-      gsap.set(panels, { clearProps: 'transform,opacity' });
-      gsap.set(accentLines, { clearProps: 'transform,opacity' });
+  return gsap.fromTo(
+    scope,
+    { scale: 1.024, y: 12 },
+    {
+      scale: 1,
+      y: 0,
+      duration: (reveal / 1000) * 0.96,
+      ease: 'power3.out',
+      onComplete: () => {
+        gsap.set(scope, { clearProps: 'transform,opacity' });
+        scope.classList.remove('is-transitioning');
+      },
     },
-  });
-
-  tl.to(simpleBg, { autoAlpha: 1, duration: 0.22, ease: 'power1.out' }, 0)
-    .to(simpleBg, { autoAlpha: 0, duration: 0.28, ease: 'power1.in' }, 0.3);
-
-  return tl.then(() => {});
+  );
 }
 
 /**
- * Run the reveal + entrance for an incoming page. Used by the Barba hooks.
- * @param {Element} scope — the #main-content container of the incoming page
+ * Incoming phase — snapshots the freshly mounted incoming viewport into
+ * `uToTex` and unwinds the molten liquid smoothly into the live DOM.
+ * @param {Element | null} scope — the incoming #main-content container
  * @returns {Promise<void>}
  */
 export function playRevealAndEntrance(scope) {
   if (shouldSkipTransition()) return Promise.resolve();
 
-  if (isSimpleTransition()) {
-    return playSimpleWipe();
-  }
-
-  const reveal = playReveal();
+  const { reveal } = getTransitionDurations();
   const entrance = playEntrance(scope);
 
+  if (!activeCoverUsesFallback && isWebGLAvailable()) {
+    try {
+      captureIncoming(scope);
+      const revealDone = runLiquidReveal({ duration: reveal });
+      return Promise.all([
+        revealDone,
+        entrance ? entrance.then(() => {}) : Promise.resolve(),
+      ]).then(() => {});
+    } catch (error) {
+      console.warn('[transitions] WebGL reveal failed, using fallback:', error);
+    }
+  }
+
   return Promise.all([
-    reveal,
+    playFallbackReveal(),
     entrance ? entrance.then(() => {}) : Promise.resolve(),
   ]).then(() => {});
 }
 
 /**
- * Fully reset the overlay (defensive — used after errors).
+ * Legacy helper alias retained for external imports.
+ */
+export function playReveal() {
+  return playRevealAndEntrance(null);
+}
+
+/**
+ * Legacy helper alias retained for external imports.
+ */
+export function playSimpleWipe() {
+  return playFallbackCover().then(() => playFallbackReveal());
+}
+
+/**
+ * Fully resets both WebGL and fallback transition layers (defensive cleanup).
  */
 export function resetWipe() {
-  const overlay = ensureOverlay();
-  gsap.killTweensOf([panels, accentLines, overlay]);
-  gsap.set(overlay, { autoAlpha: 0 });
-  overlay.style.pointerEvents = 'none';
-  overlay.hidden = true;
-  gsap.set(panels, { clearProps: 'transform,opacity' });
-  gsap.set(accentLines, { clearProps: 'transform,opacity' });
+  activeCoverUsesFallback = false;
+  resetLiquidRenderer();
+  hideFallback();
+  document.querySelectorAll('[data-barba="container"].is-transitioning').forEach((el) => {
+    gsap.killTweensOf(el);
+    gsap.set(el, { clearProps: 'transform,opacity' });
+    el.classList.remove('is-transitioning');
+  });
 }

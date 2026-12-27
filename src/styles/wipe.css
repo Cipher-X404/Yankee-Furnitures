@@ -1,69 +1,75 @@
 /**
- * Yankee Furniture — Signature Page Transition: Staggered Panel Wipe
+ * Yankee Furniture — Page Transition: WebGL Liquid Distortion
  *
- * Seven vertical panels cover the screen one after another (left to right),
- * a thin copper accent line flashes briefly between panels, the page swaps
- * under full cover, then the panels exit in a staggered alternating sequence
- * (even up, odd down) revealing the new page.
+ * The primary transition renders a full-viewport WebGL GLSL displacement canvas
+ * (.yf-liquid) managed by src/animations/liquid-distortion.js. When WebGL is
+ * unavailable or context is lost, a subtle gunmetal-silver veil (.yf-liquid-fallback)
+ * provides a calm continuous fade.
  *
- * All motion is driven by GSAP in src/animations/transitions.js — these rules
- * give the overlay its solid floor and scale. The overlay lives in <body>
- * (outside the Barba container) and never blocks interaction once settled.
+ * Both elements live in <body> (outside the Barba container), stay hidden and
+ * pointer-events: none while idle, and never intercept interaction once settled.
  */
 
-.yf-wipe {
+.yf-liquid {
   position: fixed;
   inset: 0;
   z-index: var(--z-wipe, 75);
+  width: 100vw;
+  height: 100vh;
+  display: block;
   pointer-events: none;
-  overflow: hidden;
+  opacity: 0;
   visibility: hidden;
+  transform: translateZ(0);
 }
 
-.yf-wipe:not([hidden]) {
+.yf-liquid.is-active {
+  opacity: 1;
   visibility: visible;
 }
 
-.yf-wipe__panel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: calc(100% / 7);
-  background: var(--color-black);
-  will-change: transform;
-  transform: translate3d(-102%, 0, 0);
+.yf-liquid[hidden] {
+  display: none;
 }
 
-.yf-wipe__accent {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--color-copper);
-  transform-origin: center center;
-  transform: scaleY(0);
-  opacity: 0;
-  pointer-events: none;
+/* Only promote container to its own transform layer while actively transitioning
+   so position: fixed descendants remain anchored to the viewport at rest. */
+[data-barba="container"].is-transitioning {
   will-change: transform, opacity;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-copper) 66%, transparent);
+  transform-origin: center center;
 }
 
-.yf-wipe[hidden] {
+/* Graceful fallback overlay when WebGL is unavailable */
+.yf-liquid-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wipe, 75);
+  background:
+    radial-gradient(
+      circle at var(--yf-origin-x, 50%) var(--yf-origin-y, 70%),
+      color-mix(in srgb, var(--color-silver) 22%, var(--color-black)) 0%,
+      var(--color-black) 64%
+    );
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.yf-liquid-fallback:not([hidden]) {
+  visibility: visible;
+}
+
+.yf-liquid-fallback[hidden] {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .yf-wipe__accent {
-    display: none;
+  .yf-liquid,
+  .yf-liquid-fallback {
+    display: none !important;
   }
-}
 
-.yf-wipe__simple-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--color-black);
-  pointer-events: none;
+  [data-barba="container"].is-transitioning {
+    will-change: auto;
+  }
 }
