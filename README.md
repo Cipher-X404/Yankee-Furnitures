@@ -62,12 +62,13 @@ All paintings are served from local WebP files in `public/images/art/` and rende
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Vite MPA dev server with trailing-slash route normalization |
-| `npm run build` | Builds all 15 HTML entries from `src/pages/` into `dist/` |
+| `npm run build` | Builds all 18 HTML entries from `src/pages/` into `dist/` |
 | `npm run preview` | Serves the built `dist/` directory locally (port 4173 by default) |
+| `npm run desk:invite` | Mints a join code for a new desk keeper (see "The Desk") |
 
 All 15 pages call `initPage({ pageId, onInit })` from `@scripts/main.js`. Shared shell mounting (`fullscreen-navigation` and footer) is handled by `src/components/layout/page-layout.js`; individual HTML files keep minimal `<main id="main-content">` markup so client-rendered pages load progressively.
 
-## Routes (14 public + `/404/` = 15 HTML entries)
+## Routes (14 public + `/404/` + 3 admin = 18 HTML entries)
 
 Collection indices (`COLLECTION_ROOMS` in `src/data/rooms.js`) skip `02.06` by design and keep Salon (`02.07`) before Interior Design (`02.08`, `isPlace: true` — a studio/service place, not a fixed-furniture catalogue).
 
@@ -88,6 +89,92 @@ Collection indices (`COLLECTION_ROOMS` in `src/data/rooms.js`) skip `02.06` by d
 | Completed Projects | `/gallery/completed-projects/` | `src/pages/gallery/completed-projects/index.html` | `components/projects/{register,essay}.js` (design directions & styling studies) |
 | Contact | `/contact/` | `src/pages/contact/index.html` | `switchboard.js`, `console.js` (`#the-console`), `record-sheet.js` |
 | Not Found (noindex, excluded from sitemap) | `/404/` | `src/pages/404/index.html` | `src/pages/404/index.js` |
+| The Desk — staff console (noindex) | `/admin/` | `src/pages/admin/index.html` | `components/admin/admin-shell.js` |
+| The Desk — sign in (noindex) | `/admin/login/` | `src/pages/admin/login/index.html` | `components/admin/admin-auth-ui.js` |
+| The Desk — redeem a join code (noindex) | `/admin/signup/` | `src/pages/admin/signup/index.html` | `components/admin/admin-auth-ui.js` |
+
+## The Desk (staff admin)
+
+`/admin/` is a staff console, built as standalone MPA entries so it never inherits
+the public site's chrome or Barba navigation. It is **not** a security boundary —
+the site has no back end of its own, so every check it makes is advisory and is
+enforced only in the browser. The desk says so on its face; so should you when
+you describe it to anyone.
+
+**What it does enforce, client-side:**
+
+- No open registration. A new keeper redeems a **join code** the owner issued;
+  the code carries their role, so nobody picks their own authority.
+- Passwords are stored as salted **PBKDF2-HMAC-SHA256** digests (210,000
+  iterations), never in plaintext.
+- Sign-in backs off and locks out after five failures.
+- Sessions expire — 8 hours absolute, 1 hour idle — and are signed with a
+  per-install secret, so a hand-edited `localStorage` session is refused.
+- Roles map to **permissions**; the console shows only the entries a role
+  holds, and every mutating action re-checks its permission.
+
+**Roles.** `Owner` holds everything. `Workshop` reads the desk, inventory,
+orders and enquiries, and may advance orders and reply. `Showroom` reads the
+desk, enquiries and customers, and may reply.
+
+### Issuing a join code
+
+```bash
+npm run desk:invite -- --role Workshop
+npm run desk:invite -- --role Showroom --count 3
+```
+
+The tool prints a code and its SHA-256 hash. Put **only the hash** in `.env`:
+
+```bash
+VITE_DESK_INVITE_HASHES='{"<sha256hex>":"Workshop"}'
+```
+
+Rebuild so the desk learns it, and hand the code to the keeper out of band.
+The code never enters the bundle — only its hash does, which cannot be
+reversed into the code. With `VITE_DESK_INVITE_HASHES` unset, the join page
+refuses every code.
+
+> Issuing more codes **replaces** the allow-list unless you merge the hashes.
+> Keep the previous ones or those keepers can no longer join.
+
+**In a development build only**, the desk seeds a demo owner
+(`desk@yankeefurnitures.ng` / `atelier-2026`) and a demo join code
+(`DESK-DEMO-2026`). Both are stripped from production builds — verified absent
+from `dist/`.
+
+### Limits to keep in mind
+
+- A join code can be redeemed once **per device**; a second device can redeem
+  the same code, because there is no shared store to mark it spent.
+- Revoking a key stops it signing in **on that device** only.
+- Roles gate what is *shown*. The server must gate what is *allowed*.
+- Everything is held in `localStorage`, readable by any script on the origin.
+
+When a back end arrives, the server must own authentication, authorisation,
+validation, rate limiting, sessions and CSRF. See the security audit notes.
+
+## Security headers
+
+`public/_headers` carries the response-header rules (CSP, HSTS,
+`X-Content-Type-Options`, `frame-ancestors`, `Referrer-Policy`,
+`Permissions-Policy`, cache rules). Netlify and Cloudflare Pages read it from
+the publish root automatically. **Other hosts need the same rules in their own
+syntax** — for nginx, for example:
+
+```nginx
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; img-src 'self' data: blob: https://images.unsplash.com; media-src 'self' blob: https://videos.pexels.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:; object-src 'none'" always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "DENY" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+```
+
+`style-src` needs `'unsafe-inline'` because the desk sets CSS custom properties
+inline (the enquiry meter bars). Serve the CSP in
+`Content-Security-Policy-Report-Only` first and watch for violations before
+enforcing it. `public/robots.txt` keeps `/admin/` out of crawlers, and
+`X-Robots-Tag` plus `Cache-Control: no-store` are set for `/admin/*`.
 
 ## Adding or Updating Routes
 

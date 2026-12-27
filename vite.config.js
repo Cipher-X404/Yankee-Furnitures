@@ -22,6 +22,9 @@ const ROUTE_PATHS = [
   '/gallery/showroom',
   '/gallery/completed-projects',
   '/contact',
+  '/admin',
+  '/admin/login',
+  '/admin/signup',
 ];
 
 const PAGE_ENTRIES = {
@@ -39,6 +42,9 @@ const PAGE_ENTRIES = {
   'gallery-showroom': resolve(PAGES_ROOT, 'gallery/showroom/index.html'),
   'gallery-completed-projects': resolve(PAGES_ROOT, 'gallery/completed-projects/index.html'),
   contact: resolve(PAGES_ROOT, 'contact/index.html'),
+  admin: resolve(PAGES_ROOT, 'admin/index.html'),
+  'admin-login': resolve(PAGES_ROOT, 'admin/login/index.html'),
+  'admin-signup': resolve(PAGES_ROOT, 'admin/signup/index.html'),
   'not-found': resolve(PAGES_ROOT, '404/index.html'),
 };
 

@@ -1,0 +1,29 @@
+# Yankee Furnitures — response headers
+#
+# Netlify / Cloudflare Pages read this file from the publish root (it is
+# copied verbatim from public/ into dist/). Other hosts need the same rules
+# in their own syntax — see README, "Security headers".
+#
+# Start with Content-Security-Policy-Report-Only, watch the reports for a
+# day, then switch to the enforcing header below.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; img-src 'self' data: blob: https://images.unsplash.com; media-src 'self' blob: https://videos.pexels.com; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
+
+# The desk is staff-only: keep it out of caches and referrers.
+/admin/*
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+# Fingerprinted assets may be cached hard.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML entries are revalidated so a deploy is picked up at once.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

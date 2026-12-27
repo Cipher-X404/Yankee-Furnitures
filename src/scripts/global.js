@@ -54,6 +54,7 @@ export function cleanupGlobalRuntime() {
     stopPaintingTilt();
     stopPaintingTilt = null;
   }
+
   destroyPreloader();
   destroyCustomCursor();
   destroySmoothScroll();
