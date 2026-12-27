@@ -199,9 +199,22 @@ function createBottomBar() {
     ['TOP ↑']
   );
 
+  const deskLink = createElement(
+    'a',
+    {
+      href: resolveRoute('/admin/login/'),
+      class: 'yff-base__link',
+      'data-barba-prevent': 'self',
+      'data-cursor-magnetic': 'true',
+      'data-magnetic-strength': '0.2',
+    },
+    ['THE DESK']
+  );
+
   const leftGroup = createElement('div', { class: 'yff-base__left' }, [
     ...socialLinks,
     clockEl,
+    deskLink,
     backTopBtn,
   ]);
 

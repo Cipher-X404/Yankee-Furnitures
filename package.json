@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desk:invite": "node scripts/make-desk-invite.mjs"
   },
   "dependencies": {
     "@barba/core": "^2.10.3",
