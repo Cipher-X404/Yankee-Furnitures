@@ -147,7 +147,7 @@ function createQuickView() {
 
   const dialog = createElement(
     'dialog',
-    { class: 'yw-qv', 'aria-labelledby': 'yw-qv-title' },
+    { class: 'yw-qv', 'aria-labelledby': 'yw-qv-title', closedby: 'any' },
     [
       createElement('div', { class: 'yw-qv__inner' }, [closeBtn, card]),
     ]
@@ -179,9 +179,29 @@ function createQuickView() {
   }
 
   closeBtn.addEventListener('click', () => close());
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) close();
-  });
+  // Light dismiss is declarative where the browser supports `closedby`
+  // (Chrome 134, Edge 134, Firefox 141). Safari does not, so keep a fallback
+  // there — and test the pointer *position* rather than event.target, because
+  // the <dialog> is also the target for its own padding and the gaps between
+  // its children, so a target check would close on those clicks.
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    let pressedOutside = false;
+    const outside = (event) => {
+      const r = dialog.getBoundingClientRect();
+      return (
+        event.clientX < r.left ||
+        event.clientX > r.right ||
+        event.clientY < r.top ||
+        event.clientY > r.bottom
+      );
+    };
+    dialog.addEventListener('pointerdown', (event) => {
+      pressedOutside = outside(event);
+    });
+    dialog.addEventListener('pointerup', (event) => {
+      if (pressedOutside && outside(event)) close();
+    });
+  }
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     close();

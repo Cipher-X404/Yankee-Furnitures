@@ -41,7 +41,7 @@ export function mountResidencesConnections(parent) {
   const pieceListEl = createElement('ul', { class: 'yfc-residences__pieces', role: 'list' });
 
   function renderPieceLinks(project) {
-    pieceListEl.innerHTML = '';
+    pieceListEl.replaceChildren();
     project.pieces.forEach((p) => {
       const item = createElement('li', { class: 'yfc-residences__piece' }, [
         createElement(

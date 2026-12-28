@@ -130,7 +130,7 @@ export function createConsole({ consoleEl, stageEl, views, session, onAction, on
   function echo(command, output, options = {}) {
     const { isError = false, html = false } = options;
     echoEl.classList.toggle('is-error', isError);
-    echoEl.innerHTML = '';
+    echoEl.replaceChildren();
     const cmd = document.createElement('span');
     cmd.className = 'yf-console__echo-cmd';
     cmd.textContent = `› ${command}`;

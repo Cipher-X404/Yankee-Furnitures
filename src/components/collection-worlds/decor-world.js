@@ -44,9 +44,9 @@ const GROUPS = [
 
 export function initDecorWorld(mainEl) {
   const cleanups = [];
-  const objects = piecesByRoom('decor')
-    .slice()
-    .sort((a, b) => Number(a.specimen || 0) - Number(b.specimen || 0));
+  const objects = piecesByRoom('decor').toSorted(
+    (a, b) => Number(a.specimen || 0) - Number(b.specimen || 0)
+  );
   const byId = new Map(objects.map((o) => [o.id, o]));
 
   /* ---------- Hero ---------- */

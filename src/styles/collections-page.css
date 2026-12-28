@@ -199,17 +199,19 @@
   font-family: var(--font-body);
   font-size: 1rem;
   color: var(--color-off-white);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  padding-bottom: 0.15rem;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.5em;
+  padding-bottom: calc(0.15rem + 1px);
   transition: color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
+    text-decoration-color var(--duration-fast) var(--ease-standard);
 }
 
 .yfc-mosaic__menu-link:hover,
 .yfc-mosaic__menu-link:focus-visible {
   color: var(--color-copper);
-  border-bottom-color: var(--color-copper);
+  text-decoration-color: var(--color-copper);
 }
 
 .yfc-mosaic__title {

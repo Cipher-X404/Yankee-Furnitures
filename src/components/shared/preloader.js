@@ -205,7 +205,7 @@ export function skpPixels(rows, from, to) {
       if (line[col] === '1') cells.push({ col, row, at: row + col * 0.12 + rand() * 1.4 });
     }
   });
-  const order = cells.slice().sort((a, b) => a.at - b.at);
+  const order = cells.toSorted((a, b) => a.at - b.at);
   const n = order.length;
   order.forEach((c, i) => {
     c.at = n <= 1 ? from : from + ((to - from) * i) / (n - 1);
@@ -641,7 +641,7 @@ export function initPreloader(pageId, options = {}) {
       if (nextVer) {
         verNumEl.innerHTML = `<span>${escapeHtml(nextVer)}</span>`;
       } else {
-        verNumEl.innerHTML = '';
+        verNumEl.replaceChildren();
       }
     }
 

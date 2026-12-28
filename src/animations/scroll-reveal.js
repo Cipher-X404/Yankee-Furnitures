@@ -4,6 +4,10 @@
  * One intentional reveal grammar for every page, drawn from the house's own
  * language of architectural sheets:
  *
+ *   - Sections ........ every section on every page arrives as one composed
+ *                        sheet: its plates lift and settle together, so a
+ *                        section reads as a single gesture instead of a pile
+ *                        of unrelated pieces
  *   - Headings ......... words rise from behind a hard mask edge (expo.out)
  *   - Plates/photos .... uncovered by a bottom-up clip wipe, image settling
  *                        from a slight oversize (paintings: clip only, the
@@ -38,6 +42,36 @@ const SKIP_SECTION =
 const SKIP_RULES = '.yfa-makers__rule, .yfa-clause__rule-fill, .yf-ep__progress-fill';
 
 const CARD_SCOPE = 'article, li, aside, .yw-card, .wsl-label, .yfh-edition, [data-yf-revealed="card"]';
+
+/**
+ * Leaf-level reveal targets — the elements that carry their own treatment
+ * (masked heading, clipped plate, ruled hairline, rising copy). A section
+ * "plate" is never one of these, so no element is ever animated twice.
+ */
+const LEAF_TARGETS =
+  'h1, h2, h3, p, figure, hr, .salon-frame, .yw-eyebrow, .yf-eyebrow, [class*="eyebrow"], [class*="__rule"], [class*="hairline"]';
+
+/**
+ * A plate holding any of these is never hidden: an invisible control is
+ * skipped by the tab order, so a visitor could never reach the house book
+ * form, a media player, or an embedded frame.
+ */
+const PLATE_BLOCKERS =
+  'form, input, textarea, select, option, [contenteditable=""], [contenteditable="true"], iframe, canvas, video, audio';
+
+/**
+ * Screen-reader-only and decorative furniture. These are never treated:
+ * hiding them would drop real copy from the accessibility tree, and they are
+ * not part of the page's visual composition.
+ */
+const NON_VISUAL = '.visually-hidden, .sr-only, [hidden], [aria-hidden="true"]';
+
+/**
+ * The inline properties this module writes. Cleared verbatim on teardown —
+ * `clearProps: "all"` would wipe unrelated inline styles the page owns.
+ */
+const REVEAL_PROPS =
+  'transform,scale,rotate,translate,perspective,opacity,visibility,filter,clipPath,transformOrigin';
 
 /* ------------------------------------------------------------------ */
 /* Word masking                                                        */
@@ -90,6 +124,79 @@ function splitWords(el) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Layout safety                                                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Collects every element the page's own animation code is already moving.
+ * The reveal never touches those: a second animation on the same element
+ * would fight the first one, and clearing the reveal's properties would
+ * wipe the page's motion away.
+ *
+ * @returns {Set<Element>}
+ */
+function collectAnimatedTargets() {
+  const animated = new Set();
+  try {
+    const children = gsap.globalTimeline.getChildren(true, true, true);
+    children.forEach((child) => {
+      if (!child || typeof child.targets !== 'function') return;
+      let list = [];
+      try {
+        list = child.targets() || [];
+      } catch {
+        list = [];
+      }
+      list.forEach((el) => {
+        if (el && el.nodeType === 1) animated.add(el);
+      });
+    });
+  } catch {
+    /* the global timeline is not introspectable — fall back to inline styles */
+  }
+  return animated;
+}
+
+/**
+ * Finds the elements inside `root` whose positioning a transform would
+ * break. A transform (or perspective, filter, will-change) turns an element
+ * into the containing block for any `position: fixed` descendant, and
+ * changes the box a `position: sticky` descendant measures itself against.
+ * GSAP pins with `position: fixed` too, so pinned subtrees count as well.
+ *
+ * @param {Element} root
+ * @returns {Element[]}
+ */
+function findLayoutSensitive(root) {
+  const sensitive = [];
+  if (!root || !root.querySelectorAll) return sensitive;
+
+  let nodes = [];
+  try {
+    nodes = root.querySelectorAll('*');
+  } catch {
+    return sensitive;
+  }
+
+  for (let i = 0; i < nodes.length; i += 1) {
+    const node = nodes[i];
+    if (node.classList && node.classList.contains('pin-spacer')) {
+      sensitive.push(node);
+      continue;
+    }
+    let position = '';
+    try {
+      position = window.getComputedStyle(node).position;
+    } catch {
+      position = '';
+    }
+    if (position === 'fixed' || position === 'sticky') sensitive.push(node);
+  }
+
+  return sensitive;
+}
+
+/* ------------------------------------------------------------------ */
 /* Main entry                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -106,15 +213,93 @@ export function initScrollReveals(scope) {
   let observer = null;
   let scanTimer = 0;
   let dead = false;
+  let sensitive = [];
+  let animated = new Set();
+  /**
+   * Elements the page's own animation code owns. Once the reveal has seen
+   * that the page is moving an element, it never touches it again — a later
+   * rescan must not pick up an animation the page has already finished and
+   * reset it to the hidden start state.
+   */
+  const pageOwned = new WeakSet();
 
   const firstSection = scope.querySelector(':scope > section') || scope.querySelector('section');
 
   const track = (tween) => {
     tweens.push(tween);
+    // Remember the trigger on the element it animates, so the safety net
+    // can cancel a reveal that can never fire.
+    const trigger = tween && tween.scrollTrigger;
+    if (trigger) {
+      let list = [];
+      try {
+        list = tween.targets ? tween.targets() : [];
+      } catch {
+        list = [];
+      }
+      list.forEach((el) => {
+        if (el && el.nodeType === 1) el._yfTrigger = trigger;
+      });
+    }
     return tween;
   };
 
   const isExplicit = (el) => el.hasAttribute && el.hasAttribute('data-reveal');
+
+  /**
+   * True when `el` holds content that a transform would detach from the
+   * viewport (fixed / sticky / GSAP-pinned descendants).
+   */
+  const isLayoutSensitive = (el) => {
+    if (!el) return false;
+    for (let i = 0; i < sensitive.length; i += 1) {
+      const node = sensitive[i];
+      if (node === el || el.contains(node)) return true;
+    }
+    return false;
+  };
+
+  /** True when the element is already within the opening viewport. */
+  const isOnScreen = (el) => {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return false;
+    const rect = el.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) return false;
+    return rect.top < (window.innerHeight || 0) && rect.bottom > 0;
+  };
+
+  const mark = (el, kind) => {
+    claimed.add(el);
+    el.dataset.yfRevealed = kind;
+  };
+
+  /**
+   * True when the element is already being moved by the page's own code —
+   * an inline style GSAP wrote, or a live tween. The reveal leaves those
+   * strictly alone so two animations never fight over one element.
+   */
+  const isAlreadyAnimated = (el) => {
+    if (!el) return false;
+    if (pageOwned.has(el)) return true;
+    const style = el.style;
+    if (style) {
+      if (style.transform || style.clipPath || style.filter) return true;
+      if (style.opacity && parseFloat(style.opacity) < 1) return true;
+      if (style.visibility && style.visibility !== 'visible') return true;
+    }
+    return animated.has(el);
+  };
+
+  /**
+   * True when the element carries a transform of its own (from CSS or from
+   * the page's code). Adding a second transform would replace it.
+   */
+  const hasOwnTransform = (el) => {
+    try {
+      return window.getComputedStyle(el).transform !== 'none';
+    } catch {
+      return true;
+    }
+  };
 
   function skipAuto(el) {
     if (!el || claimed.has(el)) return true;
@@ -122,10 +307,19 @@ export function initScrollReveals(scope) {
     if (el.closest('[data-no-reveal]')) return true;
     if (el.closest('form')) return true;
     if (el.closest('dialog, .yw-qv')) return true;
+    if (el.closest(NON_VISUAL)) return true;
     const section = el.closest('section');
     if (section && section.matches(SKIP_SECTION)) return true;
-    if (section && section === firstSection) return true;
     if (section && /hero/i.test(section.className || '')) return true;
+    // The opening viewport is left exactly as it was authored; only what
+    // sits below the fold in the first section waits for the visitor.
+    if (section && section === firstSection && isOnScreen(el)) return true;
+    // The page already animates this one — remember it, so a later rescan
+    // never resets an animation the page has already run.
+    if (isAlreadyAnimated(el)) {
+      pageOwned.add(el);
+      return true;
+    }
     return false;
   }
 
@@ -133,12 +327,80 @@ export function initScrollReveals(scope) {
     return Boolean(el.closest(CARD_SCOPE));
   }
 
-  const mark = (el, kind) => {
-    claimed.add(el);
-    el.dataset.yfRevealed = kind;
-  };
-
   /* ---------------- treatments ---------------- */
+
+  /**
+   * The section treatment — every section arrives as one sheet.
+   *
+   * A section's "plates" are its direct element children: the blocks that
+   * make up the section. They lift and settle together so the section reads
+   * as a single composed gesture. Plates are deliberately disjoint from the
+   * leaf treatments below, so no element is ever animated twice.
+   */
+  function collectSectionPlates(section) {
+    const plates = [];
+
+    Array.from(section.children).forEach((child) => {
+      if (!(child instanceof HTMLElement)) return;
+      if (child.hasAttribute('data-no-reveal')) return;
+      if (claimed.has(child)) return;
+      if (child.dataset.yfRevealed || child.dataset.yfHandled) return;
+      // Leaf targets carry their own treatment.
+      if (child.matches(LEAF_TARGETS)) return;
+      // Card cascades own their container.
+      if (child.matches(GROUP_SELECTORS)) return;
+      // Explicit opt-ins own themselves.
+      if (child.hasAttribute('data-reveal')) return;
+      // Screen-reader-only and decorative furniture.
+      if (child.matches(NON_VISUAL)) return;
+      // Never hide a plate that holds a control the visitor must reach.
+      if (child.querySelector(PLATE_BLOCKERS)) return;
+      // A transform here would detach fixed / sticky / pinned content.
+      if (isLayoutSensitive(child)) return;
+      // The page already moves this one.
+      if (isAlreadyAnimated(child)) {
+        pageOwned.add(child);
+        return;
+      }
+      // An element with a transform of its own keeps it — a second transform
+      // would replace it, and an absolutely placed layer is decoration
+      // rather than a plate of content.
+      if (hasOwnTransform(child)) return;
+      let position = '';
+      try {
+        position = window.getComputedStyle(child).position;
+      } catch {
+        position = '';
+      }
+      if (position === 'absolute' || position === 'fixed') return;
+      // Not rendered — nothing to reveal.
+      if (!child.getClientRects().length) return;
+      plates.push(child);
+    });
+
+    return plates;
+  }
+
+  function treatSection(section) {
+    const plates = collectSectionPlates(section);
+    mark(section, 'section');
+    if (!plates.length) return;
+
+    plates.forEach((plate) => mark(plate, 'plate'));
+
+    gsap.set(plates, { y: 26, autoAlpha: 0 });
+    track(
+      gsap.to(plates, {
+        y: 0,
+        autoAlpha: 1,
+        duration: 1.1,
+        ease: 'expo.out',
+        stagger: 0.07,
+        clearProps: 'transform,opacity,visibility',
+        scrollTrigger: { trigger: section, start: 'top 92%', once: true },
+      })
+    );
+  }
 
   function treatMasked(el) {
     const inners = splitWords(el);
@@ -188,6 +450,8 @@ export function initScrollReveals(scope) {
   }
 
   function treatRise(el, { y = 24, start = 'top 90%', blur = true } = {}) {
+    // A rise replaces the element's own transform — never take one away.
+    if (hasOwnTransform(el)) return;
     mark(el, 'rise');
     const from = { y, autoAlpha: 0 };
     if (blur) from.filter = 'blur(6px)';
@@ -205,6 +469,7 @@ export function initScrollReveals(scope) {
   }
 
   function treatRule(el) {
+    if (hasOwnTransform(el)) return;
     mark(el, 'rule');
     gsap.set(el, { scaleX: 0, transformOrigin: 'left center' });
     track(
@@ -219,24 +484,42 @@ export function initScrollReveals(scope) {
   }
 
   function treatGroup(container) {
-    const items = Array.from(container.children).filter(
-      (child) =>
-        child instanceof HTMLElement &&
-        !claimed.has(child) &&
-        !child.dataset.yfRevealed &&
-        !child.dataset.yfHandled &&
-        child.offsetParent !== null || child.tagName === 'LI'
-    ).filter((child) => !skipAuto(child) || isExplicit(child));
+    // A perspective/transform on the container would detach any fixed or
+    // sticky descendant — leave those layouts entirely alone.
+    if (isLayoutSensitive(container)) return;
+    // A container that already carries a transform of its own keeps it.
+    if (hasOwnTransform(container)) return;
+
+    const items = Array.from(container.children).filter((child) => {
+      if (!(child instanceof HTMLElement)) return false;
+      if (claimed.has(child)) return false;
+      if (child.dataset.yfRevealed) return false;
+      if (child.dataset.yfHandled) return false;
+      if (!child.getClientRects().length && child.tagName !== 'LI') return false;
+      return true;
+    }).filter((child) => !skipAuto(child) || isExplicit(child));
 
     // Keep only meaningful items; a layout shell with 1-2 children is not a cascade.
-    const real = items.filter((c) => ['ARTICLE', 'LI', 'FIGURE', 'ASIDE'].includes(c.tagName) || c.children.length > 0);
+    const real = items.filter(
+      (c) => ['ARTICLE', 'LI', 'FIGURE', 'ASIDE'].includes(c.tagName) || c.children.length > 0
+    );
     if (real.length < 2) return;
-    real.forEach((item) => mark(item, 'card'));
 
-    if (real.length > 8) {
-      gsap.set(container, { perspective: 1200 });
-      gsap.set(real, { y: 36, autoAlpha: 0, rotationX: 6, transformOrigin: '50% 100%' });
-      const st = ScrollTrigger.batch(real, {
+    // A card that carries fixed/sticky content, or a transform of its own,
+    // must not be transformed.
+    const cascade = real.filter(
+      (item) => !isLayoutSensitive(item) && !hasOwnTransform(item) && !isAlreadyAnimated(item)
+    );
+    if (cascade.length < 2) return;
+
+    cascade.forEach((item) => mark(item, 'card'));
+
+    gsap.set(container, { perspective: 1200 });
+    const releasePerspective = () => gsap.set(container, { clearProps: 'perspective' });
+
+    if (cascade.length > 8) {
+      gsap.set(cascade, { y: 36, autoAlpha: 0, rotationX: 6, transformOrigin: '50% 100%' });
+      const st = ScrollTrigger.batch(cascade, {
         start: 'top 94%',
         once: true,
         onEnter: (batch) =>
@@ -248,20 +531,21 @@ export function initScrollReveals(scope) {
               duration: 1,
               ease: 'power3.out',
               stagger: 0.07,
-              clearProps: 'transform',
+              clearProps: 'transform,opacity,visibility',
               overwrite: true,
+              onComplete: releasePerspective,
             })
           ),
       });
-      tweens.push({ scrollTrigger: st }); // batch returns triggers; killed via st below too
-      real._yfBatch = st;
+      cascade.forEach((item) => {
+        item._yfBatch = st;
+      });
       return;
     }
 
-    gsap.set(container, { perspective: 1200 });
     track(
       gsap.fromTo(
-        real,
+        cascade,
         { y: 34, autoAlpha: 0, rotationX: 7, transformOrigin: '50% 100%' },
         {
           y: 0,
@@ -270,7 +554,8 @@ export function initScrollReveals(scope) {
           duration: 1.05,
           ease: 'power3.out',
           stagger: 0.085,
-          clearProps: 'transform',
+          clearProps: 'transform,opacity,visibility',
+          onComplete: releasePerspective,
           scrollTrigger: { trigger: container, start: 'top 88%', once: true },
         }
       )
@@ -281,12 +566,28 @@ export function initScrollReveals(scope) {
 
   function scan(root) {
     if (dead || !root || !root.querySelectorAll) return;
+    animated = collectAnimatedTargets();
     const within = (sel) => {
       const out = [];
       if (root.matches && root.matches(sel)) out.push(root);
       out.push(...qsa(sel, root));
       return out;
     };
+
+    // 0 · Section plates — every section arrives as one composed sheet.
+    within('section').forEach((section) => {
+      if (claimed.has(section) || section.dataset.yfRevealed) return;
+      if (section.closest('[data-no-reveal]')) {
+        section.dataset.yfRevealSkip = 'opted-out';
+        return;
+      }
+      // Heroes and pinned/scrubbed stages keep their own choreography.
+      if (section.matches(SKIP_SECTION) || /hero/i.test(section.className || '')) {
+        section.dataset.yfRevealSkip = 'choreographed';
+        return;
+      }
+      treatSection(section);
+    });
 
     // 1 · Explicit opt-ins (also honoured inside the hero / first section)
     within('[data-reveal]').forEach((el) => {
@@ -314,7 +615,7 @@ export function initScrollReveals(scope) {
       if (skipAuto(container) && !isExplicit(container)) {
         // Still cascade an explicitly revealed group, but never a hero/skipped section.
         const section = container.closest('section');
-        if (section && (section.matches(SKIP_SECTION) || section === firstSection || /hero/i.test(section.className || ''))) return;
+        if (section && (section.matches(SKIP_SECTION) || /hero/i.test(section.className || ''))) return;
         if (!isExplicit(container)) return;
       }
       treatGroup(container);
@@ -359,7 +660,43 @@ export function initScrollReveals(scope) {
     });
   }
 
+  /**
+   * Safety net — a reveal whose trigger can never fire (a section shorter
+   * than the scroll range that ends above it) must not strand its content
+   * in the hidden start state. Anything already inside the viewport is
+   * released immediately.
+   */
+  function releaseStuckReveals() {
+    qsa('[data-yf-revealed]', scope).forEach((el) => {
+      const style = el.style;
+      const hidden = style.opacity === '0' || style.visibility === 'hidden';
+      if (!hidden) return;
+      if (!isOnScreen(el)) return;
+      gsap.set(el, { clearProps: REVEAL_PROPS });
+      const trigger = el._yfTrigger;
+      if (trigger && typeof trigger.kill === 'function') trigger.kill();
+      const batch = el._yfBatch;
+      if (batch) {
+        (Array.isArray(batch) ? batch : [batch]).forEach((st) => st && st.kill && st.kill());
+      }
+      // A cascade that never ran would leave its container's perspective
+      // behind, which changes how the card's own children are laid out.
+      const parent = el.parentElement;
+      if (parent && parent.style && parent.style.perspective) {
+        gsap.set(parent, { clearProps: 'perspective' });
+      }
+    });
+  }
+
+  sensitive = findLayoutSensitive(scope);
   scan(scope);
+
+  // Give the browser one frame to settle, then release anything the
+  // observer cannot reach.
+  window.requestAnimationFrame(() => {
+    if (dead) return;
+    releaseStuckReveals();
+  });
 
   /* Dynamic content — filtered walls, injected plates */
   if (typeof MutationObserver !== 'undefined') {
@@ -374,7 +711,9 @@ export function initScrollReveals(scope) {
       window.clearTimeout(scanTimer);
       scanTimer = window.setTimeout(() => {
         if (dead) return;
+        sensitive = findLayoutSensitive(scope);
         scan(scope);
+        releaseStuckReveals();
         ScrollTrigger.refresh();
       }, 140);
     });
@@ -401,11 +740,14 @@ export function initScrollReveals(scope) {
         if (el._yfBatch) {
           (Array.isArray(el._yfBatch) ? el._yfBatch : [el._yfBatch]).forEach((st) => st && st.kill && st.kill());
         }
-        gsap.set(el, { clearProps: 'all' });
+        gsap.set(el, { clearProps: REVEAL_PROPS });
       } catch {
         /* noop */
       }
       delete el.dataset.yfRevealed;
+    });
+    qsa('[data-yf-reveal-skip]', scope).forEach((el) => {
+      delete el.dataset.yfRevealSkip;
     });
   };
 }

@@ -441,8 +441,10 @@
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--color-black);
-  text-decoration: none;
-  border-bottom: var(--border-width-medium) solid var(--color-copper);
+  text-decoration: underline;
+  text-decoration-color: var(--color-copper);
+  text-decoration-thickness: var(--border-width-medium);
+  text-underline-offset: 1em;
   padding-bottom: 0.4rem;
   transition: color var(--duration-base) var(--ease-standard);
 }
@@ -456,9 +458,10 @@
   font-family: var(--font-body);
   font-size: var(--text-sm);
   color: color-mix(in srgb, var(--color-black) 70%, transparent);
-  text-decoration: none;
-  border-bottom: var(--border-width-hairline) solid
-    color-mix(in srgb, var(--color-black) 35%, transparent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-black) 35%, transparent);
+  text-decoration-thickness: var(--border-width-hairline);
+  text-underline-offset: 0.714em;
   padding-bottom: 0.25rem;
   transition: color var(--duration-base) var(--ease-standard);
 }
@@ -726,7 +729,7 @@
 
 .yf-lost .yf-enquire__primary {
   color: var(--color-off-white);
-  border-bottom-color: var(--color-copper);
+  text-decoration-color: var(--color-copper);
 }
 
 .yf-lost .yf-enquire__primary:hover,

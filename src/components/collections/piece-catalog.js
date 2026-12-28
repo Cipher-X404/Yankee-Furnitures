@@ -373,7 +373,7 @@ export function mountPieceCatalog(parent) {
     openCompareBtn.textContent =
       compareIds.length === 2 ? 'Compare 2 pieces' : `Select 1 more (${compareIds.length}/2)`;
 
-    trayListEl.innerHTML = '';
+    trayListEl.replaceChildren();
     compareIds.forEach((id) => {
       const piece = COLLECTIONS_CATALOG.find((p) => p.id === id);
       if (!piece) return;
@@ -396,7 +396,7 @@ export function mountPieceCatalog(parent) {
 
   function openModal(contentNode, triggerEl, label) {
     lastTriggerEl = triggerEl || document.activeElement;
-    modalBodyEl.innerHTML = '';
+    modalBodyEl.replaceChildren();
     modalBodyEl.appendChild(contentNode);
     modalEl.setAttribute('aria-label', label);
     modalEl.removeAttribute('hidden');

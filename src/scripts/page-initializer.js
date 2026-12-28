@@ -6,7 +6,9 @@
  * initPage(), which:
  *   1. applies the page shell (body dataset, lang, aria-current)
  *   2. launches the page-specific content via the page's onInit
- *   3. records the page's teardown so the navigation hook can kill it on
+ *   3. mounts the site-wide Measured Reveal over the finished page, so every
+ *      section on every page joins the house scroll choreography
+ *   4. records the page's teardown so the navigation hook can kill it on
  *      beforeLeave — GSAP contexts, ScrollTriggers, listeners and timers
  *
  * Persistent global services are NOT created here — those are mounted once in
@@ -42,8 +44,38 @@ export function initPage(config) {
     }
   }
 
-  pageTeardown = teardown;
-  return teardown;
+  // The Measured Reveal is mounted last, once the page has finished
+  // building its DOM, so every section on the page is part of the house
+  // scroll choreography. It is torn down first so the reveal's triggers
+  // never outlive the page they belong to.
+  let cleanupReveals = null;
+  try {
+    const scope = getActiveMain();
+    if (scope) cleanupReveals = initScrollReveals(scope);
+  } catch (error) {
+    console.error('[page-initializer] scroll reveal failed:', error);
+    cleanupReveals = null;
+  }
+
+  const pageCleanup = () => {
+    if (cleanupReveals) {
+      try {
+        cleanupReveals();
+      } catch (error) {
+        console.error('[page-initializer] scroll reveal cleanup failed:', error);
+      }
+    }
+    if (teardown) {
+      try {
+        teardown();
+      } catch (error) {
+        console.error('[page-initializer] page teardown failed:', error);
+      }
+    }
+  };
+
+  pageTeardown = pageCleanup;
+  return pageCleanup;
 }
 
 /**
