@@ -11,6 +11,7 @@
     "desk:invite": "node scripts/make-desk-invite.mjs",
     "reveal:verify": "node scripts/reveal/verify.mjs",
     "reveal:interactions": "node scripts/reveal/interactions.mjs",
+    "reveal:dialog": "node scripts/reveal/dialog.mjs",
     "reveal:sections": "node scripts/reveal/sections.mjs",
     "reveal:opening": "node scripts/reveal/opening.mjs",
     "reveal:capture": "node scripts/reveal/capture.mjs"
