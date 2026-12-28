@@ -8,7 +8,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "desk:invite": "node scripts/make-desk-invite.mjs"
+    "desk:invite": "node scripts/make-desk-invite.mjs",
+    "reveal:verify": "node scripts/reveal/verify.mjs",
+    "reveal:interactions": "node scripts/reveal/interactions.mjs",
+    "reveal:sections": "node scripts/reveal/sections.mjs",
+    "reveal:opening": "node scripts/reveal/opening.mjs",
+    "reveal:capture": "node scripts/reveal/capture.mjs"
   },
   "dependencies": {
     "@barba/core": "^2.10.3",
@@ -22,6 +27,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "playwright-core": "^1.49.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.3"
   }
